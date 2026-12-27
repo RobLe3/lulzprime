@@ -149,3 +149,30 @@ Artifact SHA-256, local development comparison only:
 | First sdist | `e8afdb7f8c923ac724502629d7065fc95dddce39e9808182822281d7d285dfd1` |
 | Second sdist | `30913cf66f75968f8986cadb0fc71d30dc3e613d489dd7d96864a5e0a40580f1` |
 | Shared sdist member manifest | `627512d827a20fa11c5a8dfab965ce55bd0c57a3d3ffb14ed7505e5cc565603b` |
+
+## B5 · offset8 development qualification · 28 December 2026
+
+At 77f003c (0.3.0.dev0), [20/20 source and artifact jobs](https://github.com/RobLe3/lulzprime/actions/runs/52174048939)
+finished successfully on the same revision after macOS capacity retries.
+Inspected the ten source logs (302/302, coverage 86.71–86.85%) and both
+clean installs in each artifact log (302/302 in wheel and sdist).
+Every cell below passed 6/6 in each mode: **120/120** hosted workers.
+Peak process bytes for installed data / explicit file:
+
+| CPython | Linux x86-64 | macOS arm64 |
+|---|---:|---:|
+| 3.10 | 15,773,696 / 15,568,896 | 17,088,512 / 16,908,288 |
+| 3.11 | 16,916,480 / 16,924,672 | 19,234,816 / 19,120,128 |
+| 3.12 | 17,850,368 / 17,715,200 | 19,709,952 / 19,562,496 |
+| 3.13 | 16,912,384 / 16,879,616 | 21,053,440 / 20,971,520 |
+| 3.14 | 18,673,664 / 18,468,864 | 22,560,768 / 22,511,616 |
+
+The [rank study](../benchmarks/results/rank_study.md) at 3e28181 also
+passed all ten configurations. Prefer offset8 for repeated clustered
+and duplicate ranks. The eager gap control was faster for uniform ranks
+in every 1,024-item comparison. See [public controls](../benchmarks/results/public_controls.md),
+[setup costs](../benchmarks/results/index_cost.md) and
+[miss costs](../benchmarks/results/classic_misses.md) for the additional
+comparators and scope. No claim that every workload speeds up. These
+are qualification results for a development milestone, not permission
+to ship its superseded wheels or to skip the F1 candidate repeat.

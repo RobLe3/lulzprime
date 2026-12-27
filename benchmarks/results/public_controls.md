@@ -122,3 +122,30 @@ for shuffled clusters, 14.462 / 17.002 ms for ordered clusters and
 the median. CPU load varied as other development checks ran. Each method
 used one worker. These are not 1,024-item memory results or evidence
 for another host.
+
+## Hosted five-size sparse study · 43f5726
+
+[Linux x86-64 and macOS arm64](https://github.com/RobLe3/lulzprime/actions/runs/52178617303)
+both completed all five sizes on CPython 3.12. Each job checked 49,920
+timing records, including strict rejection. Verified 70 distinct summary
+conditions per platform (two splits, seven workloads, five sizes).
+These are the paired public primesieve / installed sparse10 holdout ratios
+with 95% intervals. Values below one favor the public control.
+
+| Host | Size | Shuffled | Ordered | Uniform |
+|---|---:|---:|---:|---:|
+| Linux | 1 | 0.052 [0.050, 0.054] | 0.051 [0.050, 0.053] | 0.050 [0.049, 0.051] |
+| Linux | 32 | 0.702 [0.685, 0.723] | 0.647 [0.633, 0.667] | 0.050 [0.049, 0.050] |
+| Linux | 256 | 4.794 [4.743, 4.831] | 3.527 [3.491, 3.585] | 0.050 [0.050, 0.050] |
+| Linux | 1,024 | 15.668 [15.439, 15.850] | 9.865 [9.773, 9.900] | 0.052 [0.052, 0.052] |
+| Linux | 16,384 | 23.019 [22.772, 24.079] | 13.751 [13.635, 14.511] | 0.097 [0.097, 0.097] |
+| macOS | 1 | 0.064 [0.055, 0.074] | 0.089 [0.080, 0.098] | 0.047 [0.044, 0.048] |
+| macOS | 32 | 0.636 [0.606, 0.679] | 0.553 [0.506, 0.586] | 0.045 [0.041, 0.048] |
+| macOS | 256 | 6.019 [5.672, 6.370] | 4.143 [3.905, 4.392] | 0.061 [0.059, 0.065] |
+| macOS | 1,024 | 13.245 [12.981, 13.785] | 8.106 [7.890, 8.278] | 0.051 [0.049, 0.052] |
+| macOS | 16,384 | 18.296 [17.704, 19.042] | 11.173 [10.939, 11.437] | 0.091 [0.090, 0.092] |
+
+Intervals rounded to three decimals can have identical printed endpoints.
+Both hosts and the M3 Max show the same crossover between the tested
+32- and 256-rank local batches. The public waypoint loop wins on every
+uniform size. No universal crossover or native companion follows.

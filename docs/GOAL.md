@@ -39,7 +39,7 @@ The ZIP's `04-Backlog.csv` defines 17 items. The 12 required items lead to F1. D
 
 During active work, post a brief dashboard **in this chat every 15 minutes**. Use Berlin local time. No Mac monitor, background scheduler or hourly substitute. Report what changed, current work, passed/total and percentage per active domain, tests and platform, blockers, and the next action. When there is no progress, say why. A dashboard is not a request to stop.
 
-- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3 and B1–B4 are accepted: **7/12 (58.3%)**. C1 is prepared but depends on B5. Report optional items separately; never count a deferral as a shipped feature.
+- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3, B1–B5 and C1 are accepted: **9/12 (75%)**. C2, D1 and F1 remain open. Report optional items separately; never count a deferral as a shipped feature.
 - **Domain progress:** count checked boxes divided by all boxes in that domain. Each counts once, not as a measure of effort, time or confidence. For example, 19/20 is 95% of the patch checks, not 95% of 1.0. Keep B0 separate from B1–B5. Do not average milestone percentages.
 - Mark a check complete only with evidence in [milestones.md](milestones.md) or a linked report. Reopen a check if a regression invalidates it. Record the version or revision, environment, commands, results, limitations and relevant artifact identifiers. Keep proposed, implemented, locally tested, qualified and released states distinct.
 
@@ -115,7 +115,7 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 
 - [x] Build an optional, versioned data wheel with only the primary table and support equivalent verified local bytes. Keep the core dependency-free. Check fresh installs with and without data, offline use and removal.
 - [x] Document Python and CLI usage, diagnostics, covered ranks, valid integer bounds, fallback cost, profile identity, lifecycle and recovery. Confirm examples against installed artifacts.
-- [ ] Pass the shared qualification rules below on each claimed target. Measure the public API against classic lookup, the previous gap index and relevant controls. Report cold cost, repeated-use benefit and break-even. Do not silently narrow the promised 8M scope if a platform misses.
+- [x] Pass the shared qualification rules below on each claimed target. Measure the public API against classic lookup, the previous gap index and relevant controls. Report cold cost, repeated-use benefit and break-even. Do not silently narrow the promised 8M scope if a platform misses.
 
 ## 0.4.0 · Compact membership and rank lookup
 

@@ -347,3 +347,24 @@ Keep that release checklist item open. The new installed check is:
 ```sh
 python -I -c 'import doctest, lulzprime.simulator as sim; r = doctest.testmod(sim); print(r); assert r.attempted >= 16 and not r.failed'
 ```
+
+## B5 and C1 accepted · 28 December 2026
+
+**9/12 required development IDs.** [The offset8 ledger](QUALIFICATION.md)
+records the final artifact and source logs at 77f003c, all 120 hosted
+memory workers and the linked comparison results. GitHub assigned
+the remaining macOS 3.13 artifact job on the fourth attempt. The
+10/10 rank study on 3e28181, independent 8M checks and installed
+M3 Max trials complete B5. This accepts the measured workload limits,
+not a blanket claim that direct offsets outperform every control.
+
+This resolves the prerequisite for C1 at c4f3a87. The independent
+bitmap reconstruction, 8M public rank answers, coverage boundaries,
+profile isolation and separate installation are documented above.
+C2 remains a separate qualification gate. Both [hosted sparse
+studies](../benchmarks/results/public_controls.md) passed at 43f5726.
+Do not count D1 before C2 and its own installed matrix have passed.
+
+[Hosted F1 help checks](https://github.com/RobLe3/lulzprime/actions/runs/52189480978)
+at 4fdfa44 passed 16/16 examples after paired builds. Six of nine
+simulation checkpoints remained outside the original threshold.
