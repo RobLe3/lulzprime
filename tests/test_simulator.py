@@ -89,7 +89,7 @@ class TestSimulatorGeneratorMode:
         gen = lulzprime.simulate(10, seed=42, as_generator=True)
 
         # Should return a generator
-        from typing import Generator
+        from collections.abc import Generator
 
         assert isinstance(gen, Generator)
 
@@ -171,9 +171,7 @@ class TestSimulatorGeneratorMode:
 
     def test_generator_incompatible_with_diagnostics(self):
         """Test that generator mode and diagnostics are mutually exclusive."""
-        with pytest.raises(
-            ValueError, match="as_generator and diagnostics cannot both be True"
-        ):
+        with pytest.raises(ValueError, match="as_generator and diagnostics cannot both be True"):
             lulzprime.simulate(10, seed=42, as_generator=True, diagnostics=True)
 
     def test_generator_input_validation(self):
@@ -216,11 +214,8 @@ class TestSimulatorGeneratorMode:
         assert len(values) == 5
 
         # Generator should be exhausted
-        try:
+        with pytest.raises(StopIteration):
             next(gen)
-            assert False, "Generator should be exhausted"
-        except StopIteration:
-            pass  # Expected
 
 
 class TestSimulatorAnnealing:
@@ -317,7 +312,7 @@ class TestSimulatorAnnealing:
         gen = lulzprime.simulate(200, seed=42, anneal_tau=2000, as_generator=True)
 
         # Should be a generator
-        from typing import Generator
+        from collections.abc import Generator
 
         assert isinstance(gen, Generator)
 

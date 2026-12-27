@@ -6,7 +6,6 @@ Validates v0.2.0 contract compliance per docs/0.2.0/part_2.md and part_6.md.
 
 import pytest
 
-import lulzprime
 from lulzprime import forecast
 
 
@@ -20,33 +19,18 @@ class TestForecastRefinementLevels:
         result_explicit = forecast(1000000, refinement_level=1)
         assert result_default == result_explicit
 
-        # Known value from Part 6 accuracy table
-        # Level 1 for n=10^6: ~15,441,302 (0.29% error)
-        result = forecast(1000000, refinement_level=1)
-        expected_approx = 15_441_302
-        # Allow ±1% variance due to rounding changes
-        assert abs(result - expected_approx) < 155_000
+        assert result_default == 15_441_302
 
     def test_level_2_improved_accuracy(self):
-        """Level 2 must provide <0.2% error for large n (contract requirement)."""
-        # Known value from Part 6 accuracy table
-        # Level 2 for n=10^6: ~15,479,821 (0.039% error)
-        # Actual p_10^6 = 15,485,863
-        result = forecast(1000000, refinement_level=2)
-        actual = 15_485_863
-        expected_approx = 15_479_821
-
-        # Verify result is close to documented approximation
-        assert abs(result - expected_approx) < 10_000
-
-        # Verify improved accuracy vs actual (should be <0.2%)
-        relative_error = abs(result - actual) / actual
-        assert relative_error < 0.002  # <0.2%
+        """Check the documented level 2 estimate at rank one million."""
+        result = forecast(1_000_000, refinement_level=2)
+        assert result == 15_486_599
+        assert abs(result - 15_485_863) / 15_485_863 < 0.002
 
     def test_level_2_better_than_level_1(self):
-        """Level 2 must be more accurate than Level 1 for large n."""
+        """Check the relative errors at rank ten million."""
         n = 10_000_000
-        actual = 179_424_673  # p_10^7 from Part 6 table
+        actual = 179_424_673  # p_10^7
 
         result_l1 = forecast(n, refinement_level=1)
         result_l2 = forecast(n, refinement_level=2)
@@ -57,15 +41,11 @@ class TestForecastRefinementLevels:
         # Level 2 must have smaller error
         assert error_l2 < error_l1
 
-        # Level 2 should be <0.2% (Part 6 contract)
         assert error_l2 < 0.002
 
-    def test_level_3_reserved(self):
-        """Level 3 is reserved for future but must not crash."""
-        # Should execute without error
-        result = forecast(1000000, refinement_level=3)
-        assert isinstance(result, int)
-        assert result > 0
+    def test_level_3_uses_additional_term(self):
+        """The third term is implemented; it need not improve the estimate."""
+        assert forecast(1_000_000, refinement_level=3) == 15_492_205
 
     def test_invalid_refinement_level_rejected(self):
         """refinement_level must be 1, 2, or 3 (contract requirement)."""
@@ -124,10 +104,10 @@ class TestForecastSmallIndices:
 
 
 class TestForecastAccuracyBounds:
-    """Test accuracy bounds per Part 2 and Part 6 contracts."""
+    """Check forecast errors at specific reference ranks."""
 
     def test_level_1_accuracy_at_10e6(self):
-        """Level 1: <0.3% error for n ≥ 10^6 (Part 2 contract)."""
+        """Level 1: <0.3% error for n = 10^6."""
         n = 1_000_000
         actual = 15_485_863  # Known p_10^6
         result = forecast(n, refinement_level=1)
@@ -136,7 +116,7 @@ class TestForecastAccuracyBounds:
         assert relative_error < 0.003  # <0.3%
 
     def test_level_2_accuracy_at_10e8(self):
-        """Level 2: <0.2% error for n ≥ 10^8 (Part 2 contract)."""
+        """Level 2: <0.2% error for n = 10^8."""
         n = 100_000_000
         actual = 2_038_074_743  # Known p_10^8
         result = forecast(n, refinement_level=2)
@@ -145,11 +125,10 @@ class TestForecastAccuracyBounds:
         assert relative_error < 0.002  # <0.2%
 
     def test_level_2_accuracy_at_10e9(self):
-        """Level 2 maintains accuracy at 10^9 (Part 6 table validation)."""
+        """Level 2 maintains accuracy at 10^9."""
         n = 1_000_000_000
         actual = 22_801_763_489  # Known p_10^9
         result = forecast(n, refinement_level=2)
 
         relative_error = abs(result - actual) / actual
-        # Part 6 shows 0.010% error at this scale
-        assert relative_error < 0.0002  # <0.02% (even better than contract)
+        assert relative_error < 0.0002  # <0.02%

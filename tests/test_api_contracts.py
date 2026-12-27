@@ -40,6 +40,31 @@ class TestAPIContracts:
         with pytest.raises(TypeError):
             lulzprime.resolve("1")
 
+    def test_boolean_rank_compatibility(self):
+        assert lulzprime.resolve(True) == 2
+        assert lulzprime.resolve_many(iter([True, 2, True])) == [2, 3, 2]
+        with pytest.raises(ValueError):
+            lulzprime.resolve(False)
+
+    @pytest.mark.parametrize(
+        ("invalid", "error"),
+        [
+            (False, ValueError),
+            (0, ValueError),
+            (-1, ValueError),
+            (1.5, TypeError),
+            ("2", TypeError),
+            (b"3", TypeError),
+        ],
+    )
+    def test_validate_entire_batch_before_resolution(self, monkeypatch, invalid, error):
+        def unexpected_lookup(*args):
+            pytest.fail("Attempted lookup before validating the final item")
+
+        monkeypatch.setattr("lulzprime.batch.resolve_internal_with_pi", unexpected_lookup)
+        with pytest.raises(error, match="Invalid index at position 2:"):
+            lulzprime.resolve_many(iter([10, 4, invalid]))
+
     def test_forecast_contract(self):
         """Test forecast() signature and basic contract (Tier C)."""
         result = lulzprime.forecast(1)

@@ -4,10 +4,44 @@ Tests for CLI interface (cli.py).
 Validates argument parsing and command execution (Phase 3, Task 1).
 """
 
+import json
 import subprocess
 import sys
 
 import pytest
+
+from lulzprime import __version__, simulate
+from lulzprime.cli import main
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["resolve", "rank"], "invalid literal"),
+        (["pi", "1"], "x must be >= 2"),
+        (["simulate", "5", "--anneal-tau", "0"], "anneal_tau must be > 0"),
+    ],
+)
+def test_cli_validation_stays_on_stderr(monkeypatch, capsys, argv, message):
+    monkeypatch.setattr(sys, "argv", ["lulzprime", *argv])
+    assert main() == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert message in output.err
+
+
+def test_cli_generator_json_metadata(monkeypatch, capsys, tmp_path):
+    target = tmp_path / "simulation.json"
+    argv = ["lulzprime", "simulate", "7", "--seed", "42", "--generator", "--json", str(target)]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert main() == 0
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert str(target) in output.err
+    data = json.loads(target.read_text())
+    assert data["sequence"] == simulate(7, seed=42)
+    assert data["params"]["as_generator"] is True
+    assert data["meta"]["version"] == __version__
 
 
 class TestCLIBasics:
@@ -19,8 +53,6 @@ class TestCLIBasics:
             [sys.executable, "-m", "lulzprime", "--help"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -34,8 +66,6 @@ class TestCLIBasics:
             [sys.executable, "-m", "lulzprime"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         # Should show help or error
@@ -51,8 +81,6 @@ class TestResolveCommand:
             [sys.executable, "-m", "lulzprime", "resolve", "10"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -64,8 +92,6 @@ class TestResolveCommand:
             [sys.executable, "-m", "lulzprime", "resolve", "1"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -77,8 +103,6 @@ class TestResolveCommand:
             [sys.executable, "-m", "lulzprime", "resolve", "0"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode != 0
@@ -90,8 +114,6 @@ class TestResolveCommand:
             [sys.executable, "-m", "lulzprime", "resolve", "-5"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode != 0
@@ -106,8 +128,6 @@ class TestPiCommand:
             [sys.executable, "-m", "lulzprime", "pi", "100"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -119,8 +139,6 @@ class TestPiCommand:
             [sys.executable, "-m", "lulzprime", "pi", "10"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -132,8 +150,6 @@ class TestPiCommand:
             [sys.executable, "-m", "lulzprime", "pi", "1"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode != 0
@@ -149,8 +165,6 @@ class TestSimulateCommand:
             [sys.executable, "-m", "lulzprime", "simulate", "5", "--seed", "42"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -166,16 +180,12 @@ class TestSimulateCommand:
             [sys.executable, "-m", "lulzprime", "simulate", "10", "--seed", "1337"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         result2 = subprocess.run(
             [sys.executable, "-m", "lulzprime", "simulate", "10", "--seed", "1337"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result1.returncode == 0
@@ -197,8 +207,6 @@ class TestSimulateCommand:
             ],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -221,8 +229,6 @@ class TestSimulateCommand:
             ],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode == 0
@@ -235,8 +241,6 @@ class TestSimulateCommand:
             [sys.executable, "-m", "lulzprime", "simulate", "0"],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode != 0
@@ -256,8 +260,6 @@ class TestSimulateCommand:
             ],
             capture_output=True,
             text=True,
-            cwd=".",
-            env={"PYTHONPATH": "src"},
         )
 
         assert result.returncode != 0
@@ -285,8 +287,6 @@ class TestSimulateCommand:
                 ],
                 capture_output=True,
                 text=True,
-                cwd=".",
-                env={"PYTHONPATH": "src"},
             )
 
             assert result.returncode == 0

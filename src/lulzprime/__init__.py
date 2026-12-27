@@ -6,7 +6,7 @@ Canonical reference: https://roblemumin.com/library.html
 This library provides efficient prime number resolution using analytic
 forecasting + exact correction, without requiring full enumeration or sieving.
 
-Public API (as defined in docs/manual/part_4.md and docs/api_contract.md):
+Public API (as defined in docs/0.2.0/part_2.md):
 - resolve(index) -> int: Returns the exact p_index
 - forecast(index) -> int: Returns an analytic estimate for p_index
 - between(x, y) -> list[int]: Returns all primes in [x, y]
@@ -20,7 +20,7 @@ Batch API (efficient multi-resolution):
 - between_many(ranges) -> list[list[int]]: Batch range queries
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1.dev0"
 
 # Public API exports
 from .batch import between_many, resolve_many

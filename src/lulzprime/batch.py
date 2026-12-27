@@ -34,14 +34,9 @@ def resolve_many(indices: Iterable[int]) -> list[int]:
     - Each index must be >= 1 (1-based indexing)
     - Each index must be an integer
     - Duplicates allowed (will compute each independently)
-    - Practical limit per batch: ~100 indices (to stay within benchmark caps)
-    - Each index subject to same limits as resolve() (≤ ~250k practical)
 
-    PERFORMANCE ENVELOPE:
-    - Small batches (< 10): seconds (similar to loop)
-    - Medium batches (10-100): faster than loop (π(x) caching benefit)
-    - Large batches (100+): may exceed benchmark time caps
-    - Speedup depends on index locality (sorted indices share π(x) work)
+    The cache can save repeated count operations, but sorting and caching
+    also have costs. Duplicates are resolved separately.
 
     DOES NOT GUARANTEE:
     - Bounded runtime for arbitrary large batches

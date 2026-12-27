@@ -13,7 +13,7 @@ WARNING: Simulation output is NOT exact primes. It is for testing and analysis o
 import json
 import math
 import random
-from typing import Generator
+import typing
 
 from .config import (
     SIMULATOR_BETA_DECAY,
@@ -34,7 +34,7 @@ def simulate(
     beta_initial: float = SIMULATOR_BETA_INITIAL,
     beta_decay: float = SIMULATOR_BETA_DECAY,
     anneal_tau: float | None = None,
-) -> list[int] | tuple[list[int], list[dict]] | Generator[int, None, None]:
+) -> list[int] | tuple[list[int], list[dict]] | typing.Generator[int, None, None]:
     """
     Generate pseudo-primes using OMPC negative feedback control.
 
@@ -146,9 +146,7 @@ def simulate(
     # Validate anneal_tau
     if anneal_tau is not None:
         if not isinstance(anneal_tau, (int, float)):
-            raise ValueError(
-                f"anneal_tau must be None or numeric, got {type(anneal_tau).__name__}"
-            )
+            raise ValueError(f"anneal_tau must be None or numeric, got {type(anneal_tau).__name__}")
         if not math.isfinite(anneal_tau):
             raise ValueError(f"anneal_tau must be finite, got {anneal_tau}")
         if anneal_tau <= 0:
@@ -243,7 +241,7 @@ def _simulate_generator(
     beta_initial: float,
     beta_decay: float,
     anneal_tau: float | None,
-) -> Generator[int, None, None]:
+) -> typing.Generator[int, None, None]:
     """
     Internal generator implementation for streaming simulation.
 

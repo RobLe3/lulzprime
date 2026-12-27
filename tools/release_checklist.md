@@ -20,7 +20,7 @@ Pre-release verification checklist for LULZprime releases.
 - [ ] Type checking passes: `mypy src/`
 - [ ] No TODO/FIXME in production code
 
-### 3. API Contract Verification (Part 4)
+### 3. API Contract Verification (Part 2)
 - [ ] All public API functions tested
 - [ ] Input validation works correctly
 - [ ] Guarantee tiers verified (A, B, C)
@@ -34,7 +34,7 @@ Pre-release verification checklist for LULZprime releases.
 - [ ] All workflows match manual specifications
 
 ### 5. Performance Verification (Part 6)
-- [ ] Core memory usage < 25 MB verified
+- [ ] Record whole-process peak RSS in bytes for each tested platform and workload; check the 25,000,000-byte target
 - [ ] Benchmarks run without regression
 - [ ] Performance matches documented complexity claims
 - [ ] No unbounded memory growth
@@ -66,11 +66,13 @@ Pre-release verification checklist for LULZprime releases.
 ### 10. Package Build
 - [ ] `pyproject.toml` version updated
 - [ ] `src/lulzprime/__init__.py` version matches
-- [ ] Package builds: `python -m build`
-- [ ] Package installs cleanly in fresh venv
+- [ ] Build both artifacts in a clean tree: `python -m build --wheel --sdist`
+- [ ] Install wheel and sdist in separate fresh environments. From outside the checkout, unset PYTHONPATH and run `python -I /path/to/tools/check_install.py /path/to/package.whl`, CLI smoke tests and the full suite.
 - [ ] Import works: `python -c "import lulzprime; print(lulzprime.__version__)"`
 
 ### 11. Git and Repository
+
+Stop before tagging or publishing until the maintainer explicitly approves the candidate and checks the release workflow.
 - [ ] All changes committed
 - [ ] No uncommitted tracking files
 - [ ] No secrets or forbidden artifacts (check `.gitignore`)

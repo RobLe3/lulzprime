@@ -1,97 +1,33 @@
-# Lulzprime Development Manual - Part 2: Contracts and Guarantees
+# Part 2: Classic Python API contracts
 
-**Version:** 0.2.0 (Updated for refined guarantees in Q1 2026)  
-**Author:** Roble Mumin  
-**Date:** January 25, 2026 (Following architecture optimizations and foundation updates)  
-**Reference:** Optimus Markov Prime Conjecture (OMPC) Paper v1.33.7lulz, December 2025; Archived API Contracts from v0.1.2 (docs/manual/part_4.md integration)  
-**Status:** Updated with strengthened API contracts, refined error bounds for ultra-large n, and explicit Tier guarantees. Historical contracts preserved and extended.
+This section covers the 0.2.x API. The runtime configuration fix applies to the 0.2.1 development build. It does not change function signatures. The optional index in the [release plan](../RELEASE_PLAN.md) is not part of this interface.
 
-This part of the manual defines the **contracts and guarantees** provided by the lulzprime library, ensuring users and developers understand the reliability, exactness, and performance expectations of each function. In v0.2.0, contracts have been strengthened to reflect refined asymptotic approximations and handling of ultra-large indices (n > 10^15), while maintaining backward compatibility. All public APIs remain unchanged, with added documentation for new optional parameters and tighter bounds.
+## Exact rank lookup (Tier A)
 
-Contracts are categorized into three **Tiers** (as established in v0.1.2 and refined here):
+`resolve(index: int) -> int` finds the prime at a one-based rank. For example, `resolve(10)` returns 29. There is no `mode` keyword. The resolver forecasts a location, refines it by counting primes, and checks the result. It does not return the forecast as a substitute if verification fails.
 
-- **Tier A: Exact** – Deterministic, mathematically proven correct results.
-- **Tier B: Verified** – Probabilistic with verification to deterministic bounds (e.g., primality testing).
-- **Tier C: Estimate** – Analytic approximation with bounded error (suitable for navigation/forecasting).
+`resolve_many(indices)` consumes the iterable, validates every item before any lookup, then resolves in sorted order using a per-call count cache. It runs serially. Duplicates may reuse counts but still invoke the resolver separately. The output list preserves input order and duplicates. Empty input yields an empty list.
 
-## 1. Core Guarantee Principles
+- A non-integer rank raises `TypeError`. A rank below 1 raises `ValueError`. Batch errors include the zero-based position of the invalid item.
+- The 0.2.x validator uses `isinstance(index, int)`, so `True` behaves like rank 1 and `False` fails validation. Prefer explicit integers.
+- Python integer input alone does not ensure the forecast can represent an arbitrarily large value or that the lookup is practical.
 
-- **Exactness Priority**: For accessible n (up to ~10^8–10^9 on consumer hardware), functions default to Tier A.
-- **Scalability**: For larger n, fall back gracefully to Tier B/C with explicit warnings.
-- **Purity and Determinism**: No randomness in final outputs for resolution functions; simulations are reproducible with fixed seeds.
-- **Error Handling**: Invalid inputs (e.g., n < 1, non-integer) raise `ValueError` with clear messages.
+## Counting and navigation
 
-**v0.2.0 Refinements**:
-- Tightened Tier C relative error guarantees to <0.2% for n ≥ 10^8 (previously ~0.23–0.29%).
-- Added support for n > 10^15 in Tier C with sub-0.1% projected errors.
-- Explicit contracts for new caching behaviors (no side effects beyond performance).
+`from lulzprime.pi import pi` exposes the prime count through an inclusive integer bound. For example, `pi(10) == 4`. The bound is not a rank. The Python function accepts 0 and 1 and returns zero; the CLI requires a bound of at least 2.
 
-## 2. Public API Contracts
+Below 100,000, nontrivial counts use the simple sieve. Otherwise, when `config.ENABLE_LEHMER_PI` is true and the bound is at least `config.LEHMER_PI_THRESHOLD`, counting uses Meissel. The defaults are true and 250,000. Other counts use the segmented sieve. The 0.2.1 patch reads both settings on each call. The original 0.2.0 import captured the initial values. See the [rollback example](../../README.md#counting-configuration).
 
-### 2.1 resolve(n: int, mode: str = 'auto') -> int
-**Description**: Returns the exact nth prime p_n.
+The Tier B operations `is_prime(n)`, `next_prime(n)`, `prev_prime(n)` and `between(x, y)` check values rather than estimating them. Navigation includes a prime starting value. Intervals include both endpoints. `between_many(ranges)` preserves range order. Do not extrapolate the fixed-base primality check beyond its documented 64-bit domain.
 
-**Contracts**:
-- **Tier A (Exact)**: Guaranteed for n ≤ 10^8 (verified against known tables); uses Meissel-Lehmer π(x) + localized correction.
-- **Tier B (Verified)**: For 10^8 < n ≤ 10^12, combines forecast with extensive Miller-Rabin witnesses (deterministic up to 10^18 bounds).
-- **Tier C Fallback**: Not used; raises error if exactness cannot be verified.
-- **Input**: n ≥ 1 (n=1 → 2).
-- **Time**: Sub-second for n < 10^9; ~10–60s for n ~10^12 (improved ~20% in v0.2.0 via caching).
-- **Raises**: ValueError for invalid n; RuntimeError if verification fails (rare).
+## Estimates and simulation (Tier C)
 
-**v0.2.0 Update**: Added 'auto' mode refines search window to ±0.1% of forecast.
+`forecast(index, refinement_level=1)` returns a navigation estimate. Its input is a positive integer rank. Levels 1, 2 and 3 select successive terms. An estimate need not be prime. See [Part 6](part_6.md).
 
-### 2.2 forecast(n: int, refinement_level: int = 1) -> int
-**Description**: Returns analytic approximation q̂(n) using refined PNT.
+`simulate(n_steps, *, seed=None, diagnostics=False, as_generator=False, initial_q=2, beta_initial=1.0, beta_decay=0.99, anneal_tau=None)` returns a list by default. A positive step count is required. With diagnostics it returns the sequence and diagnostic records. Generator mode streams values instead and cannot be combined with diagnostics. Set a seed for repeatability under the same implementation. Simulated values are not answers to rank queries.
 
-**Contracts**:
-- **Tier C (Estimate)**: Relative error <0.3% for n ≥ 10^6; <0.2% for n ≥ 10^8 (v0.2.0 refinement).
-- Formula: n * (log n + log log n - 1 + (log log n - 2)/log n * (refinement_level > 1)).
-- **Input**: n ≥ 10 (warm-start recommended).
-- **Time**: O(1), <1ms.
-- **Use Case**: Navigation aid for resolve(); enables "jump and adjust" strategy (OMPC paper page 8).
+## Measurement boundaries
 
-**v0.2.0 Update**: refinement_level=2 adds higher-order terms; error bounds explicitly documented.
+The maximum practical rank depends on the workload, interpreter and hardware. Report exact resolution separately from counting, forecasting and simulation. Report peak process memory, not just Python allocations, and state what was loaded. The 25 MB target is not a universal bound. A forecast error measured at a few ranks does not give a latency guarantee for exact resolution.
 
-### 2.3 simulate(n: int, beta: float = 2.0, seed: Optional[int] = None) -> List[int]
-**Description**: Generates pseudo-prime sequence using OMPC Markov model.
-
-**Contracts**:
-- **Tier C (Statistical)**: Sequence reproduces prime statistics (gaps, density) within 1σ variance.
-- Reproducible with seed.
-- Density ratio w → 1 ± 0.05 for large n.
-- **Memory**: O(n) but generator variant available.
-- **No Exactness Guarantee**: For statistical studies only.
-
-**v0.2.0 Update**: Default beta=2.0 tuned for stability; annealing prep noted.
-
-### 2.4 Other Functions (primality.is_prime, parallel_backend.resolve_many, etc.)
-- **is_prime(x: int)**: Tier B – Deterministic for x < 2^64; probabilistic beyond with high confidence.
-- **resolve_many(ns: List[int])**: Applies resolve() in parallel; maintains individual contracts.
-
-## 3. Input Validation and Error Handling (v0.2.0 Enhanced)
-
-All public functions now include:
-```python
-from typing import Optional
-
-def _validate_n(n: int, min_n: int = 1) -> None:
-    if not isinstance(n, int) or n < min_n:
-        raise ValueError(f"n must be integer >= {min_n}, got {n!r}")
-```
-
-**Guarantee**: Clear, consistent errors; no silent failures.
-
-## 4. Performance and Resource Contracts
-
-- **Memory**: <50 MB peak for n=10^8 operations (reduced in v0.2.0).
-- **CPU**: Single-threaded by default; multiprocessing safe.
-- **Scalability**: Practical up to n=10^15+ via Tier C guidance.
-
-## 5. Alignment with OMPC Paper
-
-Contracts directly support paper claims (pages 8–9): Forecast errors enable narrow local tests, yielding 100–1,500× speedups. Full validation in `PAPER_ALIGNMENT_STATUS.md`.
-
-These contracts ensure lulzprime is reliable for both research and production—exact where possible, transparent where approximate. Keep trusting the process, but verify the lulz.
-
-**Next:** Part 3 - Workflows Enhancements.
+[Next: Part 3](part_3.md)

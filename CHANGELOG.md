@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.2.1 development
+
+- Read the Meissel enable flag and count threshold on each dispatch. The
+  simple sieve still takes priority below 100,000. Defaults are unchanged.
+- Defer importing the process pool until parallel counting needs it.
+- Verify actual backend selection, correction in both directions, rank
+  validation and CLI errors. Check installed packages outside the checkout.
+- Clarify the classic serial batch API, configuration rollback and measurement
+  limits. No index files, new backend or runtime dependencies are included.
+
 ## [0.2.0] - 2025-12-21
 
 This release delivers significant performance improvements, usability enhancements, and infrastructure upgrades while maintaining stdlib-only purity and exact contract compliance.

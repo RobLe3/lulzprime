@@ -8,70 +8,46 @@
 
 LULZprime is a Python library for efficient prime number resolution using analytic forecasting + exact correction, derived from the OMPC approach. It enables fast access to the nth prime and primes in numeric intervals without requiring full enumeration or sieving.
 
-## What LULZprime Is
+## Which operation do you need?
 
-- **Prime navigator**: Efficiently locates primes using analytic forecasting + exact correction
-- **Deterministic resolver**: Same inputs always yield same exact primes (Tier A guarantee)
-- **Hardware efficient**: Runs on low-end devices (< 25 MB memory footprint)
-- **Practical up to 500k indices**: Completes within seconds to ~90s for typical use cases (with Meissel backend)
-- **Well-defined guarantees**: Explicit Tier A/B/C contracts (exact, verified, estimate)
-- **Sublinear algorithm**: O(x^(2/3)) complexity with Meissel-Lehmer implementation
+- Get the nth prime: `lulzprime.resolve(10)` returns 29. Ranks start at 1.
+- Count primes up to an integer: `python -m lulzprime pi 10` prints 4. The argument is a bound, not a rank.
+- Resolve several ranks: `lulzprime.resolve_many([10, 1, 10])` returns `[29, 2, 29]`. It validates the full iterable, works serially with a per-call prime-count cache, then restores input order and duplicates.
+- List primes in an inclusive interval: `lulzprime.between(10, 20)` returns `[11, 13, 17, 19]`.
+- Get an estimate or a statistical sequence: use `forecast` or `simulate`. Neither is a substitute for exact resolution.
 
-## What LULZprime Is NOT
+The classic Python package has no runtime dependencies and needs no index files. It is not a cryptographic primitive or a factorization tool.
 
-- **NOT a cryptographic primitive**: Not suitable for security-critical applications
-- **NOT for unbounded indices**: Practical range validated to 500,000 indices
-- **NOT a prime "predictor"**: Uses navigation, not prediction or guessing
-- **NOT a factorization tool**: No shortcuts for integer factorization or RSA
-- **NOT a replacement for crypto libraries**: Use established cryptographic tools for security
+## Counting configuration
 
-## Practical Performance
+The classic resolver forecasts a starting point, uses exact prime counts to refine it, and checks the result. Counting π(x) and resolving the nth prime are different workloads. The thresholds below apply to **x**, not the requested rank.
 
-**Default backend (segmented sieve):**
-- **Small indices (< 1,000):** milliseconds
-- **Medium indices (1,000 - 100,000):** seconds
-- **Large indices (100,000 - 250,000):** minutes
+| Bound x | Default counting method |
+|---|---|
+| Below 2 | Return zero for 0 and 1 |
+| 2 through 99,999 | Simple sieve |
+| 100,000 through 249,999 | Segmented sieve |
+| 250,000 and above | Meissel |
 
-**With Meissel backend enabled (recommended for indices ≥ 250k):**
-- **resolve(100k):** ~8s
-- **resolve(250k):** ~18s
-- **resolve(500k):** ~73s ✓ Validated
-
-**Memory:** 0.66-1.16 MB (well under 25 MB constraint)
-
-See `docs/PAPER_ALIGNMENT_STATUS.md` for complete performance analysis and validation results.
-
-### Meissel-Lehmer Backend
-
-The Meissel-Lehmer backend provides O(x^(2/3)) sublinear complexity for large indices. **Enabled by default in v0.2.0.**
+In the 0.2.1 development version, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
 
 ```python
-# Enabled automatically - no configuration needed
-import lulzprime
-result = lulzprime.resolve(500_000)  # Fast with Meissel backend
-
-# Optional: Disable if needed for backward compatibility
 import lulzprime.config as config
-config.ENABLE_LEHMER_PI = False  # Revert to segmented sieve
+from lulzprime.pi import pi
+
+previous = config.ENABLE_LEHMER_PI
+try:
+    config.ENABLE_LEHMER_PI = False
+    assert pi(250_000) == 22_044  # Segmented sieve
+finally:
+    config.ENABLE_LEHMER_PI = previous
 ```
 
-**Default change:** v0.2.0 enables ENABLE_LEHMER_PI=True by default. Extensive validation complete (258 tests pass). Safe and reversible.
+With Meissel enabled, `config.LEHMER_PI_THRESHOLD` sets its lower bound. Inputs below 100,000 still take the small-input path. Both settings are process-wide; coordinate changes with other callers.
 
-**Rollback:** Simply set `ENABLE_LEHMER_PI = False` to revert to segmented sieve.
+## Limits
 
-## Guarantees
-
-LULZprime provides three tiers of guarantees:
-
-- **Tier A (Exact)**: `resolve()`, `resolve_many()` - Exact, deterministic, bit-identical results
-- **Tier B (Verified)**: `between()`, `is_prime()`, `next_prime()`, `prev_prime()` - Verified correct via primality testing
-- **Tier C (Estimate)**: `forecast()` - Analytic estimate only, NOT exact
-
-**Determinism:** All operations use integer-only math (no floating-point drift). Same inputs always produce identical results across all platforms.
-
-**Validation:** All results validated to 10M indices. Memory constraint < 25 MB verified. Full test coverage (258 tests passing).
-
-See `docs/api_contract.md` for complete guarantee specifications.
+Response time depends on rank, backend, interpreter and hardware. Neither a fixed maximum latency nor a universal rank limit has been established. The 25 MB target refers to measured whole-process peak resident memory for a specified workload, not a guarantee for every installation. See the [API contracts](docs/0.2.0/part_2.md) and [release plan](docs/RELEASE_PLAN.md) for what has been tested and what remains experimental.
 
 ## Installation
 
@@ -142,19 +118,18 @@ next_p = lulzprime.next_prime(100)   # 101 (smallest prime >= 100)
 prev_p = lulzprime.prev_prime(100)   # 97 (largest prime <= 100)
 
 # Example 5: Forecast with refinement (Tier C: Estimate only, NOT exact)
-# Use refinement_level=2 for better accuracy on large indices
+# Request an additional approximation term
 estimate = lulzprime.forecast(100000000, refinement_level=2)
-# More accurate than refinement_level=1, <0.2% error for n >= 10^8
 
 # Example 6: Batch resolution for efficiency (Tier A: Exact, with π(x) caching)
 indices = [1, 10, 100, 50, 25]
 primes = lulzprime.resolve_many(indices)
-# Returns: [2, 29, 541, 229, 97] (order preserved, faster than loop)
+# Returns: [2, 29, 541, 229, 97] (input order preserved)
 
 # Example 7: Simulation with generator mode (Tier C: statistical)
 # Memory-efficient streaming for large sequences
-for q in lulzprime.simulate(1000000, seed=42, as_generator=True):
-    process(q)  # Stream without storing full list
+for q in lulzprime.simulate(5, seed=42, as_generator=True):
+    print(q)
 
 # Example 8: Simulation with annealing
 # Reduces early transient variance
@@ -167,16 +142,7 @@ json_str = lulzprime.simulation_to_json_string(seq, n_steps=100, seed=42)
 # JSON schema: lulzprime.simulation.v0.2
 ```
 
-**Important Note on Simulation (Tier C):**
-
-The `simulate()` function generates pseudo-prime sequences that are **statistically prime-like** but NOT exact primes. Key guarantees:
-- ✓ **Deterministic**: Same seed always produces same sequence
-- ✓ **Statistical correctness**: Reproduces prime gap distributions and density
-- ✗ **NOT identical to resolve()**: simulate(n)[i] may differ from resolve(i)
-- ✗ **NOT exact primes**: Output values may not be prime
-- ✗ **No cross-implementation guarantee**: Different sampling implementations may produce different sequences (even with same seed)
-
-Use `resolve()` for exact primes. Use `simulate()` for testing, validation, and statistical analysis only.
+A fixed seed allows repeatable simulation with the same settings and implementation. Simulated values can be composite. Forecasting uses floating-point logarithms. Exact lookup uses the forecast as a starting point, never as the final evidence of rank.
 
 ## Public API
 
@@ -197,17 +163,7 @@ Use `resolve()` for exact primes. Use `simulate()` for testing, validation, and 
 - **`simulation_to_json(sequence, ...)`** → Returns JSON-serializable dict (schema: lulzprime.simulation.v0.2)
 - **`simulation_to_json_string(sequence, ...)`** → Returns deterministic JSON string
 
-See `docs/api_contract.md` for complete API contracts and guarantee specifications.
-
-## Safety and Determinism
-
-**Integer-only arithmetic:** No floating-point operations. All calculations use exact integer math to prevent drift and ensure deterministic results.
-
-**Deterministic behavior:** Same inputs always produce identical outputs across all platforms, Python versions, and runs.
-
-**Memory safety:** All operations respect the < 25 MB memory constraint. Peak usage validated at 0.66-1.16 MB for tested indices.
-
-**Rollback:** Meissel backend can be disabled with a one-line change (`ENABLE_LEHMER_PI = False`). All tests continue to pass with either backend.
+See [Part 2](docs/0.2.0/part_2.md) for input validation and error behaviour.
 
 ## Core Concepts
 
@@ -236,31 +192,9 @@ This reframes primes from a brute-force enumeration problem into a navigable spa
 - Part 8: Extensions and usability (CLI, JSON export)
 - Part 9: Historical and maintenance (phase tracking)
 
-## Maintenance Status
+## Development status
 
-**Current Status:** Completed reference implementation (v0.2.0)
-
-LULZprime is a **finished artifact**. The implementation has achieved full paper alignment and is production-ready for indices up to 500k.
-
-**Maintenance model:**
-- **Bug fixes:** Critical bugs will be addressed
-- **Security issues:** Reported vulnerabilities will be fixed
-- **No active feature development:** The library is feature-complete for its intended scope
-- **No performance tuning:** Python implementation is at optimum (Phase 3 validated)
-- **Community contributions:** Bug fixes and documentation improvements welcome (see CONTRIBUTING.md)
-
-**What this means:**
-- The library is stable and safe to use in production
-- API will not change (backward compatibility preserved)
-- No new features planned (scope is deliberately limited)
-- All 258 tests continue to pass
-- Meissel-Lehmer backend enabled by default (ENABLE_LEHMER_PI = True)
-
-**Future work (out of scope):**
-- C/Rust port for paper-exceedance performance (10-50× gains possible)
-- P3 correction or Deleglise-Rivat algorithms (research-level)
-
-See `docs/PAPER_EXCEEDANCE_ROADMAP.md` for potential future directions (informational only).
+The 0.2.1 patch focuses on live counting configuration and reproducible package checks. The optional lookup index is [planned](docs/RELEASE_PLAN.md), not part of this patch. See the [current checks](docs/GOAL.md).
 
 ## How to Support
 
@@ -312,7 +246,7 @@ lulzprime/
 
 See `CONTRIBUTING.md` for contribution guidelines.
 
-**Scope:** Bug fixes and documentation improvements are welcome. New features or algorithm changes are out of scope (library is feature-complete).
+**Scope:** Bug fixes and documentation improvements are welcome. Discuss new features or algorithm changes before implementation.
 
 ## Non-Goals
 
@@ -338,14 +272,3 @@ https://roblemumin.com/library.html
 - **Issues**: https://github.com/RobLe3/lulzprime/issues
 - **Documentation**: https://github.com/RobLe3/lulzprime/tree/main/docs
 - **Repository**: https://github.com/RobLe3/lulzprime
-
----
-
-**Status**: v0.2.0 - Full paper alignment achieved ✓
-
-**Test Coverage**: 258 passing (225 core + 15 CLI + 18 JSON export)
-**Validation**: resolve(500k) measured at 73.044s with Meissel backend
-**Memory**: 1.16 MB (< 25 MB constraint)
-**Determinism**: Bit-identical results, integer-only math
-
-Generated with documentation-first development approach.

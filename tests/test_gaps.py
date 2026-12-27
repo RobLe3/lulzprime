@@ -6,8 +6,6 @@ Validates CDF-based sampling implementation (Phase 2 optimization).
 
 import random
 
-import pytest
-
 from lulzprime.gaps import (
     get_empirical_gap_distribution,
     sample_gap,
@@ -64,9 +62,10 @@ class TestGapSampling:
         for gap, expected_prob in distribution.items():
             observed_prob = frequencies[gap]
             # Allow 10% relative error for statistical test
-            assert abs(observed_prob - expected_prob) < 0.1 * expected_prob or abs(
-                observed_prob - expected_prob
-            ) < 0.01, f"Gap {gap}: expected {expected_prob:.3f}, got {observed_prob:.3f}"
+            assert (
+                abs(observed_prob - expected_prob) < 0.1 * expected_prob
+                or abs(observed_prob - expected_prob) < 0.01
+            ), f"Gap {gap}: expected {expected_prob:.3f}, got {observed_prob:.3f}"
 
     def test_sample_gap_single_element(self):
         """Test sampling from single-element distribution."""
@@ -76,7 +75,9 @@ class TestGapSampling:
         samples = [sample_gap(distribution) for _ in range(10)]
 
         # All samples should be 42
-        assert all(s == 42 for s in samples), "Single-element distribution must always return that element"
+        assert all(
+            s == 42 for s in samples
+        ), "Single-element distribution must always return that element"
 
     def test_sample_gap_normalized_distribution(self):
         """Test that sampling works with unnormalized distributions."""

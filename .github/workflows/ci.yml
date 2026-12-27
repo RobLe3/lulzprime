@@ -2,33 +2,66 @@ name: CI
 
 on:
   push:
-    branches: [ main, devel/0.2.0 ]
+    branches: [main, devel/0.2.0, "fix/**", "feat/**", "release/**"]
   pull_request:
-    branches: [ main, devel/0.2.0 ]
+    branches: [main, devel/0.2.0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  source:
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11"]
-
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
-    - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q --cov=lulzprime --cov-report=term --cov-fail-under=80.01
+      - if: matrix.python == '3.12' && matrix.os == 'ubuntu-latest'
+        run: |
+          python -m mypy src/lulzprime
+          python -m black --check src tests tools/check_install.py
+          python -m ruff check src tests tools/check_install.py
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
-      with:
-        python-version: ${{ matrix.python-version }}
-
-    - name: Install package in editable mode
-      run: |
-        pip install -e .[dev]
-
-    - name: Run tests
-      run: |
-        PYTHONPATH=src python -m pytest -q
-
-    - name: Run mypy type checking
-      run: |
-        mypy src/lulzprime
+  artifacts:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build both artifacts from clean source
+        run: |
+          python -m pip install build
+          python -m build --wheel --sdist
+      - name: Test each installation in a separate environment outside the checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset PYTHONPATH
+          python -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == ('arm64' if p.system() == 'Darwin' else 'x86_64')"
+          cd "$RUNNER_TEMP"
+          for artifact in "$GITHUB_WORKSPACE"/dist/*.whl "$GITHUB_WORKSPACE"/dist/*.tar.gz; do
+            envdir="$(mktemp -d)"
+            python -m venv "$envdir"
+            py="$envdir/bin/python"
+            "$py" -m pip install --no-deps "$artifact"
+            "$py" -m pip check
+            "$py" -I "$GITHUB_WORKSPACE/tools/check_install.py" "$GITHUB_WORKSPACE"/dist/*.whl
+            "$py" -I -m lulzprime --help
+            "$py" -m pip install pytest
+            "$py" -I -m pytest -q --import-mode=importlib "$GITHUB_WORKSPACE/tests"
+          done

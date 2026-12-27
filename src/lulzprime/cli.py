@@ -149,15 +149,11 @@ def main() -> int:
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # resolve command
-    parser_resolve = subparsers.add_parser(
-        "resolve", help="Compute the exact nth prime p_n"
-    )
+    parser_resolve = subparsers.add_parser("resolve", help="Compute the exact nth prime p_n")
     parser_resolve.add_argument("n", type=str, help="Prime index (1-based)")
 
     # pi command
-    parser_pi = subparsers.add_parser(
-        "pi", help="Compute π(x) - the number of primes <= x"
-    )
+    parser_pi = subparsers.add_parser("pi", help="Compute π(x) - the number of primes <= x")
     parser_pi.add_argument("x", type=str, help="Upper bound")
 
     # simulate command

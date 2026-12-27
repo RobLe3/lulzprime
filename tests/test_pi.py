@@ -4,9 +4,29 @@ Tests for π(x) prime counting function.
 Verifies implementation from docs/manual/part_4.md section 4.7.
 """
 
+import subprocess
+import sys
+from unittest.mock import Mock
+
 import pytest
 
+import lulzprime.config as config
+import lulzprime.pi as counting
 from lulzprime.pi import _count_segment_primes, _create_segment_ranges, pi, pi_parallel, pi_range
+
+
+def test_sequential_calls_do_not_load_process_pool():
+    """Use a fresh interpreter, independent of test collection and test order."""
+    code = """
+import sys
+import lulzprime
+from lulzprime.pi import pi_parallel
+
+assert lulzprime.resolve(10) == 29
+assert pi_parallel(100) == 25
+assert "concurrent.futures.process" not in sys.modules
+"""
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 class TestPi:
@@ -410,31 +430,11 @@ class TestPiLehmer:
         assert len(set(results)) == 1, f"Non-deterministic results: {results}"
         assert results[0] == 78498, f"Expected 78498, got {results[0]}"
 
-    def test_pi_lehmer_threshold(self):
-        """Test that pi() uses Lehmer for x >= LEHMER_THRESHOLD."""
-        # Threshold is 5,000,000
-        LEHMER_THRESHOLD = 5_000_000
-
-        # Just below threshold should use segmented sieve
-        x_below = LEHMER_THRESHOLD - 1
-        result_below = pi(x_below)
-
-        # Just at threshold should use Lehmer
-        x_at = LEHMER_THRESHOLD
-        result_at = pi(x_at)
-
-        # Both should produce valid results
-        assert result_below > 0, f"pi({x_below}) should be positive"
-        assert result_at > 0, f"pi({x_at}) should be positive"
-
-        # Should be monotone
-        assert (
-            result_at >= result_below
-        ), f"pi({x_at}) = {result_at} should be >= pi({x_below}) = {result_below}"
+    def test_pi_monotone_near_five_million(self):
+        assert 0 < pi(4_999_999) <= pi(5_000_000)
 
     def test_pi_with_lehmer_known_values(self):
         """Test pi() with Lehmer backend against known values."""
-        # Values above LEHMER_THRESHOLD = 5,000,000
         known = {
             5000000: 348513,
             10000000: 664579,
@@ -518,68 +518,60 @@ class TestPiLehmer:
                     p2_val = _P2(x, a, primes, pi_cache)
                     assert p2_val >= 0, f"P2({x}, {a}) should be non-negative, got {p2_val}"
 
-    def test_dispatch_with_flag_disabled(self):
-        """Test that pi() uses segmented sieve when ENABLE_LEHMER_PI = False."""
-        import lulzprime.config as config
-        from lulzprime.pi import _segmented_sieve, pi
+    @pytest.mark.parametrize(
+        ("x", "expected", "route"),
+        [
+            (99_999, 9_592, "_simple_sieve"),
+            (100_000, 9_592, "_segmented_sieve"),
+            (100_001, 9_592, "_segmented_sieve"),
+            (249_999, 22_044, "_segmented_sieve"),
+            (250_000, 22_044, "_pi_lehmer"),
+            (250_001, 22_044, "_pi_lehmer"),
+        ],
+    )
+    def test_default_dispatch_boundaries(self, x, expected, route, monkeypatch):
+        assert config.ENABLE_LEHMER_PI is True
+        assert config.LEHMER_PI_THRESHOLD == 250_000
+        spy = Mock(wraps=getattr(counting, route))
+        monkeypatch.setattr(counting, route, spy)
+        assert pi(x) == expected
+        spy.assert_called_once_with(x)
 
-        # Save original flag
-        original_flag = config.ENABLE_LEHMER_PI
-        original_threshold = config.LEHMER_PI_THRESHOLD
+    @pytest.mark.parametrize(
+        ("setting", "override"),
+        [("ENABLE_LEHMER_PI", False), ("LEHMER_PI_THRESHOLD", 500_000)],
+    )
+    def test_runtime_dispatch(self, setting, override, monkeypatch):
+        """Switch routes on the already-imported function, then restore the default."""
+        meissel = Mock(wraps=counting._pi_lehmer)
+        segmented = Mock(wraps=counting._segmented_sieve)
+        monkeypatch.setattr(counting, "_pi_lehmer", meissel)
+        monkeypatch.setattr(counting, "_segmented_sieve", segmented)
 
-        try:
-            # Explicitly disable flag
-            config.ENABLE_LEHMER_PI = False
-            config.LEHMER_PI_THRESHOLD = 250_000
+        for value, expected, unused in [
+            (getattr(config, setting), meissel, segmented),
+            (override, segmented, meissel),
+            (getattr(config, setting), meissel, segmented),
+        ]:
+            monkeypatch.setattr(config, setting, value)
+            meissel.reset_mock()
+            segmented.reset_mock()
+            assert pi(250_000) == 22_044
+            expected.assert_called_once_with(250_000)
+            unused.assert_not_called()
 
-            # Test x > threshold - should still use segmented (flag disabled)
-            x = 300_000
-            result = pi(x)
-            expected = _segmented_sieve(x)
+    def test_runtime_threshold_respects_small_sieve(self, monkeypatch):
+        monkeypatch.setattr(config, "LEHMER_PI_THRESHOLD", 90_000)
+        meissel = Mock(wraps=counting._pi_lehmer)
+        monkeypatch.setattr(counting, "_pi_lehmer", meissel)
+        assert pi(99_999) == 9_592
+        meissel.assert_not_called()
+        assert pi(100_000) == 9_592
+        meissel.assert_called_once_with(100_000)
 
-            assert (
-                result == expected
-            ), f"With flag disabled, pi({x}) should use segmented: {result} == {expected}"
-        finally:
-            # Restore original flag
-            config.ENABLE_LEHMER_PI = original_flag
-            config.LEHMER_PI_THRESHOLD = original_threshold
-
-    def test_dispatch_with_flag_enabled(self):
-        """Test that pi() uses Meissel when ENABLE_LEHMER_PI = True and x >= threshold."""
-        import lulzprime.config as config
-        from lulzprime.pi import _segmented_sieve, pi
-
-        # Save original flag
-        original_flag = config.ENABLE_LEHMER_PI
-        original_threshold = config.LEHMER_PI_THRESHOLD
-
-        try:
-            # Enable flag for this test
-            config.ENABLE_LEHMER_PI = True
-            config.LEHMER_PI_THRESHOLD = 250_000
-
-            # Test x >= threshold - should use Meissel (flag enabled)
-            x = 250_000
-            result = pi(x)
-            expected = _segmented_sieve(x)  # Meissel should match segmented
-
-            assert (
-                result == expected
-            ), f"With flag enabled, pi({x}) should use Meissel and match segmented: {result} == {expected}"
-
-            # Test x < threshold - should still use segmented (below threshold)
-            x_below = 100_000
-            result_below = pi(x_below)
-            expected_below = _segmented_sieve(x_below)
-
-            assert (
-                result_below == expected_below
-            ), f"Even with flag enabled, pi({x_below}) < threshold should use segmented"
-        finally:
-            # Restore original flag
-            config.ENABLE_LEHMER_PI = original_flag
-            config.LEHMER_PI_THRESHOLD = original_threshold
+    def test_disabled_dispatch_at_300k(self, monkeypatch):
+        monkeypatch.setattr(config, "ENABLE_LEHMER_PI", False)
+        assert pi(300_000) == counting._segmented_sieve(300_000)
 
     def test_meissel_determinism_with_threshold(self):
         """Test that Meissel via pi() dispatch is deterministic."""

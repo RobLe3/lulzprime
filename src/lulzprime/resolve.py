@@ -27,20 +27,9 @@ def resolve(index: int) -> int:
     INPUT CONSTRAINTS:
     - index must be >= 1 (1-based indexing: index=1 returns p_1 = 2)
     - index must be an integer
-    - Practical limit: indices ≤ ~250,000 complete within minutes
-    - Indices > 500,000 may exceed reasonable runtime (30+ minutes)
 
-    PERFORMANCE ENVELOPE:
-    - Small indices (< 1,000): milliseconds
-    - Medium indices (1,000 - 100,000): seconds
-    - Large indices (100,000 - 250,000): minutes
-    - Stress indices (500,000+): impractical with current implementation
-    - See docs/benchmark_policy.md for measured performance data
-
-    DOES NOT GUARANTEE:
-    - Bounded runtime for arbitrary large indices
-    - Cryptographic properties (not suitable for security applications)
-    - Sublinear time complexity (current: O(x log log x) where x ≈ p_index)
+    Runtime depends on the rank and the configured counting backend.
+    There is no fixed time bound for large requests.
 
     Args:
         index: Prime index (1-based, so index=1 returns p_1 = 2)

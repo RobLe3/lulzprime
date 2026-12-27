@@ -4,6 +4,8 @@ Tests for resolve() function and resolution pipeline.
 Verifies workflow from docs/manual/part_5.md section 5.3.
 """
 
+import pytest
+
 import lulzprime
 from lulzprime.diagnostics import ResolveStats
 from lulzprime.lookup import resolve_internal_with_pi
@@ -93,37 +95,17 @@ class TestResolutionPipeline:
         results = [lulzprime.resolve(index) for _ in range(5)]
         assert len(set(results)) == 1, "resolve() not deterministic"
 
-    def test_correction_step_compliance(self):
-        """
-        Verify that resolve_internal implements both correction steps from Part 5.
-
-        Part 5 section 5.3 step 8 requires:
-        - While pi(x) > index, step backward prime-by-prime
-        - While pi(x) < index, step forward prime-by-prime
-
-        This structural test verifies the implementation contains both loops.
-        Note: The forward step is typically a no-op due to binary search finding
-        minimal x where pi(x) >= index, but it must exist for spec compliance.
-        """
-        import inspect
-
-        from lulzprime.lookup import resolve_internal_with_pi
-
-        # Get source code of resolve_internal_with_pi (actual implementation)
-        source = inspect.getsource(resolve_internal_with_pi)
-
-        # Verify both correction loops are present
-        # (uses counted_pi_fn which wraps pi_fn for stats tracking)
-        assert (
-            "while counted_pi_fn(x) > index:" in source
-        ), "Missing backward correction: 'while counted_pi_fn(x) > index'"
-        assert (
-            "while counted_pi_fn(x) < index:" in source
-        ), "Missing forward correction: 'while counted_pi_fn(x) < index'"
-
-        # Verify they use the correct navigation functions
-        assert "prev_prime" in source, "Missing prev_prime for backward correction"
-        assert "next_prime" in source, "Missing next_prime for forward correction"
+    @pytest.mark.parametrize(
+        ("candidate", "backward", "forward"),
+        [(37, 2, 0), (19, 0, 2), (29, 0, 0)],
+    )
+    def test_correction_step_compliance(self, monkeypatch, candidate, backward, forward):
+        """Force an off-target bracket and exercise real navigation and counting."""
+        monkeypatch.setattr("lulzprime.lookup._binary_search_pi", lambda *args: candidate)
+        stats = ResolveStats()
+        assert resolve_internal_with_pi(10, pi, stats) == 29
+        assert stats.correction_backward_steps == backward
+        assert stats.correction_forward_steps == forward
 
 
 class TestResolveInstrumentation:
