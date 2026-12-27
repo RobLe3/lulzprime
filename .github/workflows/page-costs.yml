@@ -1,0 +1,57 @@
+name: Matched page controls
+on:
+  push:
+    branches: ["exp/1.1.0-page-costs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install core and verify isolated tests
+        run: |
+          set -euo pipefail
+          python -m pip install . pytest
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == 'x86_64'"
+          python -I -m pytest --import-mode=importlib -q "$GITHUB_WORKSPACE/tests" "$GITHUB_WORKSPACE/experiments/gps9"
+      - name: Build public controls outside the checkout
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --branch v9.1 https://github.com/kimwalisch/primecount.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = 3933e97981319503b62d86cce3ebe8127fda0c21
+          cmake -S upstream -B controls -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_PRIMECOUNT=OFF -DWITH_MULTIARCH=OFF
+          cmake --build controls --parallel 2
+
+      - name: Validate every interval before timing
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          exp="$GITHUB_WORKSPACE/experiments/gps9"
+          python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile sparse10 data
+          table="$PWD/data/sparse10-v1.lpx"
+          python -I -B "$exp/all_pages.py" "$table" "$PWD/controls/lib/primesieve/libprimesieve.so"
+          python -I -B "$exp/accounting.py" "$table"
+      - name: Measure matched page policies and single-worker controls
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          exp="$GITHUB_WORKSPACE/experiments/gps9"
+          for size in 1 32; do
+            python -I -B "$exp/matched.py" "$PWD/compare-$size" "$size" "$PWD/data/sparse10-v1.lpx" \
+              "$PWD/controls/libprimecount.so" "$PWD/controls/lib/primesieve/libprimesieve.so"
+            cat "compare-$size/summary.csv"
+          done

@@ -75,3 +75,40 @@ above 32 are excluded from this first study because the existing
 1,024-rank scattered reader took about 392 ms for one call. Mixed
 rejection has no successful throughput. Do not equate any of these
 results with the archive's single cold group of 32 native queries.
+
+## Cost and public controls
+
+Run the five sizes in separate, new directories. To summarize existing
+runs use prefix.py without overwriting the original timing files.
+
+```sh
+python -I -B experiments/gps9/accounting.py "$table"
+for size in 1 32 256 1024 16384; do
+  python -I -B experiments/gps9/compare.py "$work/pages-$size" "$size" "$table"
+  python -I -B experiments/gps9/prefix.py "$work/pages-$size" "$size"
+done
+```
+
+The optional [public control workflow](../../.github/workflows/page-costs.yml)
+builds primecount 9.1 with primesieve 12.18 from a pinned source revision.
+For a local repetition use the absolute library paths pc and ps from that
+build. Do not load unknown libraries. These controls are not imported by
+the core. all_pages.py checks every interval from both builders against an
+independent full sieve in a separate process, not under the memory limit.
+
+```sh
+python -I -B experiments/gps9/all_pages.py "$table" "$ps"
+for size in 1 32; do
+  python -I -B experiments/gps9/matched.py "$work/controls-$size" "$size" "$table" "$pc" "$ps"
+done
+```
+
+The Python and public-sieve page readers use the same verified file,
+16-slot LRU, admission rules, bypass path, grouping, restoration and
+offset representation. Only page creation changes. The public builder
+includes the Python cost of converting its native array and frees that
+array even on a failed check. The driver requires identical statistics
+on every paired trace. Two additional public controls run uncached
+scalar calls in a Python loop. Primecount starts from the requested
+rank. Primesieve uses the nearer of the same preloaded sparse10
+waypoints. Neither loop is a native batch API. See the [pilot](../../docs/GPS9_PILOT.md).

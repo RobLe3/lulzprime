@@ -76,7 +76,7 @@ def prepare(folder: Path, size: int) -> None:
 
 
 def worker(folder: Path, method: str, trial: int, path: str) -> None:
-    from lulzprime import CoverageError, PrimeIndex
+    from lulzprime import PrimeIndex
 
     pages = runpy.run_path(str(HERE / "sparse_pages.py"))["SparsePages"]
     reader: Any = (
@@ -84,6 +84,14 @@ def worker(folder: Path, method: str, trial: int, path: str) -> None:
         if method == "base"
         else pages.open(path=path, policy=method)
     )
+    measure(reader, folder, method, trial)
+
+
+def measure(
+    reader: Any, folder: Path, method: str, trial: int, names: list[str] | None = None
+) -> None:
+    from lulzprime import CoverageError
+
     with (
         reader,
         (folder / "cases.jsonl").open() as source,
@@ -92,6 +100,8 @@ def worker(folder: Path, method: str, trial: int, path: str) -> None:
         writer = csv.writer(out)
         for line in source:
             split, i, name, calls, oracle = json.loads(line)
+            if names is not None and name not in names:
+                continue
             if method != "base":
                 reader.reset()
             for step, ranks in enumerate(calls):
@@ -114,10 +124,13 @@ def worker(folder: Path, method: str, trial: int, path: str) -> None:
             writer.writerow((split, i, name, "stats", json.dumps(stats, sort_keys=True)))
 
 
-def summarize(folder: Path, size: int) -> None:
+def summarize(
+    folder: Path, size: int, methods: tuple[str, ...] = METHODS, names: list[str] | None = None
+) -> None:
+    names = workloads(size) if names is None else names
     totals: dict[tuple[str, str, str, int], list[int]] = defaultdict(list)
     counters: dict[tuple[str, str, str], dict[str, int]] = defaultdict(lambda: defaultdict(int))
-    for method in METHODS:
+    for method in methods:
         for trial in range(TRIALS):
             by_id: dict[tuple[str, str, int], list[int]] = defaultdict(list)
             with (folder / f"{method}-{trial}.csv").open() as f:
@@ -137,7 +150,7 @@ def summarize(folder: Path, size: int) -> None:
                         by_id[key].append(int(value))
             if by_id:
                 raise ValueError("Missing counters")
-    if len(totals) != N * 2 * len(workloads(size)) * len(METHODS) or any(
+    if len(totals) != N * 2 * len(names) * len(methods) or any(
         len(v) != TRIALS for v in totals.values()
     ):
         raise ValueError("Incomplete pairing")
@@ -163,9 +176,9 @@ def summarize(folder: Path, size: int) -> None:
             ]
         )
         for split in ("study", "holdout"):
-            for work in workloads(size):
+            for work in names:
                 base = [median(totals["base", split, work, i]) for i in range(N)]
-                for method in METHODS:
+                for method in methods:
                     sample = [median(totals[method, split, work, i]) for i in range(N)]
                     ratios = [a / b for a, b in zip(base, sample, strict=True)]
                     rng = Random(f"LP-pages:{size}:{split}:{work}")

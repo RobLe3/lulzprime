@@ -74,7 +74,7 @@ without matching replacement and admission would confound the result.
 - [x] Specify a separate checked 64-bit format before any extension.
   Prototype extended coverage only via an explicit experimental handle.
   Keep LPXI 1, old wheels and classic recovery independent and unchanged.
-- [ ] Compare ordered, shuffled, multi-area, duplicate, uniform, mixed
+- [x] Compare ordered, shuffled, multi-area, duplicate, uniform, mixed
   and changing traces at 1, 32, 256, 1,024 and 16,384. Use matched IDs
   and independent holdouts, paired intervals, p95, throughput, setup,
   break-even, page accounting and separate reference processes.
@@ -166,3 +166,19 @@ The [full rebuild and memory table](LPXI2_EXPERIMENT.md) records
 7,428,096 marker round trips, 2,048 new rank checks and 12/12 local
 wide memory passes. No stable API or package change. Check the hosted
 rebuilds, finish the paired cache trials and account for retained state.
+
+## 28 December · policy and accounting
+
+The [five-size Python pilot](GPS9_PILOT.md) records the costs, excluded
+cases, break-even and decisions by feature. All 9,766 intervals from
+the Python and public primesieve builders agreed with a separate full
+sieve through rank 10,000,000. New controls under experiments/gps9:
+accounting.py, prefix.py, all_pages.py and matched.py share the
+compare.py measurement protocol. See the [commands](../experiments/gps9/README.md).
+The updated suite passed 355/355 on each of five local installed
+environments. No package changes. Hosted comparison is separate.
+
+Next: test the observed 17-interval ordered scan in a fresh cohort.
+Check whether serving existing pages first helps without expanding
+capacity. Retain the uniform regression as a counterexample. Verify
+hosted controls and repeat on the final 1.0 baseline before shipping.
