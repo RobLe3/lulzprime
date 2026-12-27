@@ -156,3 +156,19 @@ The [public control pilot](../benchmarks/results/public_controls.md) compared
 with primecount 9.1 and primesieve 12.18. Neither is linked into the core.
 The sparse path was significantly slower on dispersed inputs. Wider timing
 tests and hosted qualification remain open.
+
+## F1 preparation · migration test against e1d8afe, not a 1.0 candidate
+
+27 December 2026, macOS arm64 M3 Max, CPython 3.12.8. Ran the [upgrade and
+rollback rehearsal](MIGRATION.md) with locally rebuilt 0.2.0 (d211df4),
+0.3.0.dev0 (77f003c), 0.4.0.dev0 (c4f3a87) and 0.5.0.dev0 (e1d8afe).
+Two runs passed, including one using the complete shell harness with the
+data wheel produced by each profile's introducing revision.
+
+Eleven signatures, representative classic answers and a seeded simulation
+agreed. Installed older data remained readable after upgrade. Nine staging
+failures (partial, incompatible and damaged bytes for each profile) raised
+instead of falling back. All 26,000,000 public batch answers matched a full
+reference after returning to retained files. Downgrade, re-upgrade and
+independent data removal passed with unchanged input wheel hashes. The
+same checks must run on any eventual 1.0 candidate. No tag or publication.

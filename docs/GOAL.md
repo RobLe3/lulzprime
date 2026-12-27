@@ -158,10 +158,12 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 
 - [ ] Demonstrate the complete supported path from clean install to classic resolution, explicit `offset8` lookup, `wheel32` membership and 10M sparse navigation. Reconcile all A1–D1 acceptance evidence. Do not silently drop a required feature or platform to declare 1.0 complete.
 - [ ] Freeze public signatures, return values, errors, validation order, fallback, diagnostics, handle lifetime, data compatibility, migration, deprecation and support policy. Label experimental configurations separately.
-- [ ] Test an upgrade from 0.2.0, compatible old data, incompatible or damaged data, an interrupted upgrade, downgrade, data rollback, operation without optional packages and companion removal if applicable. Retain prior verified files until the migration is validated.
+- [x] Test an upgrade from 0.2.0, compatible old data, incompatible or damaged data, an interrupted upgrade, downgrade, data rollback, operation without optional packages and companion removal if applicable. Retain prior verified files until the migration is validated.
 - [ ] Build from clean source. Run the complete supported matrix, verify installed examples and CLI, and attach parity, memory, latency and portability reports. Resolve critical defects and document limitations by platform and profile.
 - [ ] Prepare version-consistent core and optional artifacts, reproducible manifests, release notes, user guide, profile selection examples, migration and rollback instructions, dependency notices and a completed [release checklist](../tools/release_checklist.md) through the pre-publication stage.
 - [ ] Deliver the candidate for owner review with a concise account of what passed, what remains experimental, what was deferred and how to reproduce the result. Report **candidate ready** only after all required gates pass. Do not describe it as published without actual publication evidence.
+
+The [migration rehearsal](MIGRATION.md) currently targets 0.5.0.dev0. Repeat it against the actual candidate before release review.
 
 ## Shared qualification rules
 

@@ -1,0 +1,50 @@
+name: Upgrade and recovery rehearsal
+
+on:
+  push:
+    branches: ["test/1.0.0-upgrade-recovery"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild historical artifacts and rehearse migration and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == ('arm64' if p.system() == 'Darwin' else 'x86_64')"
+          python -m pip install build setuptools wheel
+          PYTHON=python bash tools/rehearse.sh "$RUNNER_TEMP/recovery"
+      - name: Compare with isolated public library controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --branch v9.1 https://github.com/kimwalisch/primecount.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = 3933e97981319503b62d86cce3ebe8127fda0c21
+          cmake -S upstream -B controls -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_PRIMECOUNT=OFF -DWITH_MULTIARCH=OFF
+          cmake --build controls --parallel 2
+          suffix=so
+          if [[ "$(uname)" == Darwin ]]; then suffix=dylib; fi
+          mkdir samples
+          cp recovery/{direct,target}/data/*.lpx samples/
+          recovery/rehearsal/env/bin/python -I -B "$GITHUB_WORKSPACE/benchmarks/public_controls.py" \
+            samples "controls/libprimecount.$suffix" "controls/lib/primesieve/libprimesieve.$suffix"

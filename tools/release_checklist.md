@@ -70,6 +70,14 @@ Pre-release verification checklist for LULZprime releases.
 - [ ] Install wheel and sdist in separate fresh environments. From outside the checkout, unset PYTHONPATH and run `python -I /path/to/tools/check_install.py /path/to/package.whl`, CLI smoke tests and the full suite.
 - [ ] Import works: `python -c "import lulzprime; print(lulzprime.__version__)"`
 
+### 10a. Index data and recovery before tagging
+
+- [ ] Verify each profile independently from the final installed reader. Check file identity, all rank answers and invalid files against the [contract](../docs/INDEX.md).
+- [ ] Repeat the [upgrade rehearsal](../docs/MIGRATION.md) on the candidate. Verify data removal, old-reader behavior, incompatible versions, interrupted staging and exact rollback.
+- [ ] Confirm 6/6 process peaks under 25,000,000 bytes for each supported profile, platform and interpreter. Separate stress and fallback results.
+- [ ] Report paired timing intervals, limits and break-even without applying clustered wins to random inputs. Attach candidate hashes, reproducible manifests and notices.
+- [ ] Check the actual release workflow and record owner approval separately before any merge, tag, publication or public withdrawal.
+
 ### 11. Git and Repository
 
 Stop before tagging or publishing until the maintainer explicitly approves the candidate and checks the release workflow.
@@ -102,7 +110,7 @@ Files to update when bumping version:
 ## Rollback Procedure
 
 If critical issues found post-release:
-1. Yank release on PyPI
+1. Restore the last verified installation. Obtain explicit owner approval before any PyPI withdrawal.
 2. Create hotfix branch
 3. Fix issue
 4. Follow checklist for patch release
