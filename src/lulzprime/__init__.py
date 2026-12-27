@@ -20,9 +20,9 @@ Batch API (efficient multi-resolution):
 - between_many(ranges) -> list[list[int]]: Batch range queries
 """
 
-__version__ = "0.5.0.dev0"
+__version__ = "0.5.0.dev1"
 
-from typing import TYPE_CHECKING, Any
+import typing as _typing
 
 # Public API exports
 from .batch import between_many, resolve_many
@@ -31,23 +31,29 @@ from .index import CoverageError, IndexDataError, PrimeIndex
 from .primality import is_prime
 from .resolve import between, next_prime, prev_prime, resolve
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
+    from . import diagnostics as diagnostics
+    from . import gaps as gaps
+    from . import simulator as simulator
     from .simulator import simulate, simulation_to_json, simulation_to_json_string
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) -> _typing.Any:
     """Keep simulation imports off the exact navigation path."""
-    if name not in ("simulate", "simulation_to_json", "simulation_to_json_string"):
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from . import simulator
+    from importlib import import_module
 
-    value = getattr(simulator, name)
+    if name in ("diagnostics", "gaps", "simulator"):
+        value = import_module(f".{name}", __name__)
+    elif name in ("simulate", "simulation_to_json", "simulation_to_json_string"):
+        value = getattr(import_module(".simulator", __name__), name)
+    else:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     globals()[name] = value
     return value
 
 
 def __dir__() -> list[str]:
-    return sorted(set(globals()).union(__all__))
+    return sorted(set(globals()).union(__all__, ("diagnostics", "gaps", "simulator")))
 
 
 __all__ = [

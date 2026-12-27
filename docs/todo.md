@@ -7,7 +7,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c and 3e28181. Retry capacity failures and check the per-interpreter logs. Follow up on uniform throughput, the high classic fallback cost and external controls.
 2. **C1–C2:** Check the installed bitmap and rank CI matrix. Verify the five-size hosted study against the local results. Do not accept C1 ahead of B5.
 3. **D1:** Check sparse10 on the hosted matrix and extend the public primesieve comparison beyond the local pilot. Investigate scattered-input cost without weakening exactness.
-4. **F1 preparation:** Check the hosted [recovery rehearsal](MIGRATION.md), then repeat it against the eventual candidate. Restore lazy legacy submodule attributes and fix the blocking FIFO open. Recheck compatibility, lifecycle and the release checklist before freezing the API.
+4. **F1 preparation:** Check the hosted [recovery rehearsal](MIGRATION.md), then repeat it against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
 
 ## Continue without a new planning request
 

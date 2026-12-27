@@ -227,3 +227,50 @@ def test_index_cli(table, monkeypatch, capsys):
 def test_offset_has_no_bitmap(table):
     with PrimeIndex.open(path=table) as reader, pytest.raises(NotImplementedError):
         reader.contains(2)
+
+
+def _run_isolated(script, *args):
+    """Use the interpreter under test, never the source of a different build."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(lp.__file__).resolve().parents[1]
+    command = "import sys; sys.path.insert(0,sys.argv[1])\n" + script
+    subprocess.run([sys.executable, "-I", "-c", command, str(root), *args], check=True, timeout=8)
+
+
+def test_lazy_legacy_module_attributes():
+    _run_isolated("""
+import lulzprime as lp
+import importlib
+for name in ("diagnostics","simulator","gaps"):
+    assert name in dir(lp)
+    assert f"lulzprime.{name}" not in sys.modules
+assert lp.resolve(10)==29
+assert "lulzprime.simulator" not in sys.modules
+for name in ("diagnostics","simulator","gaps"):
+    assert getattr(lp,name) is importlib.import_module(f"lulzprime.{name}")
+assert lp.simulate is lp.simulator.simulate
+assert lp.simulation_to_json is lp.simulator.simulation_to_json
+assert lp.simulation_to_json_string is lp.simulator.simulation_to_json_string
+assert not hasattr(lp,"missing_function")
+""")
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="POSIX FIFO")
+def test_fifo_without_writer_is_rejected(tmp_path):
+    fifo = tmp_path / "not-a-file.lpx"
+    os.mkfifo(fifo)
+    _run_isolated(
+        """
+import lulzprime as lp
+try:
+    lp.PrimeIndex.open(path=sys.argv[2],on_miss="classic")
+except lp.IndexDataError as exc:
+    assert "regular" in str(exc)
+else:
+    raise AssertionError("Unexpected successful open")
+""",
+        str(fifo),
+    )

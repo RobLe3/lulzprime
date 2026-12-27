@@ -27,6 +27,11 @@ class CoverageError(ValueError):
     """The requested rank or integer is not covered by this profile."""
 
 
+def _open_nonblocking(path: str, flags: int) -> int:
+    """Let verification reject a FIFO even when no writer has connected."""
+    return os.open(path, flags | getattr(os, "O_NONBLOCK", 0))
+
+
 def _installed(spec: Profile) -> str:
     from importlib.util import find_spec
 
@@ -66,7 +71,9 @@ class PrimeIndex:
         self._spec = PROFILES[profile]
         self._policy = on_miss
         self._lock = Lock()
-        stream = open(_installed(self._spec) if path is None else path, "rb")
+        stream = open(
+            _installed(self._spec) if path is None else path, "rb", opener=_open_nonblocking
+        )
         try:
             self._identity = verify(stream, self._spec)
             self._stream = stream

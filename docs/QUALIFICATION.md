@@ -71,3 +71,22 @@ and multiple workers are not included in the memory claim.
    companion or parallel dispatch in the supported surface without their
    own evidence. The public C libraries are benchmark controls only.
    These evaluations do not delay the required Python work.
+
+## 0.5.0.dev1 · local lifecycle repair
+
+These are new M3 Max measurements after restoring lazy legacy imports and
+rejecting nonregular files without waiting on a FIFO. All six independent
+workers passed per access mode and profile, 180/180 total. The 3.14.4
+interpreter was isolated in the temporary test directory. It did not
+replace a system interpreter. Values below are bytes, installed / file.
+
+| CPython | offset8 | wheel32 | sparse10 |
+|---|---:|---:|---:|
+| 3.10.22 | 18,006,016 / 17,612,800 | 17,924,096 / 17,711,104 | 18,202,624 / 18,202,624 |
+| 3.11.15 | 20,561,920 / 20,348,928 | 20,283,392 / 20,299,776 | 20,692,992 / 20,611,072 |
+| 3.12.8 | 18,661,376 / 18,907,136 | 18,907,136 / 18,907,136 | 19,333,120 / 19,349,504 |
+| 3.13.13 | 20,938,752 / 20,971,520 | 21,020,672 / 20,938,752 | 21,544,960 / 21,479,424 |
+| 3.14.4 | 22,626,304 / 22,331,392 | 22,380,544 / 22,315,008 | 22,757,376 / 22,724,608 |
+
+These peaks describe this build and workload. They are not evidence for a
+future release binary, an untested interpreter or a larger batch.

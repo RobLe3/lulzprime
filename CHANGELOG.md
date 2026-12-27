@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 0.5.0 development
 
+- dev1 restores lazy access to the diagnostics, gaps and simulator modules.
+  On POSIX, the reader rejects a named pipe without waiting for a writer.
+
 - Add sparse10 as a standalone optional profile for exact navigation to
   rank 10,000,000. Reuse bounded segments for nearby requests.
 - Verify every anchor, interval count and rank answer independently.

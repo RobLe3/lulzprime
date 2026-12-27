@@ -80,7 +80,7 @@ Keep the previous version in its own directory. Do not edit an active file:
 the descriptor pins the original even on rename, but changes to size, mtime
 or ctime before or after a read cause rejection, including some unlinks.
 These checks detect ordinary changes, not a hostile writer able to hide them.
-Use trusted, immutable storage. Close and reopen a verified previous file on
+Use trusted, immutable storage. Since 0.5.0.dev1, POSIX readers open with O_NONBLOCK so an accidental named pipe with no writer cannot hang the regular-file check. Close and reopen a verified previous file on
 error or explicitly use classic resolution. Never change a manifest to make
 a failing file load.
 

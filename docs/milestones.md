@@ -194,3 +194,22 @@ checked 84,480 records across 150 processes on M3 Max, CPython 3.12.8
 at e1d8afe. Random integer membership remained slower than is_prime,
 while prime-only requests favoured the bitmap. Keep wheel8 experimental.
 Hosted repetitions and prior milestone gates are still outstanding.
+
+## F1 preparation · 0.5.0.dev1 lifecycle repair
+
+27 December 2026 on M3 Max, based on e34d746. Two new isolated regressions
+failed on the previous reader: a missing legacy module attribute after
+import and an eight-second timeout opening a POSIX FIFO with no writer.
+After repair both tests passed. The visible module names of the 0.2.0
+wheel are a subset of the new wheel's. Exact navigation still avoids
+loading OMPC. Regular-file opens continue to verify the pinned digest.
+
+The local five-interpreter matrix passed **316/316** tests in each of
+15 fresh combinations: CPython 3.10.22, 3.11.15, 3.12.8, 3.13.13 and
+3.14.4, each from clean source, installed wheel and sdist. Both installed
+modes used isolated imports outside the checkout and matched 19 modules.
+Coverage 87.75% on 3.12.8. Black, Ruff and mypy passed. The [memory
+ledger](QUALIFICATION.md) records 180/180 workers below 25,000,000 bytes.
+The 3.12.8 recovery rehearsal against the revised wheel also passed all
+three parity checks, invalid data cases, downgrade and re-upgrade.
+Hosted results remain a separate check.
