@@ -1,0 +1,124 @@
+# Standing goal after 1.0: test two-level navigation for 1.1
+
+Find out whether exact long-distance waypoints plus short-lived local
+pages improve installed Python navigation enough to justify their cost.
+Preserve [every 1.0 gate](GOAL.md). Continue independent experiments now,
+but repeat decisive comparisons against the eventual 1.0 candidate.
+Nothing here promises a supported new profile or changes the default API.
+
+## Baseline and provenance · 27 December 2026
+
+Separate worktree, branch exp/1.1.0-gps9. Provisional baseline
+`285c9e781598d74160e883767e9f65f6681a1098`, core 0.5.0.dev1, not the
+older main at d211df4. The default isolated Python had no installed
+distribution. A clean installed wheel returned 29 at rank 10. Its paired
+build, 180 memory probes and 26M-answer recovery rehearsal passed locally.
+1.0 hosted qualification remains in progress in the original worktree.
+The archived METHOD.md references e3dc666, not a released 1.0.
+
+External inputs: LULZprime-v1.1-Codex-Prompt.md and LULZprime-9MB-Maps.zip.
+The ZIP matched the prompt's SHA-256
+`a969f43852cf89e88f4a554fab6c4fda3eef1d37081118a721d39d4a2537d866`.
+The manifest matched 99/99 files before and after extraction. No extra
+files besides the manifest. Keep the original unchanged. Run scripts only
+after review in disposable copies outside Git. Keep timings, binaries,
+generated data and upstream source trees out of the repository.
+
+## How it works
+
+Subtract one from the rank. Dividing by the spacing selects a waypoint
+and a remainder. A block stores one absolute value and 255 half-gaps;
+restore the even distances to find a marker. The first prime is encoded
+as 1 and returned as 2. At a waypoint return immediately. Otherwise start
+from the nearer end (left on ties), sieve between the two known primes
+and count survivors in that direction. There is no statistical guess.
+
+Observed Mac traces:
+
+- Forward: at spacing 1,024 rank 1,026 is one past rank 1,025 (8,167).
+  The next prime is 8,171.
+- Backward: at spacing 33,554 rank 100,000,000,000 lies 20,419 above
+  rank 99,999,979,581 but only 13,135 below rank 100,000,013,135.
+  Counting back from 2,760,727,678,859 gives 2,760,727,302,517.
+- Reuse: coarse interval 488,281 spans 22,801,751,303 to 22,801,800,211.
+  Rank 1,000,000,000 builds a page. Offsets 511, 512 and 513 yield
+  22,801,763,489, 22,801,763,513 and 22,801,763,527. One build, two hits.
+
+Interleaving two staggered lists changes layout, not the nearest distance.
+The coarse reader instead uses half the static points and stores exact
+offsets for a visited interval. Immediate creation spends work even for
+one-off requests. Waiting for a repeat can avoid that. The native prototype
+uses 1,094 direct-mapped slots; Python uses 64 LRU pages. Comparing them
+without matching replacement and admission would confound the result.
+
+## Checkpoint and next actions
+
+- [x] Verify archive, review the readers, builders, drivers and supplied
+  results. Recompute summary.csv and dual-summary.csv byte for byte.
+  Recalculation is not an independent speed measurement.
+- [x] Run both Python examples and check_zoom.py. All 8,320 recorded
+  lookups matched. The continuous replay produced 4,662 hits, 3,658
+  builds and four anchor returns. Unlike the native timing experiment,
+  that script does not reset its cache after every group.
+- [x] Native macOS arm64 smoke: all eight maps matched 812 archived
+  boundary and sample results with primecount 9.1, the public primesieve
+  iterator and both directions. The three stored check CSVs matched
+  byte for byte. This is not exhaustive coverage of the intervening ranks.
+- [x] Replay native workloads on Linux and macOS, checking actual ranks
+  rather than trusting that different C++ libraries shuffle identically.
+  Verify rebuilds and interleaving. Label architectures separately.
+- [ ] First prototype an optional, bounded per-handle sparse10 page cache.
+  Compare bypass, immediate, second visit, individual answers and adaptive
+  decisions against installed scalar calls and true resolve_many batches.
+  Test abrupt shifts, distinct reuse, resets, eviction and lifecycle.
+- [ ] Specify a separate checked 64-bit format before any extension.
+  Prototype extended coverage only via an explicit experimental handle.
+  Keep LPXI 1, old wheels and classic recovery independent and unchanged.
+- [ ] Compare ordered, shuffled, multi-area, duplicate, uniform, mixed
+  and changing traces at 1, 32, 256, 1,024 and 16,384. Use matched IDs
+  and independent holdouts, paired intervals, p95, throughput, setup,
+  break-even, page accounting and separate reference processes.
+- [ ] Gate each option on zero mismatches, independent waypoint checks,
+  metadata and failure testing, 9,000,000 bytes for map plus cache,
+  whole-process RSS below 25,000,000 bytes through 1,024 covered requests,
+  both native architectures, installation, upgrade and rollback.
+  Decide ship, opt-in experiment or defer for each separately. Never
+  treat the archive's 16× native cluster result as a Python batch result.
+
+Keep caching off by default. Keep OMPC out of exact navigation. No native
+integration without the existing E gates. Branch pushes only; no merge,
+tag, publication, service change or spending.
+
+## 28 December · installed pilot checkpoint
+
+[Native replay](GPS9_REPLAY.md): Linux arm64 rebuilt all ten files
+byte for byte and replayed the same 60,032 measured rank/answer rows
+as macOS. Interleaving is deferred. The immediate policy lost on mixed
+inputs on macOS, so do not adopt an automatic default.
+
+[Experimental implementation and commands](../experiments/gps9/README.md):
+`sparse_pages.py`, `compare.py`, `memory.py`, `recorded.py` and
+`test_sparse_pages.py` live outside the core. The workflow uses
+only generated LPXI sparse10 files and no private archive. All five
+local installed wheel environments (CPython 3.10.22, 3.11.15, 3.12.8,
+3.13.13 and 3.14.4) passed **334/334** tests each: 317 core and 17
+experimental. The explicit-file memory pilot passed 150/150 fresh
+processes across the five interpreters, five methods and six trials.
+Peak 23,658,496 bytes. This is not a new installed profile or an
+extended-range memory claim.
+
+Initial 3.12.8 M3 Max scalar pilot, 64 holdout traces of 48 calls.
+With nearby calls the baseline median was 20.836 ms per trace versus
+1.251 ms for immediate pages. The paired ratio was 16.33 [15.96, 16.63],
+with 125 builds, 2,945 hits and 2,871 previously unseen offsets across
+those traces. This measures a different workload from the archive.
+With the abrupt change in locality, immediate produced 1,253 builds,
+adaptive 688 and second visit 116. The corresponding median paired
+ratios were 1.89, 2.10 and 2.38. These are exploratory observations
+under shared host load. No evidence yet to choose feedback over the
+simpler second-visit rule.
+
+Next: inspect the paired size-32 batch and scalar-loop results, hosted
+tests and memory. Run larger traces within the declared limits, record
+negative results and compare costs including metadata. Keep the 1.0
+qualification branch separate.

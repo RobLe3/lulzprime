@@ -1,0 +1,42 @@
+name: GPS9 sparse10 experiment
+on:
+  push:
+    branches: ["exp/1.1.0-gps9", "exp/1.1.0-sparse-pages"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test the installed core and separate experiment
+        run: |
+          set -euo pipefail
+          python -m pip install . pytest
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == 'x86_64'"
+          python -I -m pytest --import-mode=importlib -q "$GITHUB_WORKSPACE/tests" "$GITHUB_WORKSPACE/experiments/gps9"
+          python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile sparse10 data
+          python -I -B "$GITHUB_WORKSPACE/experiments/gps9/memory.py" "$RUNNER_TEMP/data/sparse10-v1.lpx"
+      - name: Matched scalar and batch study
+        if: matrix.python == '3.12'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for size in 1 32; do
+            python -I -B "$GITHUB_WORKSPACE/experiments/gps9/compare.py" "$RUNNER_TEMP/pages-$size" "$size" "$RUNNER_TEMP/data/sparse10-v1.lpx"
+            cat "pages-$size/summary.csv"
+          done
