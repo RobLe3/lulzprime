@@ -150,3 +150,83 @@ def test_bitmap_empty_byte(tmp_path, monkeypatch):
     with PrimeIndex.open(path=path, profile="wheel32") as index:
         assert all(not index.contains(n) for n in range(10800, 10830))
         assert index.resolve_many(range(1, 1 + len(expected))) == expected
+
+
+@pytest.mark.parametrize(("end", "stride"), [(2, 1), (29, 1), (23, 4), (29, 4), (1999, 32)])
+def test_sparse_edge_cases(end, stride, tmp_path, monkeypatch):
+    from lulzprime import CoverageError, PrimeIndex, _sparse
+    from lulzprime._index_format import SPARSE10
+
+    expected = list(builder.independent(end))
+    n = len(expected)
+    count = 1 + (n - 1 + stride - 1) // stride
+    spec = SPARSE10._replace(
+        max_integer=end, max_rank=n, stride=stride, entries=count, directory_bytes=count * 8
+    )
+    raw = builder.generate(spec)
+    spec = spec._replace(sha256=hashlib.sha256(raw).hexdigest())
+    monkeypatch.setitem(builder.PROFILES, "sparse10", spec)
+    path = builder.build(tmp_path, spec)
+    with PrimeIndex.open(path=path, profile="sparse10") as index:
+        for size in [1, 9, 32768]:
+            monkeypatch.setattr(_sparse, "SEGMENT", size)
+            assert index.resolve_many(range(n, 0, -1)) == expected[::-1]
+            assert [index.resolve(j) for j in range(1, n + 1)] == expected
+            assert index.resolve_many([1, n, 1, True]) == [2, end, 2, 2]
+        with pytest.raises(CoverageError):
+            index.resolve_many([1, n + 1])
+    with PrimeIndex.open(path=path, profile="sparse10", on_miss="classic") as index:
+        assert index.resolve_many([n + 1, n, n + 1, 1]) == [
+            end_next := next(p for p in builder.independent(end + 100) if p > end),
+            end,
+            end_next,
+            2,
+        ]
+
+
+def test_sparse_anchor_direction_and_sharing(monkeypatch):
+    from lulzprime import _sparse
+    from lulzprime._index_format import ANCHOR, HEADER, SPARSE10
+
+    spec = SPARSE10._replace(max_integer=23, max_rank=9, stride=8, entries=2, directory_bytes=16)
+    table = bytes(HEADER.size) + ANCHOR.pack(1, 2) + ANCHOR.pack(9, 23)
+
+    def read(offset, length):
+        return table[offset : offset + length]
+
+    calls = []
+    original = _sparse.sieve
+
+    def spy(low, high, primes):
+        calls.append((low, high))
+        return original(low, high, primes)
+
+    monkeypatch.setattr(_sparse, "sieve", spy)
+
+    def lookup(ranks):
+        return _sparse.resolve(ranks, spec, read, _sparse.factors(23))
+
+    assert lookup([9, 1, 9]) == {9: 23, 1: 2}
+    assert not calls
+    monkeypatch.setattr(_sparse, "SEGMENT", 6)
+    assert lookup([5]) == {5: 11}
+    assert calls == [(3, 9), (9, 15)]  # exact midpoint chooses the lower endpoint
+    calls.clear()
+    assert lookup([8]) == {8: 19}
+    assert calls == [(17, 23)]
+    calls.clear()
+    assert lookup([6, 3, 5, 6, 8]) == {3: 5, 5: 11, 6: 13, 8: 19}
+    assert sorted(calls) == [(3, 9), (9, 15), (15, 17), (17, 23)]
+    calls.clear()
+    monkeypatch.setattr(_sparse, "SEGMENT", 32768)
+    assert lookup([6, 3, 5, 6, 8]) == {3: 5, 5: 11, 6: 13, 8: 19}
+    assert calls == [(3, 23)]
+
+
+def test_reject_bad_intervals():
+    from lulzprime._index_format import ANCHOR, SPARSE10
+
+    spec = SPARSE10._replace(max_integer=23, max_rank=9, stride=8, entries=2, directory_bytes=16)
+    for endpoint in [(8, 23), (9, 22), (9, 19), (10, 29)]:
+        with pytest.raises(ValueError):
+            builder.check_sparse(ANCHOR.pack(1, 2) + ANCHOR.pack(*endpoint), spec)

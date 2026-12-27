@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.5.0 development
+
+- Add sparse10 as a standalone optional profile for exact navigation to
+  rank 10,000,000. Reuse bounded segments for nearby requests.
+- Verify every anchor, interval count and rank answer independently.
+  Platform and performance qualification remain open.
+
 ### 0.4.0 development
 
 - Add an optional wheel32 bitmap with rank selection and bounded integer

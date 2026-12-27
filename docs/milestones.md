@@ -122,3 +122,37 @@ on each. The revision 2 corpus produced the same 113,743 exact hits and
 residues, empty bytes, final groups, damaged directory and membership bits,
 CLI output and independent removal. [C2 pilot](../benchmarks/results/bitmap_study.md)
 is limited to 1,024 requests; wider qualification remains open.
+
+## D1 · 0.5.0.dev0 · prepared independently pending C2
+
+27 December 2026. Stacked on c4f3a87. M3 Max, CPython 3.12.8:
+314/314 source, wheel and sdist; 88.09% source coverage. All 19 modules
+matched the installed package. Ruff, Black and mypy passed. Two independent
+builder runs matched the [published-in-source digest](INDEX.md) derived from
+a full odd sieve. Verified all 9,767 anchors and 9,766 intervening counts.
+The data-only wheel was 52,244 bytes with SHA-256
+`0154d408c6554af26c42f140e91f17460c38420c5706a70fb0ff1bcda1917999`.
+
+The installed CI script built and removed each profile separately, checked
+CLI results and ran full public parity with a separate numeric sieve:
+8,000,000 bitmap ranks and 10,000,000 sparse ranks. Tests included stride 1,
+one rank, exact and partial final intervals, mixed misses, lower midpoint
+ties, directional reads, one-integer segments and shared visits. No additional
+dependency was needed.
+
+Reran the [installed probe](../benchmarks/installed_index.py) for all three
+profiles, two access modes, six fresh interpreters each, no mismatches.
+Sparse10 worst peaks in bytes:
+
+| CPython | Installed data | File |
+|---|---:|---:|
+| 3.10.22 | 18,284,544 | 18,055,168 |
+| 3.11.15 | 20,824,064 | 20,725,760 |
+| 3.12.8 | 19,333,120 | 19,365,888 |
+| 3.13.13 | 21,512,192 | 21,512,192 |
+
+All 144 fresh workers across these local configurations met the 25 MB gate.
+The [public control pilot](../benchmarks/results/public_controls.md) compared
+with primecount 9.1 and primesieve 12.18. Neither is linked into the core.
+The sparse path was significantly slower on dispersed inputs. Wider timing
+tests and hosted qualification remain open.

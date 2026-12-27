@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from math import isqrt
 from pathlib import Path
 
-from lulzprime._index_format import HEADER, I32, PROFILES, RESIDUES, U32, Profile, verify
+from lulzprime._index_format import ANCHOR, HEADER, I32, PROFILES, RESIDUES, U32, Profile, verify
 
 
 def segmented(end: int) -> Iterator[int]:
@@ -124,7 +124,44 @@ def check_bitmap(directory: bytes, data: bytes, spec: Profile) -> None:
         raise ValueError("Incomplete bitmap")
 
 
+def sparse_payload(spec: Profile) -> bytes:
+    directory = bytearray()
+    last = (0, 0)
+    for rank, prime in enumerate(segmented(spec.max_integer), 1):
+        if (rank - 1) % spec.stride == 0 or rank == spec.max_rank:
+            directory.extend(ANCHOR.pack(rank, prime))
+        last = rank, prime
+    if last != (spec.max_rank, spec.max_integer) or len(directory) != spec.directory_bytes:
+        raise ValueError("Invalid sparse endpoints")
+    return bytes(directory)
+
+
+def check_sparse(directory: bytes, spec: Profile) -> None:
+    """Compare every interval's length and both ends against a separate sieve."""
+    anchors = iter(ANCHOR.iter_unpack(directory))
+    current = next(anchors, None)
+    previous = 0
+    count = 0
+    for prime in independent(spec.max_integer):
+        count += 1
+        if current is None or prime > current[1]:
+            raise ValueError("Missing or composite anchor")
+        if prime == current[1]:
+            rank = current[0]
+            target = min(1 if previous == 0 else previous + spec.stride, spec.max_rank)
+            if rank != target or rank - previous != count:
+                raise ValueError("Incorrect sparse interval")
+            previous = rank
+            count = 0
+            current = next(anchors, None)
+    if current is not None or previous != spec.max_rank or count:
+        raise ValueError("Incorrect sparse endpoint")
+
+
 def generate(spec: Profile) -> bytes:
+    if spec.kind == 4:
+        payload = sparse_payload(spec)
+        return spec.header(zlib.crc32(payload)) + payload
     primes = array("I", segmented(spec.max_integer))
     if len(primes) != spec.max_rank or primes[-1] != spec.max_integer:
         raise ValueError("Reference endpoints do not agree")
@@ -144,6 +181,9 @@ def check(path: Path, spec: Profile) -> None:
         stream.seek(HEADER.size)
         directory = stream.read(spec.directory_bytes)
         data = stream.read()
+    if spec.kind == 4:
+        check_sparse(directory, spec)
+        return
     if spec.kind == 2:
         check_bitmap(directory, data, spec)
         return

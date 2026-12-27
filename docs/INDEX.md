@@ -172,3 +172,48 @@ is clear. The first three primes (2, 3, 5) are handled separately.
 
 The smaller file does not imply a faster lookup. See the [matched
 bitmap measurements](../benchmarks/results/bitmap_study.md).
+
+## 0.5.0 development: sparse10 navigation
+
+Use `sparse10` to navigate up to rank **10,000,000** with a 78,192-byte
+file. This trades more computation per non-anchor lookup for less storage
+and wider coverage. It doesn't load offset8 or wheel32. It doesn't offer
+membership. The endpoint 179,424,673 is a prime, not a rank limit.
+
+```sh
+out=$(mktemp -d)
+python -I tools/build_index.py --profile sparse10 "$out"
+python -I tools/data_wheel.py --profile sparse10 "$out/sparse10-v1.lpx" "$out"
+python -I -m pip install --no-index --no-deps "$out"/*.whl
+python -I -m lulzprime index --profile sparse10 1 8000001 10000000
+```
+
+```python
+from lulzprime import PrimeIndex
+
+with PrimeIndex.open(profile="sparse10") as primes:
+    assert primes.resolve_many([1, 8_000_001, 10_000_000]) == [2, 141_650_963, 179_424_673]
+```
+
+The same context manager, validation, strict miss and explicit file rules
+apply. Retain the verified file, close all readers and remove only
+`lulzprime-data-sparse10` to return to a core-only environment if no other
+data packages are installed.
+
+**LPXI matrix extension:** 0.5.0.dev0 accepts both earlier profiles and
+`sparse10-v1.lpx`. Profile 4, recipe 1, first rank 1, last rank 10,000,000,
+last prime 179,424,673, stride 1,024, slope and scale zero, 9,767 entries,
+78,136 directory bytes, zero further payload bytes. SHA-256:
+`0c45732ef869e170a0c9ab4442247ca8d04bf56b8833485aec1f8495474e5638`.
+Each entry is an unsigned little-endian 32-bit rank followed by an unsigned
+little-endian 32-bit prime. Start at rank 1 and advance by 1,024. Add the
+final endpoint exactly once. The last interval starts at rank 9,999,361.
+
+Return exact anchors directly. Within an interval, start at the closer
+anchor by rank, lower on ties, excluding the anchor itself. Mark composites
+in segments of at most 32,768 integers and continue until the requested
+rank is reached. The segment size isn't an assumption about gaps. A batch
+shares marked segments for repeated intervals and restores original order.
+This is exact enumeration, not extrapolation. Uniform requests can touch
+nearly as many intervals as there are ranks requested. See the [public
+control measurements](../benchmarks/results/public_controls.md).

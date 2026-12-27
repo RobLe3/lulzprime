@@ -134,9 +134,9 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 
 ### D1 · Qualify the 10M sparse Python reference
 
-- [ ] Build exact waypoints at ranks 1, 1 + 1,024 and so on, ending exactly once at 10,000,000. Do not use simulated gaps. Start with a sparse-only handle.
-- [ ] Return anchor hits immediately. Choose the closer anchor by rank, lower on ties. Sieve bounded segments from just beyond the anchor in the correct direction. Share repeated interval work and restore batch order and duplicates.
-- [ ] Verify every anchor and interval count independently. Test one rank, stride 1, midpoint ties, both directions, partial final intervals, mixed requests and misses above coverage.
+- [x] Build exact waypoints at ranks 1, 1 + 1,024 and so on, ending exactly once at 10,000,000. Do not use simulated gaps. Start with a sparse-only handle.
+- [x] Return anchor hits immediately. Choose the closer anchor by rank, lower on ties. Sieve bounded segments from just beyond the anchor in the correct direction. Share repeated interval work and restore batch order and duplicates.
+- [x] Verify every anchor and interval count independently. Test one rank, stride 1, midpoint ties, both directions, partial final intervals, mixed requests and misses above coverage.
 - [ ] Compare the owned sieve with the public primesieve interface. No private primecount APIs or new core dependencies. Qualify sparse memory, timing and installation separately. A combined handle requires its own measurements.
 
 ### D2 · Optional 100M experiment

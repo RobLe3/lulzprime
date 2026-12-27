@@ -8,6 +8,7 @@ from typing import BinaryIO, NamedTuple
 HEADER = struct.Struct("<4sHH12I")
 I32 = struct.Struct("<i")
 U32 = struct.Struct("<I")
+ANCHOR = struct.Struct("<II")
 RESIDUES = (1, 7, 11, 13, 17, 19, 23, 29)
 
 
@@ -82,7 +83,20 @@ WHEEL32 = Profile(
     4_721_698,
     "08decfa5c2316181fb96ab9011f3138d1b53f2b9fe8ab0ed93471d9b66472659",
 )
-PROFILES = {spec.name: spec for spec in (OFFSET8, WHEEL32)}
+SPARSE10 = Profile(
+    "sparse10",
+    4,
+    10_000_000,
+    179_424_673,
+    1024,
+    0,
+    0,
+    9767,
+    78136,
+    0,
+    "0c45732ef869e170a0c9ab4442247ca8d04bf56b8833485aec1f8495474e5638",
+)
+PROFILES = {spec.name: spec for spec in (OFFSET8, WHEEL32, SPARSE10)}
 
 
 def identity(stream: BinaryIO) -> tuple[int, int, int]:

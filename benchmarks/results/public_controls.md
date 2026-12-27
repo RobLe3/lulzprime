@@ -1,0 +1,54 @@
+# Public library controls · B5 and D1
+
+This is a local comparison, not a platform qualification. The runtime
+does not import or link either control. Reproduction requires the installed
+0.5.0.dev0 Python wheel and a new directory containing offset8-v1.lpx
+and sparse10-v1.lpx. The test uses Kim Walisch's
+[primecount 9.1 source](https://github.com/kimwalisch/primecount/tree/3933e97981319503b62d86cce3ebe8127fda0c21)
+and its bundled primesieve 12.18. Keep the upstream notices with the source.
+No upstream code or binaries are redistributed here.
+
+```sh
+# src points to the pinned source above; build is a new external directory.
+cmake -S "$src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON \
+  -DBUILD_PRIMECOUNT=OFF -DWITH_MULTIARCH=OFF
+cmake --build "$build" --parallel 3
+python -I -B benchmarks/public_controls.py "$work" \
+  "$build/libprimecount.dylib" "$build/lib/primesieve/libprimesieve.dylib"
+```
+
+27 December 2026, macOS arm64 M3 Max, CPython 3.12.8. The [runner](../public_controls.py)
+checks library versions and a single worker, using public C calls via ctypes.
+The primecount control computes each requested prime from its rank. The
+primesieve control selects the closer preloaded waypoint and calls
+`primesieve_nth_prime` with a signed distance, returning exact anchor hits
+without a call. It does not share interval work across requests. This
+comparison includes binding overhead; it is not a comparison of native
+kernels or optimized native batch algorithms.
+
+Two sets of 64 matched IDs per condition, six fresh processes per method,
+rotating order with adjacent reversals. Shuffled clusters span 1,024 ranks;
+uniform ranks cover the respective profile. Size one uses scalar calls;
+the public controls use list comprehensions for batches. All answers
+matched an independent sieve. Holdout median / p95 in microseconds below,
+using the median of six trials per ID. The ratio is paired control time
+divided by reader time, with 95% intervals from 2,000 resamples of IDs.
+Only warm calls were timed. OS cache state was not controlled.
+
+| Reader / control | Requests | Reader µs | Control µs | Ratio [95%] |
+|---|---|---:|---:|---:|
+| sparse10 / primesieve | Uniform 1 | 414 / 551 | 19 / 26 | 0.050 [0.049, 0.053] |
+| sparse10 / primesieve | Uniform 32 | 12,832 / 14,126 | 585 / 641 | 0.045 [0.045, 0.046] |
+| sparse10 / primesieve | Cluster 32 | 1,018 / 1,181 | 585 / 696 | 0.588 [0.582, 0.596] |
+| sparse10 / primesieve | Cluster 256 | 1,100 / 1,324 | 3,948 / 4,699 | 3.65 [3.60, 3.68] |
+| offset8 / primecount | Uniform 1 | 3.50 / 3.65 | 39 / 51 | 11.04 [9.36, 12.19] |
+| offset8 / primecount | Uniform 32 | 54 / 57 | 1,082 / 1,172 | 19.85 [19.48, 20.10] |
+| offset8 / primecount | Cluster 32 | 12 / 12 | 985 / 1,292 | 83.62 [70.19, 94.17] |
+| offset8 / primecount | Cluster 256 | 64 / 66 | 6,737 / 9,777 | 104.32 [89.03, 121.44] |
+
+The Python sparse reader is not a speed improvement for scattered requests.
+For 256 nearby ranks the shared interval pass outweighed the cost of
+repeated scalar calls in this specific control. The direct table reads
+already computed primes; comparisons with primecount are not evidence of
+faster generation. Do not extrapolate to larger batches or other platforms.

@@ -43,6 +43,7 @@ class PrimeIndex:
     _stream: BinaryIO
     _identity: tuple[int, int, int]
     _policy: str
+    _primes: tuple[int, ...]
     _lock: Lock
 
     def __init__(self) -> None:
@@ -69,6 +70,10 @@ class PrimeIndex:
         try:
             self._identity = verify(stream, self._spec)
             self._stream = stream
+            if self._spec.kind == 4:
+                from ._sparse import factors
+
+                self._primes = factors(self.max_integer)
         except BaseException:
             stream.close()
             raise
@@ -169,6 +174,10 @@ class PrimeIndex:
         raise IndexDataError("Bitmap exhausted before requested rank")
 
     def _hit(self, rank: int) -> int:
+        if self._spec.kind == 4:
+            from ._sparse import resolve
+
+            return resolve([rank], self._spec, self._read, self._primes)[rank]
         if self._spec.kind == 2:
             return self._bitmap(rank)
         if rank == 1:
@@ -234,8 +243,20 @@ class PrimeIndex:
             if misses and self.on_miss == "raise":
                 raise self._miss()
             values = dict(zip(misses, batch.resolve_many(misses), strict=True)) if misses else {}
-            for n in ranks:
-                if n not in values:
-                    values[n] = self._hit(n)
+            if self._spec.kind == 4:
+                from ._sparse import resolve
+
+                values.update(
+                    resolve(
+                        [n for n in ranks if n <= self.max_rank],
+                        self._spec,
+                        self._read,
+                        self._primes,
+                    )
+                )
+            else:
+                for n in ranks:
+                    if n not in values:
+                        values[n] = self._hit(n)
             self._check()
             return [values[n] for n in ranks]

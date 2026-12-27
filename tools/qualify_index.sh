@@ -40,3 +40,16 @@ if "$py" -I -m lulzprime index 10; then exit 1; fi
 "$py" -I -m pip uninstall -y lulzprime-data-wheel32
 if "$py" -I -m lulzprime index --profile wheel32 10; then exit 1; fi
 test "$("$py" -I -m lulzprime resolve 10)" = 29
+
+# No dense table or bitmap package is present during sparse navigation.
+"$py" -I "$root/tools/build_index.py" --profile sparse10 "$data"
+"$py" -I "$root/tools/data_wheel.py" --profile sparse10 "$data/sparse10-v1.lpx" "$data"
+"$py" -I -m pip install --no-index --no-deps "$data"/lulzprime_data_sparse10-*.whl
+"$py" -I -m lulzprime index --profile sparse10 1 8000001 10000000 | "$py" -I -c '
+import json, sys
+assert json.load(sys.stdin)["values"] == [2,141650963,179424673]'
+"$py" -I -B "$root/benchmarks/installed_index.py" sparse10 "$data/sparse10-v1.lpx"
+"$py" -I "$root/tools/verify_ranks.py" sparse10 "$data/sparse10-v1.lpx"
+"$py" -I -m pip uninstall -y lulzprime-data-sparse10
+if "$py" -I -m lulzprime index --profile sparse10 10; then exit 1; fi
+test "$("$py" -I -m lulzprime resolve 10)" = 29
