@@ -194,7 +194,7 @@ This reframes primes from a brute-force enumeration problem into a navigable spa
 
 ## Development status
 
-The 0.2.1 patch focuses on live counting configuration and reproducible package checks. The 0.3.0 development branch adds an [optional verified index](docs/INDEX.md) for repeated exact lookups of ranks 1–8,000,000. The core contains no table. Platform and performance qualification is still underway. See the [current checks](docs/GOAL.md).
+The 0.2.1 patch focuses on live counting configuration and reproducible package checks. The 0.3.0 development branch adds an [optional verified index](docs/INDEX.md) for repeated exact lookups of ranks 1–8,000,000. The 0.4.0 development branch adds [wheel32 membership](docs/INDEX.md#040-development-wheel32-membership) for integers 0–141,650,939. The core contains no table. Platform and performance qualification is still underway. See the [current checks](docs/GOAL.md).
 
 ## How to Support
 

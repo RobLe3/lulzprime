@@ -89,3 +89,36 @@ patch at 27faefa and the reader study at ef97124, neither merged nor tagged.
 77f003c, plus the 131,072-row original regression corpus. Faster for
 clusters and duplicates, slower for uniform requests against the eager
 gap control. These observations are not a cross-platform guarantee.
+
+## B3–B4 · measured installed handle and routing
+
+[CI at 77f003c](https://github.com/RobLe3/lulzprime/actions/runs/52174048939)
+confirmed the installed reader on native Linux x86-64. CPython 3.10–3.14
+each passed 302/302 from wheel and sdist and 6/6 in both installed and
+file probes. Maximum installed peaks in order: 15,773,696; 16,916,480;
+17,850,368; 16,912,384; 18,673,664 bytes. Corresponding file peaks:
+15,568,896; 16,924,672; 17,715,200; 16,879,616; 18,468,864 bytes.
+Together with the M3 Max results and dispatch tests, this verifies the
+reader implementation and B4 routing. Final platform qualification is B5,
+not implied by those two checks. [Paired Linux measurements](../benchmarks/results/rank_study.md#native-linux-x86-64)
+confirm the workload limitation.
+
+## C1–C2 · 0.4.0.dev0 · prepared independently pending B5
+
+27 December 2026. Stacked on 3e28181. macOS arm64 M3 Max, CPython 3.12.8:
+307/307 in source, wheel and sdist, 87.38% source coverage. Ran lint, typing
+and formatting checks. Two separate builds using the [bitmap instructions](INDEX.md)
+yielded identical files and manifests. Each compared all set bits and all
+250,000 jumps with a separate odd sieve, including absence of extra or
+missing bits. Wheel: 4,279,352 bytes, SHA-256
+`3ed1ff10a670f260f0488365ef6c6eb61058790ada6bc160e90cea7a3eae0da5`.
+
+`tools/verify_ranks.py PROFILE FILE` checked 8,000,000 public batch answers per
+profile against a full sieve. The installed CI script repeated wheel32 in
+a separate environment after removing offset8. Six fresh processes per
+access mode (installed data or file) all passed, worst peak 18,874,368 bytes
+on each. The revision 2 corpus produced the same 113,743 exact hits and
+17,329 strict rejections as offset8. Tests exercised integer limits,
+residues, empty bytes, final groups, damaged directory and membership bits,
+CLI output and independent removal. [C2 pilot](../benchmarks/results/bitmap_study.md)
+is limited to 1,024 requests; wider qualification remains open.

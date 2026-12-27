@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.4.0 development
+
+- Add an optional wheel32 bitmap with rank selection and bounded integer
+  membership. The CLI accepts `index --profile wheel32 --contains`.
+- Check every rank and bitmap bit independently. Keep wheel8 experimental.
+  This builds on the unmerged 0.3.0 work; platform qualification is open.
+
 ### 0.3.0 development
 
 - Add explicit `PrimeIndex.open`, strict coverage errors and optional classic

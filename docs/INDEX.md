@@ -125,3 +125,50 @@ handle open worked best for clusters and repeated ranks. Dispersed batches
 were slower than the in-memory gap control. A single uncovered rank took
 about 30 seconds with classic fallback. Keep the default strict policy if
 you need bounded lookup work.
+
+## 0.4.0 development: wheel32 membership
+
+Use this profile when storage and exact bounded membership matter. It does
+not need an installed offset8. From the 0.4.0 checkout with that core
+installed in a new environment:
+
+```sh
+out=$(mktemp -d)
+python -I tools/build_index.py --profile wheel32 "$out"
+python -I tools/data_wheel.py --profile wheel32 "$out/wheel32-v1.lpx" "$out"
+python -I -m pip install --no-index --no-deps "$out"/*.whl
+python -I -m lulzprime index --profile wheel32 --contains 0 1 2 3 5 7 141650939
+```
+
+```python
+from lulzprime import PrimeIndex
+
+with PrimeIndex.open(profile="wheel32") as primes:
+    assert primes.contains(2) and not primes.contains(1)
+    assert primes.resolve(8_000_000) == 141_650_939
+```
+
+Membership covers integers **0 through 141,650,939**, not ranks. Both −1
+and 141,650,940 raise CoverageError even in classic miss mode. Non-integers
+raise TypeError. Calling `contains` on offset8 raises NotImplementedError.
+Rank limits, lifetime and fallback policies remain unchanged. As with offset8,
+an explicit file works without the data wheel. Close readers before removing
+`lulzprime-data-wheel32` and retain the working table for rollback.
+
+**LPXI matrix extension:** only the 0.4.0 development reader adds the
+following approved profile to the 0.3.0 contract. File `wheel32-v1.lpx`,
+5,721,754 bytes, SHA-256
+`08decfa5c2316181fb96ab9011f3138d1b53f2b9fe8ab0ed93471d9b66472659`.
+Header profile 2, recipe 1, same rank and integer bounds, stride 32,
+slope and scale zero, 250,000 entries, 1,000,000 directory bytes and
+4,721,698 bitmap bytes. CRC and reserved fields follow the common format.
+Each unsigned little-endian 32-bit directory word selects rank 4 + 32i
+for zero-based entry i. Divide it by eight: the quotient is the byte
+position and the remainder is the number of earlier **set** bits in that
+byte. Skip empty bytes until the requested ordinal is reached, never
+reading beyond the profile. A bitmap byte j represents numbers 30j + r
+for residues 1, 7, 11, 13, 17, 19, 23 and 29 from low bit to high. Integer 1
+is clear. The first three primes (2, 3, 5) are handled separately.
+
+The smaller file does not imply a faster lookup. See the [matched
+bitmap measurements](../benchmarks/results/bitmap_study.md).

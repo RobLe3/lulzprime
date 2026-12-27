@@ -4,9 +4,9 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 
 ## Work now
 
-1. **B3/B5:** Measure the installed LPXI handle on the two native targets, including six independent process peaks per configuration and exact 1,024-item reference batches. Record each failure rather than averaging across platforms.
-2. **B5:** Verify the data-only wheel, core-only use, CLI diagnostics, optional installation, removal, rollback and performance controls. Run the full source and installed suites before accepting.
-3. **C1 preparation:** Check the independent bitmap reconstruction and directory vectors. Do not mark the dependent milestone accepted before B5.
+1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c and 3e28181. Retry capacity failures and check the per-interpreter logs. Follow up on uniform throughput, the high classic fallback cost and external controls.
+2. **C1–C2:** Check the installed bitmap and rank CI matrix. Extend the single-size comparison and document platform limits. Do not accept C1 ahead of B5.
+3. **D1 independent preparation:** Verify every waypoint and interval, including the final partial interval. Exercise both directions and tie handling. Do not treat 100M as part of this gate.
 
 ## Continue without a new planning request
 

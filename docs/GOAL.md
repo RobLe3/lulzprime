@@ -39,7 +39,7 @@ The ZIP's `04-Backlog.csv` defines 17 items. The 12 required items lead to F1. D
 
 During active work, post a brief dashboard **in this chat every 15 minutes**. Use Berlin local time. No Mac monitor, background scheduler or hourly substitute. Report what changed, current work, passed/total and percentage per active domain, tests and platform, blockers, and the next action. When there is no progress, say why. A dashboard is not a request to stop.
 
-- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3 and B1–B2 are accepted: **5/12 (41.7%)**. B4 depends on B3 even if its own checks pass. Report optional items separately; never count a deferral as a shipped feature.
+- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3 and B1–B4 are accepted: **7/12 (58.3%)**. C1 is prepared but depends on B5. Report optional items separately; never count a deferral as a shipped feature.
 - **Domain progress:** count checked boxes divided by all boxes in that domain. Each counts once, not as a measure of effort, time or confidence. For example, 19/20 is 95% of the patch checks, not 95% of 1.0. Keep B0 separate from B1–B5. Do not average milestone percentages.
 - Mark a check complete only with evidence in [milestones.md](milestones.md) or a linked report. Reopen a check if a regression invalidates it. Record the version or revision, environment, commands, results, limitations and relevant artifact identifiers. Keep proposed, implemented, locally tested, qualified and released states distinct.
 
@@ -103,7 +103,7 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 
 - [x] Add Python codecs and a read-only, context-managed handle in `src/lulzprime/index.py`. Export it only after the API decision. Open and verify one selected profile per handle. No implicit download, build, load or global table cache.
 - [x] Exercise missing data, damaged files, read-only media, incompatible versions, simultaneous reads, closing during a read, repeated close, use after close and replacement of an open file. Demonstrate a valid open as well as each rejection.
-- [ ] Compare bounded positional reads with eager loading, mapping and selective reuse. Use [the local results](../benchmarks/results/offset8_feasibility.md) as hypotheses, not a production decision. Measure the final handle, including verification and its actual memory overhead.
+- [x] Compare bounded positional reads with eager loading, mapping and selective reuse. Use [the local results](../benchmarks/results/offset8_feasibility.md) as hypotheses, not a production decision. Measure the final handle, including verification and its actual memory overhead.
 
 ### B4 · Route scalar and batch calls
 
@@ -121,13 +121,13 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 
 ### C1 · Add the wheel32 profile
 
-- [ ] Provide a separately selectable bitmap and optional data. Resolve ranks 1–8,000,000. Support `contains(x)` for integers 0–141,650,939 inclusive. Outside the integer domain raise a coverage error; never return “composite” for an unknown value.
-- [ ] Check every rank and independently reconstruct or compare every bitmap bit. Test 0, 1, 2, 3, 5, all eight residues modulo 30, empty bytes, directory boundaries, the final partial group and both first out-of-domain values.
-- [ ] Distinguish rank and integer limits in metadata, CLI and exceptions. Verify that opening a bitmap does not also load the direct index.
+- [x] Provide a separately selectable bitmap and optional data. Resolve ranks 1–8,000,000. Support `contains(x)` for integers 0–141,650,939 inclusive. Outside the integer domain raise a coverage error; never return “composite” for an unknown value.
+- [x] Check every rank and independently reconstruct or compare every bitmap bit. Test 0, 1, 2, 3, 5, all eight residues modulo 30, empty bytes, directory boundaries, the final partial group and both first out-of-domain values.
+- [x] Distinguish rank and integer limits in metadata, CLI and exceptions. Verify that opening a bitmap does not also load the direct index.
 
 ### C2 · Choose supported bitmap layouts
 
-- [ ] Compare membership against `is_prime` on identical integers, and rank lookup against `offset8`, `wheel32` and `wheel8` on matched ranks. Measure memory and latency separately.
+- [x] Compare membership against `is_prime` on identical integers, and rank lookup against `offset8`, `wheel32` and `wheel8` on matched ranks. Measure memory and latency separately.
 - [ ] Document which profile fits which workload and apply the shared gates. Keep `wheel8` experimental absent a demonstrated benefit. Keep `offset7`, dense arrays and gap sums as controls, not extra default installations.
 
 ## 0.5.0 · Wider exact coverage

@@ -71,3 +71,18 @@ Large-batch stress processes including input and answer buffers peaked at
 27,099,136 bytes for the reader, 37,666,816 for gap128 and 85,393,408 for
 dense. **Do not extend the 25 MB claim to 16,384 requests.** The separate
 [installed-memory probes](../../docs/milestones.md) stop at 1,024.
+
+## Native Linux x86-64
+
+All five Linux jobs in [run 52174623364](https://github.com/RobLe3/lulzprime/actions/runs/52174623364)
+completed without mismatches at 3e28181. Each 1,024-request holdout favoured
+the direct reader for nearby shuffled ranks and the gap control for uniform
+ranks. These are paired gap / reader time ratios, with 95% intervals.
+
+| CPython | Shuffled cluster | Uniform |
+|---|---:|---:|
+| 3.10 | 1.745 [1.737, 1.748] | 0.261 [0.259, 0.263] |
+| 3.11 | 1.712 [1.703, 1.720] | 0.212 [0.211, 0.213] |
+| 3.12 | 1.801 [1.794, 1.807] | 0.377 [0.375, 0.378] |
+| 3.13 | 1.445 [1.440, 1.450] | 0.224 [0.223, 0.225] |
+| 3.14 | 1.480 [1.473, 1.485] | 0.213 [0.213, 0.214] |

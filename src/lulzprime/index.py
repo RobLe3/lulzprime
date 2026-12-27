@@ -9,7 +9,17 @@ from types import TracebackType
 from typing import BinaryIO
 
 from . import batch
-from ._index_format import HEADER, I32, PROFILES, IndexDataError, Profile, identity, verify
+from ._index_format import (
+    HEADER,
+    I32,
+    PROFILES,
+    RESIDUES,
+    U32,
+    IndexDataError,
+    Profile,
+    identity,
+    verify,
+)
 from .utils import validate_index
 
 
@@ -118,7 +128,49 @@ class PrimeIndex:
             raise IndexDataError("Incomplete index read")
         return data
 
+    def contains(self, x: int) -> bool:
+        """Test membership only within a bitmap's certified integer domain."""
+        if not isinstance(x, int):
+            raise TypeError("Membership requires an integer")
+        with self._lock:
+            self._check()
+            if self._spec.kind != 2:
+                raise NotImplementedError(f"{self.profile} has no membership bitmap")
+            if not 0 <= x <= self.max_integer:
+                raise CoverageError(f"{self.profile} covers integers 0 through {self.max_integer}")
+            if x < 7:
+                return x in (2, 3, 5)
+            pos, residue = divmod(x, 30)
+            if residue not in RESIDUES:
+                return False
+            mask = self._read(HEADER.size + self._spec.directory_bytes + pos, 1)[0]
+            self._check()
+            return bool(mask & (1 << RESIDUES.index(residue)))
+
+    def _bitmap(self, rank: int) -> int:
+        if rank <= 3:
+            return (2, 3, 5)[rank - 1]
+        block, skip = divmod(rank - 4, self._spec.stride)
+        jump = U32.unpack(self._read(HEADER.size + 4 * block, 4))[0]
+        pos, ordinal = divmod(int(jump), 8)
+        skip += ordinal
+        start = HEADER.size + self._spec.directory_bytes
+        while pos < self._spec.data_bytes:
+            # 64 is a read size, not an assumption about prime gaps.
+            chunk = self._read(start + pos, min(64, self._spec.data_bytes - pos))
+            for mask in chunk:
+                count = mask.bit_count()
+                if skip < count:
+                    for _ in range(skip):
+                        mask &= mask - 1
+                    return pos * 30 + RESIDUES[(mask & -mask).bit_length() - 1]
+                pos += 1
+                skip -= count
+        raise IndexDataError("Bitmap exhausted before requested rank")
+
     def _hit(self, rank: int) -> int:
+        if self._spec.kind == 2:
+            return self._bitmap(rank)
         if rank == 1:
             return 2
         block, slot = divmod(rank - 1, 32)
@@ -172,7 +224,7 @@ class PrimeIndex:
             ranks.append(index)
         with self._lock:
             self._check()
-            if len(ranks) >= 32:
+            if self._spec.kind == 1 and len(ranks) >= 32:
                 low, high = min(ranks), max(ranks)
                 if high <= self.max_rank and high - low < 32768:
                     result = self._cluster(ranks, low, high)

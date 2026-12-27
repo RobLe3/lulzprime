@@ -222,3 +222,8 @@ def test_index_cli(table, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lulzprime", "index", "--path", str(table), "11"])
     assert main() == 1
     assert "ranks 1 through 10" in capsys.readouterr().err
+
+
+def test_offset_has_no_bitmap(table):
+    with PrimeIndex.open(path=table) as reader, pytest.raises(NotImplementedError):
+        reader.contains(2)

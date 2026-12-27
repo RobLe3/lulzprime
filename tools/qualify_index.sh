@@ -25,3 +25,18 @@ test "$("$py" -I -m lulzprime resolve 10)" = 29
 import sys
 with PrimeIndex.open(path=sys.argv[1]) as index:
     assert index.resolve_many([10,1,8000000]) == [29,2,141650939]' "$data/offset8-v1.lpx"
+
+# wheel32 must function on its own after removal of offset8.
+"$py" -I "$root/tools/build_index.py" --profile wheel32 "$data"
+"$py" -I "$root/tools/data_wheel.py" --profile wheel32 "$data/wheel32-v1.lpx" "$data"
+"$py" -I -m pip install --no-index --no-deps "$data"/lulzprime_data_wheel32-*.whl
+"$py" -I -m lulzprime index --profile wheel32 --contains 0 1 2 3 5 7 141650939 | "$py" -I -c '
+import json, sys
+assert json.load(sys.stdin)["contains"] == [False,False,True,True,True,True,True]'
+if "$py" -I -m lulzprime index --profile wheel32 --contains 141650940; then exit 1; fi
+if "$py" -I -m lulzprime index 10; then exit 1; fi
+"$py" -I -B "$root/benchmarks/installed_index.py" wheel32 "$data/wheel32-v1.lpx"
+"$py" -I "$root/tools/verify_ranks.py" wheel32 "$data/wheel32-v1.lpx"
+"$py" -I -m pip uninstall -y lulzprime-data-wheel32
+if "$py" -I -m lulzprime index --profile wheel32 10; then exit 1; fi
+test "$("$py" -I -m lulzprime resolve 10)" = 29

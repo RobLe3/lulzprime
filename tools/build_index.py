@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from math import isqrt
 from pathlib import Path
 
-from lulzprime._index_format import HEADER, I32, PROFILES, Profile, verify
+from lulzprime._index_format import HEADER, I32, PROFILES, RESIDUES, U32, Profile, verify
 
 
 def segmented(end: int) -> Iterator[int]:
@@ -86,11 +86,54 @@ def offset_payload(primes: array[int]) -> bytes:
     return bytes(directory + data)
 
 
+def bitmap_payload(primes: array[int], spec: Profile) -> bytes:
+    """Every directory entry selects one set bit by byte and ordinal."""
+    directory = bytearray()
+    bitmap = bytearray(spec.data_bytes)
+    masks = {r: 1 << i for i, r in enumerate(RESIDUES)}
+    for i, prime in enumerate(memoryview(primes)[3:]):
+        pos, residue = divmod(prime, 30)
+        if i % spec.stride == 0:
+            directory.extend(U32.pack(8 * pos + bitmap[pos].bit_count()))
+        bitmap[pos] |= masks[residue]
+    if len(directory) != spec.directory_bytes:
+        raise ValueError("Wrong number of bitmap jumps")
+    return bytes(directory + bitmap)
+
+
+def check_bitmap(directory: bytes, data: bytes, spec: Profile) -> None:
+    """Scan every set bit in order and compare its rank with the odd sieve."""
+    expected = independent(spec.max_integer)
+    if [next(expected) for _ in range(3)] != [2, 3, 5]:
+        raise ValueError("Unexpected small prime prefix")
+    count = 0
+    for pos, mask in enumerate(data):
+        ordinal = 0
+        while mask:
+            bit = (mask & -mask).bit_length() - 1
+            if count % spec.stride == 0:
+                jump = U32.unpack_from(directory, 4 * (count // spec.stride))[0]
+                if divmod(jump, 8) != (pos, ordinal):
+                    raise ValueError(f"Incorrect jump at rank {count+4}")
+            if pos * 30 + RESIDUES[bit] != next(expected, None):
+                raise ValueError(f"Incorrect bit at rank {count+4}")
+            ordinal += 1
+            count += 1
+            mask &= mask - 1
+    if count + 3 != spec.max_rank or next(expected, None) is not None:
+        raise ValueError("Incomplete bitmap")
+
+
 def generate(spec: Profile) -> bytes:
     primes = array("I", segmented(spec.max_integer))
     if len(primes) != spec.max_rank or primes[-1] != spec.max_integer:
         raise ValueError("Reference endpoints do not agree")
-    payload = offset_payload(primes)
+    if spec.kind == 1:
+        payload = offset_payload(primes)
+    elif spec.kind == 2:
+        payload = bitmap_payload(primes, spec)
+    else:
+        raise ValueError("Unknown format")
     return spec.header(zlib.crc32(payload)) + payload
 
 
@@ -101,6 +144,9 @@ def check(path: Path, spec: Profile) -> None:
         stream.seek(HEADER.size)
         directory = stream.read(spec.directory_bytes)
         data = stream.read()
+    if spec.kind == 2:
+        check_bitmap(directory, data, spec)
+        return
     count = 0
     for i, prime in enumerate(independent(spec.max_integer)):
         base = I32.unpack_from(directory, 4 * (i // 32))[0]

@@ -146,6 +146,18 @@ def cmd_index(args: argparse.Namespace) -> int:
 
     try:
         with PrimeIndex.open(profile=args.profile, path=args.path, on_miss=args.on_miss) as index:
+            if args.contains:
+                print(
+                    json.dumps(
+                        {
+                            "profile": index.profile,
+                            "max_integer": index.max_integer,
+                            "max_rank": index.max_rank,
+                            "contains": [index.contains(x) for x in args.ranks],
+                        }
+                    )
+                )
+                return 0
             values = index.resolve_many(args.ranks)
             print(
                 json.dumps(
@@ -212,6 +224,9 @@ def main() -> int:
 
     indexed = subparsers.add_parser("index", help="Resolve ranks using verified local data")
     indexed.add_argument("ranks", nargs="+", type=int)
+    indexed.add_argument(
+        "--contains", action="store_true", help="Check integers rather than ranks (wheel32)"
+    )
     indexed.add_argument("--path")
     indexed.add_argument("--profile", default="offset8")
     indexed.add_argument("--on-miss", choices=("raise", "classic"), default="raise")
