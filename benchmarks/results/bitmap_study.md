@@ -75,3 +75,24 @@ The largest peak through 1,024 requests was 19,447,808 bytes. At 16,384,
 the experimental wheel8 control reached 25,378,816 bytes. Keep it out of
 the runtime. The 16,384 stress result does not change the separate
 1,024-item memory criterion.
+
+## Linux repeat
+
+[Run 52177632581](https://github.com/RobLe3/lulzprime/actions/runs/52177632581)
+on Linux x86-64, CPython 3.12 at e34d746, completed all five sizes
+without mismatches. Selected paired holdout ratios below report the same
+time comparisons as the M3 Max table. The job summary logs include the
+individual medians, p95, throughput and confidence intervals.
+
+| Size | Cluster offset8 / wheel32 | Uniform wheel8 / wheel32 | Random integers is_prime / contains | Primes is_prime / contains |
+|---:|---:|---:|---:|---:|
+| 1 | 0.841 | 0.935 | 0.158 | 4.579 |
+| 32 | 0.205 | 0.901 | 0.528 | 4.879 |
+| 256 | 0.146 | 0.903 | 0.615 | 4.891 |
+| 1,024 | 0.139 | 0.897 | 0.639 | 4.900 |
+| 16,384 | 0.141 | 0.898 | 0.640 | 4.895 |
+
+On both architectures the results depend on the input distribution.
+Do not install a bitmap solely to speed up tests of uniform random
+integers. A bounded membership domain and a smaller stored profile are
+separate benefits.

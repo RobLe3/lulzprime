@@ -107,3 +107,7 @@ memory condition. Bytes, installed data / explicit file:
 
 Together with the M3 Max, this is 360/360 fresh workers for the development
 revision. It does not settle hosted macOS CI or performance qualification.
+
+The [cost breakdown](../benchmarks/results/index_cost.md) measures each
+offline build separately from import, verified open, first hit and reuse.
+Do not size a builder from the installed reader's memory budget.

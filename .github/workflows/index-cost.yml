@@ -1,0 +1,30 @@
+name: Offline and reader cost breakdown
+
+on:
+  push:
+    branches: ["bench/0.5.0-cost-breakdown"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Separate offline work from installed reader costs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == 'x86_64'"
+          python -I -B "$GITHUB_WORKSPACE/benchmarks/index_cost.py" costs
+          cat costs/offline.csv

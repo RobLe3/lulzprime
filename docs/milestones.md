@@ -234,3 +234,13 @@ All 131,072 scalar requests matched the supplied answers. This includes
 jobs. The five artifact logs confirmed both installation modes and all
 180 memory checks on that architecture. See the [per-interpreter
 ledger](QUALIFICATION.md) for the corresponding 180 local macOS checks.
+
+## B5, C2 and D1 · 0.5.0.dev1 cost breakdown
+
+On 27 December 2026 all three newly generated data files matched the
+previous builds byte for byte. All 18 processes passed the first-hit and
+warm-batch checks on the installed M3 Max wheel. See the [timings and
+offline memory](../benchmarks/results/index_cost.md). The [Linux bitmap
+study](../benchmarks/results/bitmap_study.md) at e34d746 passed all five
+sizes. Local sparse testing now covers four sizes, 39,936 checked rows.
+Neither result closes the pending hosted macOS runs.

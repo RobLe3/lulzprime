@@ -104,6 +104,12 @@ public primesieve time divided by time for the installed Python reader.
 | 1 | 0.049 [0.048, 0.050] | 0.046 [0.045, 0.047] | 0.048 [0.046, 0.049] |
 | 32 | 0.610 [0.596, 0.618] | 0.578 [0.568, 0.589] | 0.047 [0.046, 0.047] |
 | 256 | 3.653 [3.623, 3.708] | 2.923 [2.887, 2.965] | 0.047 [0.046, 0.047] |
+| 1,024 | 11.090 [10.910, 11.258] | 8.073 [8.026, 8.197] | 0.049 [0.048, 0.049] |
 
-The two larger sizes are separate qualification work. Do not treat
-a larger-input speedup or a cross-platform conclusion as established.
+The 1,024-request run added 9,984 checked records. Median / p95 was
+1.376 / 1.568 ms for shuffled clusters, 1.348 / 1.549 ms when sorted
+and 391.689 / 399.060 ms for uniform requests. The public control took
+19.069 / 19.767 ms for uniform requests. For the duplicate pool the
+interval included parity [0.981, 1.014]. Mixed batches raised the
+expected error in 77.604 µs at the median. This is not a fallback time.
+The 16,384 stress case and hosted results are separate checks.
