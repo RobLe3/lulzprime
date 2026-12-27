@@ -67,11 +67,11 @@ without matching replacement and admission would confound the result.
 - [x] Replay native workloads on Linux and macOS, checking actual ranks
   rather than trusting that different C++ libraries shuffle identically.
   Verify rebuilds and interleaving. Label architectures separately.
-- [ ] First prototype an optional, bounded per-handle sparse10 page cache.
+- [x] First prototype an optional, bounded per-handle sparse10 page cache.
   Compare bypass, immediate, second visit, individual answers and adaptive
   decisions against installed scalar calls and true resolve_many batches.
   Test abrupt shifts, distinct reuse, resets, eviction and lifecycle.
-- [ ] Specify a separate checked 64-bit format before any extension.
+- [x] Specify a separate checked 64-bit format before any extension.
   Prototype extended coverage only via an explicit experimental handle.
   Keep LPXI 1, old wheels and classic recovery independent and unchanged.
 - [ ] Compare ordered, shuffled, multi-area, duplicate, uniform, mixed
@@ -122,3 +122,31 @@ Next: inspect the paired size-32 batch and scalar-loop results, hosted
 tests and memory. Run larger traces within the declared limits, record
 negative results and compare costs including metadata. Keep the 1.0
 qualification branch separate.
+
+## 28 December · true batches and wide prototype
+
+The first matched Python results change the interpretation of the native
+cluster result. On M3 Max, CPython 3.12.8 with the installed 0.5.0.dev1
+baseline, four calls of 32 shuffled nearby ranks took a median **3.884 ms**
+per trace (p95 5.046). Immediate pages took **1.234 ms** (p95 1.493).
+The paired ratio was **3.22 [3.13, 3.25]** across 64 holdout traces.
+The scalar loop on those same ranks gave 36.96 [36.33, 38.08], not the
+true batch gain. Across the 64 immediate traces, 127 builds yielded
+6,137 hits including 5,762 distinct new offsets. With uniform ranks
+the same policy built 8,158 pages for **two hits** and regressed to
+0.766 [0.763, 0.768]. Second visit was near parity on uniform inputs
+and 1.79 [1.77, 1.80] on clusters. Keep automatic caching off.
+
+[LPXI 2 draft](LPXI2_EXPERIMENT.md) and the separate wide.py prototype
+do not modify the installed core. Converted both original and regenerated
+files and checked every decoded marker for order, parity and endpoints.
+The corresponding output digests matched. Each profile passed all 2,304
+final driver requests plus respectively 107 and 109 boundary/random
+checks. That is 4,824 comparisons, not exhaustive rank verification.
+All five installed wheel environments passed 343/343 tests each,
+including nine new wide tests. Large-rank classic misses were not timed.
+See the draft for the separate format, limits and recovery requirements.
+
+Next: finish the large workload, per-profile memory probes and native
+x86-64 checks. Do not select a default until the full decision gates
+are met. Requalify all proposed capabilities against the eventual 1.0.
