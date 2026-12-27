@@ -8,12 +8,26 @@ from array import array
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
-MODES = ("sparse10", "primesieve", "offset8", "primecount")
+SPARSE_SIZE = 0
+MODES: tuple[str, ...] = ("sparse10", "primesieve", "offset8", "primecount")
 COUNT = 64
 
 
 def cases() -> Iterator[tuple[str, str, int, int]]:
     for split in ("study", "holdout"):
+        if SPARSE_SIZE:
+            for work in (
+                "cluster",
+                "ordered",
+                "uniform",
+                "duplicates",
+                "edges",
+                "anchors",
+                "mixed",
+            ):
+                for batch in range(COUNT):
+                    yield split, work, SPARSE_SIZE, batch
+            continue
         for workload in ("cluster", "uniform"):
             for size in (1, 32, 256):
                 if workload == "uniform" and size > 32:
@@ -39,18 +53,35 @@ def prepare(folder: Path) -> None:
         i = flags.find(b"\1", i + 1)
     if len(primes) != 10_000_000 or primes[-1] != end:
         raise ValueError("Invalid reference")
-    for sparse in (True, False):
+    for sparse in ((True,) if SPARSE_SIZE else (True, False)):
         limit = len(primes) if sparse else 8_000_000
         with (folder / f"tasks-{sparse}").open("xb") as f:
             for split, work, size, batch in cases():
-                rng = Random(f"LPXI:control:{limit}:{split}:{work}:{size}:{batch}")
-                if work == "cluster":
-                    low = rng.randint(1, limit - 1023)
-                    ranks = rng.sample(range(low, low + 1024), size)
+                prefix = "LPXI:sparse:v1" if SPARSE_SIZE else "LPXI:control"
+                label = "cluster" if work == "ordered" else work
+                rng = Random(f"{prefix}:{limit}:{split}:{label}:{size}:{batch}")
+                if work in ("cluster", "ordered"):
+                    width = max(1024, size)
+                    low = rng.randint(1, limit - width + 1)
+                    ranks = rng.sample(range(low, low + width), size)
+                    if work == "ordered":
+                        ranks.sort()
+                elif work == "duplicates":
+                    ranks = rng.choices(rng.sample(range(1, limit + 1), 32), k=size)
+                elif work == "edges":
+                    ranks = rng.choices(
+                        [1, 2, 513, 514, 1024, 1025, 1026, 9999361, 9999362, limit - 1, limit],
+                        k=size,
+                    )
+                elif work == "anchors":
+                    ranks = [1 + 1024 * rng.randrange((limit - 1) // 1024 + 1) for _ in range(size)]
                 else:
                     ranks = rng.sample(range(1, limit + 1), size)
+                if work == "mixed":
+                    for i in rng.sample(range(size), max(1, size // 16)):
+                        ranks[i] = limit + 1
                 array("I", ranks).tofile(f)
-                array("I", (primes[n - 1] for n in ranks)).tofile(f)
+                array("I", (primes[n - 1] if n <= limit else 0 for n in ranks)).tofile(f)
 
 
 def public(mode: str, library: Path, folder: Path) -> Callable[[int], int]:
@@ -97,7 +128,7 @@ def public(mode: str, library: Path, folder: Path) -> Callable[[int], int]:
 
 
 def worker(folder: Path, mode: str, trial: int, library: Path) -> None:
-    from lulzprime import PrimeIndex
+    from lulzprime import CoverageError, PrimeIndex
 
     scalar: Callable[[int], int]
     many: Callable[[list[int]], list[int]]
@@ -125,16 +156,24 @@ def worker(folder: Path, mode: str, trial: int, library: Path) -> None:
             data = array("I")
             data.fromfile(f, size * 2)
             ranks = data[:size].tolist()
+            if work == "mixed" and index is None:
+                continue
             start = now()
-            if size == 1:
-                result = scalar(ranks[0])
+            try:
+                if size == 1:
+                    result = scalar(ranks[0])
+                    elapsed = now() - start
+                    answers = [result]
+                else:
+                    answers = many(ranks)
+                    elapsed = now() - start
+            except CoverageError:
                 elapsed = now() - start
-                answers = [result]
+                if work != "mixed":
+                    raise
             else:
-                answers = many(ranks)
-                elapsed = now() - start
-            if answers != data[size:].tolist():
-                raise ValueError((mode, trial, split, work, size, batch))
+                if work == "mixed" or answers != data[size:].tolist():
+                    raise ValueError((mode, trial, split, work, size, batch))
             print(split, work, size, batch, elapsed, sep=",", file=out)
     if index is not None:
         index.close()
@@ -157,6 +196,21 @@ def report(folder: Path) -> None:
     for reader, control in zip(MODES[::2], MODES[1::2], strict=True):
         for split, work, size, batch in cases():
             if batch:
+                continue
+            if work == "mixed":
+                rejected = [
+                    median(samples[split, work, reader, size, i, j] for j in range(6))
+                    for i in range(COUNT)
+                ]
+                print(
+                    reader,
+                    "strict-reject",
+                    split,
+                    work,
+                    size,
+                    median(rejected),
+                    sorted(rejected)[60],
+                )
                 continue
             left, right = (
                 [
@@ -187,7 +241,10 @@ def report(folder: Path) -> None:
 def run(folder: Path, pc: Path, ps: Path) -> None:
     import subprocess
 
-    cmd = [sys.executable, "-I", "-B", __file__, str(folder)]
+    cmd = [sys.executable, "-I", "-B", __file__]
+    if SPARSE_SIZE:
+        cmd.extend(["--sparse-size", str(SPARSE_SIZE)])
+    cmd.append(str(folder))
     subprocess.run([*cmd, "prepare"], check=True)
     for trial in range(6):
         i = trial // 2
@@ -200,10 +257,25 @@ def run(folder: Path, pc: Path, ps: Path) -> None:
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[1])
-    if len(sys.argv) == 3:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sparse-size", type=int, choices=(1, 32, 256, 1024, 16384))
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("args", nargs="+")
+    options = parser.parse_args()
+    SPARSE_SIZE = options.sparse_size or 0
+    if SPARSE_SIZE:
+        MODES = ("sparse10", "primesieve")
+    target = options.folder
+    if options.args == ["prepare"]:
         prepare(target)
-    elif len(sys.argv) == 4:
-        run(target, Path(sys.argv[2]), Path(sys.argv[3]))
+    elif len(options.args) == 3 and options.args[0] in MODES:
+        worker(target, options.args[0], int(options.args[1]), Path(options.args[2]))
+    elif SPARSE_SIZE and len(options.args) == 1:
+        ps = Path(options.args[0])
+        run(target, ps, ps)
+    elif not SPARSE_SIZE and len(options.args) == 2:
+        run(target, Path(options.args[0]), Path(options.args[1]))
     else:
-        worker(target, sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]))
+        parser.error("Expected DIR PRIMECOUNT PRIMESIEVE or --sparse-size SIZE DIR PRIMESIEVE")

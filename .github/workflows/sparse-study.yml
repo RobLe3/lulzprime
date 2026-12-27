@@ -1,0 +1,53 @@
+name: Sparse navigation workloads
+
+on:
+  push:
+    branches: ["bench/0.5.0-sparse-qualification"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sparse:
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build an isolated public primesieve control and install the reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == ('arm64' if p.system() == 'Darwin' else 'x86_64')"
+          git clone --quiet --depth 1 --branch v9.1 https://github.com/kimwalisch/primecount.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = 3933e97981319503b62d86cce3ebe8127fda0c21
+          cmake -S upstream/lib/primesieve -B control -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_PRIMESIEVE=OFF -DWITH_MULTIARCH=OFF
+          cmake --build control --parallel 2
+          python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile sparse10 data
+      - name: Check paired workloads including strict rejections and the large stress case
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          suffix=so
+          if [[ "$(uname)" == Darwin ]]; then suffix=dylib; fi
+          for size in 1 32 256 1024 16384; do
+            echo "Testing $size requests"
+            mkdir "size-$size"
+            cp data/sparse10-v1.lpx "size-$size/"
+            python -I -B "$GITHUB_WORKSPACE/benchmarks/public_controls.py" \
+              --sparse-size "$size" "size-$size" "control/libprimesieve.$suffix"
+          done

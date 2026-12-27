@@ -90,3 +90,20 @@ replace a system interpreter. Values below are bytes, installed / file.
 
 These peaks describe this build and workload. They are not evidence for a
 future release binary, an untested interpreter or a larger batch.
+
+## 0.5.0.dev1 · Linux x86-64
+
+At 241e537 all ten [native Linux jobs](https://github.com/RobLe3/lulzprime/actions/runs/52178036771)
+passed. Each installed job recorded two 316-test passes and 6/6 in every
+memory condition. Bytes, installed data / explicit file:
+
+| CPython | offset8 | wheel32 | sparse10 |
+|---|---:|---:|---:|
+| 3.10 | 15,704,064 / 15,572,992 | 15,695,872 / 15,572,992 | 15,958,016 / 15,884,288 |
+| 3.11 | 16,924,672 / 16,916,480 | 17,059,840 / 16,912,384 | 17,309,696 / 17,178,624 |
+| 3.12 | 17,784,832 / 17,653,760 | 17,784,832 / 17,653,760 | 18,034,688 / 18,046,976 |
+| 3.13 | 16,891,904 / 16,838,656 | 16,949,248 / 16,941,056 | 17,174,528 / 17,215,488 |
+| 3.14 | 18,567,168 / 18,567,168 | 18,571,264 / 18,575,360 | 18,833,408 / 18,829,312 |
+
+Together with the M3 Max, this is 360/360 fresh workers for the development
+revision. It does not settle hosted macOS CI or performance qualification.

@@ -70,3 +70,40 @@ shows why a single speedup figure would mislead.
 
 These columns compare separate pairs on different rank domains. They
 are not a direct comparison between primecount and primesieve.
+
+## Expanded sparse protocol
+
+At 0.5.0.dev1 the runner also accepts
+`python -I -B benchmarks/public_controls.py --sparse-size SIZE DIR LIBPRIMESIEVE`.
+Use a new private directory containing sparse10-v1.lpx for each size
+(1, 32, 256, 1,024 and 16,384, passed as digits). Use the same public
+primesieve version and the same one-thread limit as above. The
+[workflow](../../.github/workflows/sparse-study.yml) builds only that library.
+
+For each size use 64 matched IDs plus 64 independent holdout IDs, six
+separate processes per method, reversing order in adjacent rounds. The
+sparse-only seeds differ from the earlier pilot. A shuffled cluster and
+its sorted counterpart use the same ranks within a window of width
+max(1,024, batch size). Other cases sample uniform ranks, a pool of 32
+ranks with replacement, boundaries including the partial final interval,
+and exact regular waypoints. The mixed condition includes one or more
+out-of-domain ranks and must raise CoverageError. It has no C timing
+because the control isn't a bounded API. Median and p95 are nanoseconds
+per call. For successful calls divide one billion times batch size by the
+median for requests per second. Keep individual timings outside Git.
+
+M3 Max repeat at 241e537 (0.5.0.dev1, CPython 3.12.8): the first three
+sizes passed 29,952 timing records, including strict rejections. For
+256 requests, the shuffled cluster had median 0.986 ms and p95 1.305 ms,
+compared with 100.430 ms and 103.061 ms on uniform ranks. The latter
+required visiting many more intervals. Matched holdout ratios below are
+public primesieve time divided by time for the installed Python reader.
+
+| Size | Shuffled cluster [95%] | Ordered cluster [95%] | Uniform [95%] |
+|---:|---:|---:|---:|
+| 1 | 0.049 [0.048, 0.050] | 0.046 [0.045, 0.047] | 0.048 [0.046, 0.049] |
+| 32 | 0.610 [0.596, 0.618] | 0.578 [0.568, 0.589] | 0.047 [0.046, 0.047] |
+| 256 | 3.653 [3.623, 3.708] | 2.923 [2.887, 2.965] | 0.047 [0.046, 0.047] |
+
+The two larger sizes are separate qualification work. Do not treat
+a larger-input speedup or a cross-platform conclusion as established.

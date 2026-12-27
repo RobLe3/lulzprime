@@ -213,3 +213,24 @@ ledger](QUALIFICATION.md) records 180/180 workers below 25,000,000 bytes.
 The 3.12.8 recovery rehearsal against the revised wheel also passed all
 three parity checks, invalid data cases, downgrade and re-upgrade.
 Hosted results remain a separate check.
+
+## Supplemental verification · B5 and D1
+
+27 December 2026 on M3 Max. Repeated the 0.3.0.dev0 code and tests
+in independent temporary environments on CPython 3.10.22, 3.11.15,
+3.12.8, 3.13.13 and 3.14.4. All 15 combinations of clean source,
+wheel and sdist passed 302/302. The original hosted run at 77f003c
+lost four macOS jobs to capacity; only those four were retried, on
+the same revision. Local passes do not erase pending hosted results.
+
+Replayed the original revision 2 corpus on the installed 0.5.0.dev1
+wheel at 241e537 with `benchmarks/replay_requests.py ARCHIVE FILE sparse10`.
+All 131,072 scalar requests matched the supplied answers. This includes
+17,329 requests beyond the smaller profiles' rank limit.
+
+[Expanded sparse trial](../benchmarks/results/public_controls.md#expanded-sparse-protocol):
+29,952 checked timing rows for the first three sizes on the installed
+0.5.0.dev1 reader. Linux CI at 241e537 passed 10/10 source and artifact
+jobs. The five artifact logs confirmed both installation modes and all
+180 memory checks on that architecture. See the [per-interpreter
+ledger](QUALIFICATION.md) for the corresponding 180 local macOS checks.
