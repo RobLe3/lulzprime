@@ -1,7 +1,7 @@
 name: Paired clean builds
 on:
   push:
-    branches: ["build/1.0.0-artifact-evidence", "release/**"]
+    branches: ["build/1.0.0-artifact-evidence", "docs/1.0.0-installed-walkthrough", "release/**"]
   workflow_dispatch:
 
 permissions:
@@ -34,3 +34,5 @@ jobs:
               with PrimeIndex.open(profile=name) as reader:
                   assert reader.resolve_many([1, reader.max_rank]) == [2, end]
           '
+          python -I -m doctest -v "$GITHUB_WORKSPACE/docs/EXAMPLES.md"
+          python -I "$GITHUB_WORKSPACE/tools/diagnostic_sample.py"

@@ -5,7 +5,7 @@ Pre-release verification checklist for LULZprime releases.
 ## Pre-Release Verification
 
 ### 1. Documentation Review
-- [ ] All manual parts (0-9) are current
+- [ ] Reconcile the [development manual](../docs/DEVELOPMENT_MANUAL.md) (0–9) and run [installed examples](../docs/EXAMPLES.md) for the actual candidate
 - [ ] `docs/milestones.md` updated with new deliverables
 - [ ] `docs/todo.md` cleared of completed items
 - [ ] `docs/issues.md` has no critical open issues
@@ -49,7 +49,7 @@ Pre-release verification checklist for LULZprime releases.
 ### 7. Diagnostics and Self-Checks (Part 7)
 - [ ] Resolution verification passes
 - [ ] Range verification passes
-- [ ] Simulator diagnostics show convergence
+- [ ] Simulator diagnostics show convergence. Review the [known longer-run failures](../docs/DEVELOPMENT_MANUAL.md#5-simulation) separately from seed compatibility.
 - [ ] No silent failures
 
 ### 8. Extension Compliance (Part 8)

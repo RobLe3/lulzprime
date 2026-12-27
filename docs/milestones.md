@@ -266,3 +266,19 @@ the three new data wheels coexisted and returned both endpoints. No
 simultaneous-handle memory claim. Black, Ruff and mypy passed. The
 [Linux cost breakdown](../benchmarks/results/index_cost.md) at 34c10f5
 passed all 18 reader processes with the previous data packaging.
+
+## F1 preparation · installation walkthrough and diagnostic checks
+
+The [paired Linux builds](https://github.com/RobLe3/lulzprime/actions/runs/52180533977)
+at e3dc666 passed 317/317 tests with CPython 3.12.16. All ten deterministic
+file digests and the sdist member digest matched the macOS 3.12.8 report
+at that commit. These digests are revision-specific, not frozen release IDs.
+
+27 December 2026 on M3 Max: the [walkthrough](EXAMPLES.md) passed 15/15
+doctest examples on each of the five installed 0.5.0.dev1 interpreters
+from the previous entry. The [diagnostic sample](../tools/diagnostic_sample.py)
+verified two valid and five invalid exact controls per interpreter.
+The three 10,000-step seeded sequences matched the 0.2.0 CPython 3.12.8
+wheel at d211df4, including generator output. The [longer density
+checks](DEVELOPMENT_MANUAL.md#5-simulation) failed identically on both
+versions. The explicit --require-all check returned nonzero as expected.

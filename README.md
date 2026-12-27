@@ -6,7 +6,7 @@
 
 **Prime resolution and navigation library based on OMPC**
 
-LULZprime is a Python library for efficient prime number resolution using analytic forecasting + exact correction, derived from the OMPC approach. It enables fast access to the nth prime and primes in numeric intervals without requiring full enumeration or sieving.
+LULZprime finds the prime at a given rank, counts primes and lists primes in an interval. The classic resolver checks an analytic estimate using exact counts and correction. The optional index reads verified data. The separate OMPC simulator generates statistical sequences, not exact answers.
 
 ## Which operation do you need?
 
@@ -29,7 +29,7 @@ The classic resolver forecasts a starting point, uses exact prime counts to refi
 | 100,000 through 249,999 | Segmented sieve |
 | 250,000 and above | Meissel |
 
-In the 0.2.1 development version, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
+Since the 0.2.1 development fix, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
 
 ```python
 import lulzprime.config as config
@@ -51,11 +51,9 @@ Response time depends on rank, backend, interpreter and hardware. Neither a fixe
 
 ## Installation
 
-```bash
-pip install lulzprime
-```
+For a development build with optional profiles, use the [installed walkthrough](docs/EXAMPLES.md). A previously published package or the default branch may not include those features.
 
-Or install from source:
+For the classic package from a package index, use `python -m pip install lulzprime`. To install from a checkout instead:
 
 ```bash
 git clone https://github.com/RobLe3/lulzprime.git
@@ -86,7 +84,7 @@ python -m lulzprime simulate 1000000 --seed 42 --generator
 
 # Simulate with annealing (reduced early variance)
 python -m lulzprime simulate 50000 --seed 1337 --anneal-tau 10000
-# Uses dynamic β scheduling for more stable convergence
+# Changes the early feedback schedule. It does not guarantee convergence.
 
 # Export simulation to JSON
 python -m lulzprime simulate 100 --seed 42 --json output.json
@@ -142,7 +140,7 @@ json_str = lulzprime.simulation_to_json_string(seq, n_steps=100, seed=42)
 # JSON schema: lulzprime.simulation.v0.2
 ```
 
-A fixed seed allows repeatable simulation with the same settings and implementation. Simulated values can be composite. Forecasting uses floating-point logarithms. Exact lookup uses the forecast as a starting point, never as the final evidence of rank.
+A fixed seed allows repeatable simulation with the same settings and implementation. Simulated values can be composite. Longer runs missed the [density diagnostic](docs/DEVELOPMENT_MANUAL.md#5-simulation) in both 0.2.0 and the development core. Forecasting uses floating-point logarithms. Classic lookup uses the forecast as a starting point, never as the final evidence of rank.
 
 ## Public API
 
@@ -186,7 +184,7 @@ This reframes primes from a brute-force enumeration problem into a navigable spa
 
 ## Documentation
 
-- **Quick start**: This README (CLI + Python API examples)
+- **Development:** [Current manual](docs/DEVELOPMENT_MANUAL.md) and [tested examples](docs/EXAMPLES.md)
 - **Classic 0.2.0 manual**: `docs/0.2.0/part_0.md` through `part_9.md`
 - **Development manual (historical)**: `docs/0.1.2/part_0.md` through `part_9.md`
 - **Developer guide**: `docs/autostart.md` and `docs/defaults.md`
@@ -250,14 +248,14 @@ pytest --cov=src/lulzprime --cov-report=html
 ```
 lulzprime/
 ├── src/lulzprime/      # Core deterministic implementation
-├── tests/              # Test suite (258 tests, all passing)
+├── tests/              # Source and installed-package tests
 ├── docs/               # Design decisions, validation, release notes
-│   ├── 0.2.0/          # Development manual (v0.2.0, current)
+│   ├── 0.2.0/          # Classic manual
 │   ├── 0.1.2/          # Development manual (v0.1.2, historical)
 │   ├── adr/            # Architecture Decision Records
 │   ├── autostart.md    # Startup procedure and consultation order
 │   └── defaults.md     # Repository rules and defaults
-├── benchmarks/         # Manual benchmarks (not run in CI)
+├── benchmarks/         # Local and CI studies
 └── experiments/        # One-off validation scripts
 ```
 

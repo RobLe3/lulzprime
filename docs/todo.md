@@ -9,6 +9,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 3. **D1:** Check the hosted sparse10 matrix and the five-size public primesieve comparison. Complete the local 16,384 stress case, compare all five sizes by architecture and check the separate builder/reader costs. Investigate scattered-input cost without weakening exactness.
 4. **F1 preparation:** Check the hosted [recovery rehearsal](MIGRATION.md), then repeat it against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
 5. **F1 packaging:** Repeat [paired clean builds](ARTIFACTS.md) on the candidate commit. Match all ten deterministic files and the sdist member inventory, then test the exact selected archive and record its own SHA-256.
+6. **F1 diagnostics:** Review the [OMPC density limitation](DEVELOPMENT_MANUAL.md#5-simulation) before freezing the support statement. Repeat the seed comparison against 0.2.0. Keep exact navigation independent. Any changed simulation model needs a separate opt-in contract and evidence.
 
 ## Continue without a new planning request
 

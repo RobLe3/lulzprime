@@ -1,54 +1,23 @@
 # Benchmarks
 
-Performance benchmarks for LULZprime.
+Run qualification with an installed matching core and a new work directory
+outside the checkout. The report pages specify the data and controls needed.
+The earlier bench_* scripts are exploratory. They are not release gates.
 
-## Purpose
+| Question | Report and reproduction steps |
+|---|---|
+| What does construction cost compared with reader startup? | [Offline and installed costs](results/index_cost.md) |
+| When does reusing an offset8 handle help? | [Paired rank study](results/rank_study.md) |
+| When does wheel32 help with membership? | [Bitmap study](results/bitmap_study.md) |
+| Can nearby sparse ranks share work? | [Public controls](results/public_controls.md) |
+| Which installed processes fit the memory budget? | [Qualification ledger](../docs/QUALIFICATION.md) |
 
-Benchmarks verify performance claims from `docs/manual/part_6.md` and track regression thresholds from `docs/manual/part_9.md`.
-
-## Benchmark Files
-
-- `bench_resolve.py` - Benchmark resolve() performance
-- `bench_between.py` - Benchmark between() range resolution
-- `results/` - Benchmark results (not committed, generated locally)
-
-## Running Benchmarks
-
-```bash
-# Run specific benchmark
-python benchmarks/bench_resolve.py
-
-# Compare results
-python benchmarks/bench_resolve.py --compare results/baseline.json
-```
-
-## Performance Constraints
-
-From Part 6, section 6.3:
-
-- `forecast()` → O(1)
-- `π(x)` → sublinear (Lehmer-style), bounded memory
-- `resolve()` → dominated by small number of π(x) calls + primality checks
-- `between()` → linear in number of primes returned, not range width
-
-## Memory Constraints
-
-From Part 2, section 2.5:
-
-- Core functionality target: < 25 MB resident memory
-
-## Reporting
-
-Benchmark results should include:
-- Operation tested
-- Input characteristics (index range, values)
-- Time statistics (mean, median, p95, p99)
-- Memory usage
-- Comparison to thresholds
-
-Store results in `results/` directory with timestamps.
-
-**Do not commit large benchmark data files** (per `docs/defaults.md` section 4).
+Keep raw data and artifacts outside Git. Record the revision, operating
+system, architecture, interpreter, cache state, worker count and exact
+inputs. Compare identical workloads. Report errors, median and p95
+latency, throughput, paired uncertainty and peak whole-process RSS.
+Analyze each condition separately. See [the shared rules](../docs/GOAL.md#shared-qualification-rules).
+Strict rejection of a miss is not successful fallback.
 
 ## B0: offset8 reader experiment
 
