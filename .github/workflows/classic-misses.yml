@@ -1,0 +1,37 @@
+name: Installed classic fallback sample
+on:
+  push:
+    branches: ["bench/0.5.0-classic-misses"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install core and three profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == 'x86_64'"
+          for profile in offset8 wheel32 sparse10; do
+            python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile "$profile" data
+            python -I "$GITHUB_WORKSPACE/tools/data_wheel.py" --profile "$profile" \
+              "data/$profile-v1.lpx" data
+          done
+          python -I -m pip install --no-index --no-deps data/*.whl
+      - name: Check strict rejection and real duplicate misses in fresh processes
+        run: |
+          cd "$RUNNER_TEMP"
+          python -I -B "$GITHUB_WORKSPACE/benchmarks/classic_misses.py"

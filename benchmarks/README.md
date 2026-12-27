@@ -8,6 +8,7 @@ The earlier bench_* scripts are exploratory. They are not release gates.
 |---|---|
 | What does construction cost compared with reader startup? | [Offline and installed costs](results/index_cost.md) |
 | When does reusing an offset8 handle help? | [Paired rank study](results/rank_study.md) |
+| How long can a real uncovered rank take? | [Explicit fallback sample](results/classic_misses.md) |
 | When does wheel32 help with membership? | [Bitmap study](results/bitmap_study.md) |
 | Can nearby sparse ranks share work? | [Public controls](results/public_controls.md) |
 | Which installed processes fit the memory budget? | [Qualification ledger](../docs/QUALIFICATION.md) |

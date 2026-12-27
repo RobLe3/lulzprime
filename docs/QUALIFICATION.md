@@ -111,3 +111,6 @@ revision. It does not settle hosted macOS CI or performance qualification.
 The [cost breakdown](../benchmarks/results/index_cost.md) measures each
 offline build separately from import, verified open, first hit and reuse.
 Do not size a builder from the installed reader's memory budget.
+The [real fallback sample](../benchmarks/results/classic_misses.md) covers
+one distinct miss repeated within a batch. Do not extrapolate its memory
+or latency to many distinct misses.

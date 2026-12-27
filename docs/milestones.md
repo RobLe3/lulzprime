@@ -282,3 +282,18 @@ The three 10,000-step seeded sequences matched the 0.2.0 CPython 3.12.8
 wheel at d211df4, including generator output. The [longer density
 checks](DEVELOPMENT_MANUAL.md#5-simulation) failed identically on both
 versions. The explicit --require-all check returned nonzero as expected.
+
+[Linux x86-64 at 6dd9258](https://github.com/RobLe3/lulzprime/actions/runs/52181361759)
+passed both clean builds, 317 tests, all 15 installed examples and the
+exact controls on CPython 3.12.16. It reported the same count of missed
+density windows (6/9). This is a diagnostic reproduction, not convergence.
+
+## B5 and D1 · real misses at 0.5.0.dev1
+
+On M3 Max, CPython 3.12.8 with data wheels 1.0.0.dev1, 18/18 strict
+rejections and 18/18 successful fallback calls behaved as specified,
+including all 18,432 returned values. The [bounded sample](../benchmarks/results/classic_misses.md)
+records timing and peak memory per profile. It does not measure many
+distinct misses. Recomputing 234 rank-study summary rows from retained
+observations changed only the ten misleading throughput cells for
+rejection. Dropping or duplicating a cold trial now fails the report.

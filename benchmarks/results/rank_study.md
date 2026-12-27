@@ -29,9 +29,12 @@ comprehensions for batches. Their memory cost is not the reader budget.
 Use ranks 1–32 at sizes 1 and 32 only for the slow classic control. A single
 classic rank 8,000,001 took 34.6 s in the preliminary run. The mixed timed
 cases measure **strict rejection**, never successful resolution throughput.
-For explicit classic fallback, check a real duplicate miss separately. The
-full repeated fallback matrix and external primecount comparison are not
-included. No parallel dispatch or native code is enabled.
+Earlier summaries at 3e28181 also printed a rate in this column for rejected
+requests. Disregard those ten rates. The revised reporter leaves them blank
+and rejects missing or duplicate cold trials before computing break-even.
+See the [real duplicate miss sample](classic_misses.md) and the separate
+[public controls](public_controls.md). No parallel dispatch or native code
+is enabled in the Python reader.
 
 For each matched ID, take the median of six trials. Report the median,
 nearest-rank p95 and requests per second at median latency. Ratio is the

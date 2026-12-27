@@ -205,8 +205,15 @@ def summarize(folder: Path, modes: list[str]) -> None:
         times[key] = [median(samples[i, j] for j in range(TRIALS)) for i in range(COUNT)]
     with (folder / "cold.csv").open() as f:
         costs = defaultdict(list)
-        for mode, _trial, ns, _first, _peak in csv.reader(f):
+        remaining = {(mode, trial) for mode in modes for trial in range(TRIALS)}
+        for mode, trial_id, ns, _first, _peak in csv.reader(f):
+            slot = (mode, int(trial_id))
+            if slot not in remaining:
+                raise ValueError("Unexpected or duplicate cold trial")
+            remaining.remove(slot)
             costs[mode].append(int(ns))
+        if remaining:
+            raise ValueError("Missing cold trial")
     with (folder / "summary.csv").open("x") as out:
         print(
             "split,size,workload,method,median_ns,p95_ns,requests_per_s,control,ratio,lo,hi,break_even",
@@ -221,7 +228,7 @@ def summarize(folder: Path, modes: list[str]) -> None:
                 mode,
                 mid,
                 sorted(values)[ceil(0.95 * COUNT) - 1],
-                round(size * 1e9 / mid),
+                round(size * 1e9 / mid) if name != "mixed" else "",
             ]
             if mode != "offset8" or name == "mixed":
                 print(*row, "", "", "", "", "", sep=",", file=out)

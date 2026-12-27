@@ -4,7 +4,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 
 ## Work now
 
-1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c and 3e28181. Retry capacity failures and check the per-interpreter logs. Follow up on uniform throughput, the high classic fallback cost and external controls.
+1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c and 3e28181. Check capacity failures and per-interpreter logs. Compare Linux with the [local fallback sample](../benchmarks/results/classic_misses.md). Keep the limits on uniform throughput and slow controls visible.
 2. **C1–C2:** Check the installed bitmap and rank CI matrix. Verify the five-size hosted study against the local results. Do not accept C1 ahead of B5.
 3. **D1:** Check the hosted sparse10 matrix and the five-size public primesieve comparison. Complete the local 16,384 stress case, compare all five sizes by architecture and check the separate builder/reader costs. Investigate scattered-input cost without weakening exactness.
 4. **F1 preparation:** Check the hosted [recovery rehearsal](MIGRATION.md), then repeat it against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
