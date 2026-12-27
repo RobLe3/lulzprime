@@ -1,0 +1,34 @@
+name: Installed rank comparison
+
+on:
+  push:
+    branches: ["bench/0.3.0-rank-study"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Time complete installed calls against matched controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; assert p.machine() == ('arm64' if p.system() == 'Darwin' else 'x86_64')"
+          python -I "$GITHUB_WORKSPACE/tools/build_index.py" data
+          python -I -B "$GITHUB_WORKSPACE/benchmarks/rank_study.py" study data/offset8-v1.lpx
+          cat study/summary.csv

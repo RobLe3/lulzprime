@@ -97,3 +97,12 @@ the reviewed SHA-256, and runs memory, cache and holdout trials. It writes
 only temporary data. A successful process indicates complete, correct trials;
 read the per-condition peak counts separately. A slow or over-budget control
 does not invalidate the experiment. This is not a production reader test.
+
+## 0.3.0 installed index
+
+The [rank study](results/rank_study.md) specifies how to replay the original
+requests and run matched warm timings. Use a disposable directory outside Git.
+For the separate memory gate, install the core and data wheel in a new
+environment and run the installed Python with
+`-I -B benchmarks/installed_index.py offset8 /absolute/path/to/offset8-v1.lpx`.
+The [study of LPB1](results/offset8_feasibility.md) is not a production gate.

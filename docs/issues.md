@@ -8,3 +8,4 @@
 - **B0 · resolved:** The first Linux cache measurements included the sieve launcher's resident footprint. [Isolated replay](../benchmarks/results/offset8_feasibility.md) removed this confounder.
 - **B1 · decision:** [ADR 0006](adr/0006-optional-index.md) adopts explicit handles and strict misses in development. No public API change in 0.2.1.
 - **B3/B5 · open:** Qualify the installed public handle, including verification and fallback. The prototype alone cannot establish the memory or performance envelope.
+- **B5 · workload limit:** On the M3 Max, dispersed 1,024-rank batches were slower than the in-memory gap control, unlike clusters and duplicates. An actual first uncovered rank took about 30 s via classic fallback. [Scope and measurements](../benchmarks/results/rank_study.md). Do not advertise a uniform speedup. The complete comparison matrix, including external controls, is open.

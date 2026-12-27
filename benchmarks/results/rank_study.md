@@ -1,0 +1,73 @@
+# Installed 0.3.0.dev0 rank study · B5
+
+The M3 Max result depends on the requests. For 1,024 nearby ranks in
+shuffled order the verified reader beat the previous in-memory gap algorithm.
+For 1,024 ranks spread across the table the gap algorithm was faster. Do not
+transfer the research fixture's uniform speedup to the production API.
+
+## Design
+
+From the checkout run the installed interpreter with a **new** work directory
+outside Git, retaining the CSV files there. Use absolute paths.
+
+```sh
+"$py" -I -B benchmarks/rank_study.py "$work" "$file"
+"$py" -I benchmarks/replay_requests.py "$archive" "$file" offset8
+```
+
+The [runner](../rank_study.py) builds controls, inputs and reference answers
+in a separate process. It uses a full numerical sieve, 64 fixed batch IDs plus
+64 independent holdout IDs per workload and size, one worker at a time,
+six fresh processes per method, rotating the order and reversing adjacent
+pairs. All warm calls receive lists, including duplicates. Size 1 uses the
+scalar API. The timer includes result construction and excludes checking.
+The control for gap128 implements the earlier two-sided 128-rank gap sum
+using an in-memory anchor array and bytes. Dense is an unchecked array
+upper bound. Both controls skip digest verification and use scalar list
+comprehensions for batches. Their memory cost is not the reader budget.
+
+Use ranks 1–32 at sizes 1 and 32 only for the slow classic control. A single
+classic rank 8,000,001 took 34.6 s in the preliminary run. The mixed timed
+cases measure **strict rejection**, never successful resolution throughput.
+For explicit classic fallback, check a real duplicate miss separately. The
+full repeated fallback matrix and external primecount comparison are not
+included. No parallel dispatch or native code is enabled.
+
+For each matched ID, take the median of six trials. Report the median,
+nearest-rank p95 and requests per second at median latency. Ratio is the
+median of per-ID control / reader times. The 95% interval resamples 64 IDs
+with replacement 2,000 times using fixed seeds. An interval wholly above
+one favours the reader. Charge the full mean verified open cost against
+positive mean savings per request, rounding up. A dash means no positive
+saving. The OS page cache is uncontrolled, not flushed. Fresh interpreter
+does not imply cold disk.
+
+## Local development run
+
+27 December 2026, macOS 27.3 arm64, M3 Max, CPython 3.12.8 wheel at
+77f003c. No incorrect results or silent misses. The original archive corpus
+matched on 113,743 covered ranks and correctly rejected 17,329 others.
+The first matched run had median open including verification 7.359 ms
+and median first rank-10 call 11.625 µs. Holdout results below compare
+1,024-item batches against gap128.
+
+| Requests | Median µs | p95 µs | Requests/s | Gap / reader [95%] | Break-even requests |
+|---|---:|---:|---:|---:|---:|
+| Ordered cluster | 251 | 257 | 4,080,531 | 1.81 [1.79, 1.82] | 37,169 |
+| Shuffled cluster | 251 | 255 | 4,085,280 | 1.84 [1.83, 1.86] | 35,722 |
+| Uniform | 1,642 | 1,699 | 623,626 | 0.310 [0.307, 0.315] | — |
+| Duplicates | 180 | 187 | 5,691,529 | 2.58 [2.57, 2.61] | 26,414 |
+| Edges | 170 | 176 | 6,017,998 | 2.18 [2.16, 2.21] | 37,767 |
+
+For a scalar rank in 1–32 the classic / reader ratio was 3.52 [2.47, 4.20],
+with an estimated break-even of 627 requests. For batches of 32 on this same
+narrow range it was 20.71 [19.87, 22.13], break-even 1,136 requests.
+These estimates do not apply to other distributions. A separate mixed call
+with ranks 8,000,000; 8,000,001; 1; 8,000,001 returned 141,650,939;
+141,650,963; 2; 141,650,963 in 30.0 s, peak 20,135,936 bytes.
+That is one observation, not an interval.
+
+Large-batch stress processes including input and answer buffers peaked at
+27,099,136 bytes for the reader, 37,666,816 for gap128 and 85,393,408 for
+dense. **Do not extend the 25 MB claim to 16,384 requests.** The separate
+[installed-memory probes](../../docs/milestones.md) stop at 1,024.

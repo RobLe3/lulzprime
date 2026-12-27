@@ -119,3 +119,9 @@ wheel outside the environment. Run
 package. In a new process, `python -I -m lulzprime resolve 10` still returns
 29. A default index open now fails. Use the retained path to check the original
 case before reinstalling a verified wheel. Never substitute unverified bytes.
+
+On the [first M3 Max study](../benchmarks/results/rank_study.md), keeping one
+handle open worked best for clusters and repeated ranks. Dispersed batches
+were slower than the in-memory gap control. A single uncovered rank took
+about 30 seconds with classic fallback. Keep the default strict policy if
+you need bounded lookup work.

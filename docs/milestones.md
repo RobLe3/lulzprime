@@ -82,3 +82,10 @@ off the navigation path. See the [earlier controls](../benchmarks/results/offset
 These are memory checks, not a performance comparison. Cross-platform
 verification and the paired studies remain open. This branch builds on the
 patch at 27faefa and the reader study at ef97124, neither merged nor tagged.
+
+## B5 · matched rank trials
+
+[Local paired study](../benchmarks/results/rank_study.md) on installed
+77f003c, plus the 131,072-row original regression corpus. Faster for
+clusters and duplicates, slower for uniform requests against the eager
+gap control. These observations are not a cross-platform guarantee.
