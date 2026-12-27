@@ -9,7 +9,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 3. **D1:** Check the hosted sparse10 matrix and compare the five-size public primesieve logs with the completed M3 Max run. Verify parity by workload. Keep the 16,384 stress case outside the reader budget.
 4. **F1 preparation:** Repeat the [recovery rehearsal](MIGRATION.md) against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
 5. **F1 packaging:** Repeat [paired clean builds](ARTIFACTS.md) on the candidate commit. Match all ten deterministic files and the sdist member inventory, then test the exact selected archive and record its own SHA-256.
-6. **F1 diagnostics:** Review the [OMPC density limitation](DEVELOPMENT_MANUAL.md#5-simulation) before freezing the support statement. Repeat the seed comparison against 0.2.0. Keep exact navigation independent. Any changed simulation model needs a separate opt-in contract and evidence.
+6. **F1 diagnostics:** Keep the [OMPC convergence conflict](DEVELOPMENT_MANUAL.md#5-simulation) open for owner review. The legacy model cannot meet a long-run convergence requirement. Repeat the seed comparison against 0.2.0 on the candidate and preserve the original diagnostic threshold. Do not treat finite agreement as proof of convergence.
 
 ## Continue without a new planning request
 

@@ -121,7 +121,8 @@ def simulator_diagnostics(sequence: list[int], pi_func: Callable) -> dict[str, A
 
     From Part 7, section 7.4:
     - Density alignment: track pi(q_n) / n
-    - Convergence: verify pi(q_n) / n → 1 as n grows
+    - The historical convergence_acceptable flag checks only the last
+      point: abs(pi(q_n) / n - 1) < 0.15. It cannot certify a limit.
     - Drift detection
 
     Args:

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 0.5.0 development
 
+- Correct the seeded simulation examples and feedback schedule in Python
+  help. The diagnostic flag checks one finite endpoint, not convergence.
+  The existing gap ceiling rules out long-run density agreement. This
+  correction leaves seeded sequences and exact navigation unchanged.
+
 - Package the project notice with each optional 1.0.0.dev1 data wheel.
   The LPXI payloads are unchanged. Include the offline rank verifier
   in the core source distribution.

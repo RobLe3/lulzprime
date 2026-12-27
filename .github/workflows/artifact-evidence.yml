@@ -1,7 +1,7 @@
 name: Paired clean builds
 on:
   push:
-    branches: ["build/1.0.0-artifact-evidence", "docs/1.0.0-installed-walkthrough", "release/**"]
+    branches: ["build/1.0.0-artifact-evidence", "docs/1.0.0-installed-walkthrough", "docs/1.0.0-simulation-contract", "release/**"]
   workflow_dispatch:
 
 permissions:
@@ -35,4 +35,5 @@ jobs:
                   assert reader.resolve_many([1, reader.max_rank]) == [2, end]
           '
           python -I -m doctest -v "$GITHUB_WORKSPACE/docs/EXAMPLES.md"
+          python -I -c 'import doctest, lulzprime.simulator as sim; r = doctest.testmod(sim); print(r); assert r.attempted >= 16 and not r.failed'
           python -I "$GITHUB_WORKSPACE/tools/diagnostic_sample.py"

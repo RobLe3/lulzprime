@@ -78,6 +78,19 @@ checkpoints did.** This limits claims about convergence. It does not
 affect the separate exact lookup path. The default sequence and test
 threshold have not been changed.
 
+**Why longer runs cannot converge to the target.** Both legacy paths
+sample only even gaps from 2 through 200. Starting at 2 therefore gives
+`q_n ≤ 2 + 200(n − 1)` for every seed. Consequently
+`0 ≤ π(q_n)/n ≤ 200 × π(200n)/(200n)`. The upper bound tends to zero
+because primes have zero asymptotic density. This rules out convergence
+to one for this fixed model. It does not predict which finite checkpoint
+will fail. The feedback signal uses q/log(q), not the exact count used by
+the diagnostic. Retuning feedback alone cannot remove the gap ceiling.
+
+Seed 42 starts with 2, 8, 10 in the default configuration, not the
+first three primes. Keep any future change to the random stream or the
+gap model separate from the legacy sequence and from exact navigation.
+
 As a separate sensitivity check on 3.12.8, alternate the order of
 `beta_decay=0.99` and `beta_decay=1.0` for seeds 42, 1337, 2026, 17,
 89 and 1234. For each combination generate 10,000 steps and compare the

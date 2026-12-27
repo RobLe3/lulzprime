@@ -325,3 +325,25 @@ All ten [rank comparison jobs](../benchmarks/results/rank_study.md)
 at 3e28181 passed. Each target showed a gain for shuffled clusters
 and a loss for uniform ranks. This does not replace the separate
 source, wheel and sdist qualification jobs at 77f003c.
+
+## F1 · correct installed simulation help · 28 December 2026
+
+At 487cc16 the installed simulator failed 3/15 doctests. Two examples
+showed prime sequences instead of actual simulation output. One called
+an undefined function. The examples now execute, and the feedback
+exponent starts at zero as in both implementations. The executable AST
+of simulator.py and diagnostics.py matched the predecessor after removing
+docstrings. No sequence, threshold, data or public signature changed.
+
+On M3 Max, CPython 3.10.22, 3.11.15, 3.12.8, 3.13.13 and 3.14.4 passed
+317/317 tests each in source, wheel and sdist environments (15 runs).
+Each of ten isolated installs passed all 16 simulator examples.
+The sequence digests and nine density observations per install matched
+the prior wheels. Six checkpoints still missed the window. Black, Ruff
+and mypy passed. The [gap bound](DEVELOPMENT_MANUAL.md#5-simulation)
+explains why the legacy model cannot satisfy general convergence.
+Keep that release checklist item open. The new installed check is:
+
+```sh
+python -I -c 'import doctest, lulzprime.simulator as sim; r = doctest.testmod(sim); print(r); assert r.attempted >= 16 and not r.failed'
+```

@@ -41,12 +41,12 @@ def simulate(
     CRITICAL: This is a SIMULATOR, NOT a prime generator.
 
     GUARANTEES:
-    - Reproducible: Same seed yields same sequence
-    - Statistically prime-like: Reproduces expected density and gap distribution
+    - Seeded replay: use the same parameters without intervening random draws
+    - Bounded gaps: the model samples even increments from 2 through 200
     - Diagnostic access: Optional checkpoints for validation
     - Fast: No primality testing or sieving required
     - Memory-efficient: Generator mode streams results with O(1) memory
-    - Annealing: Optional β scheduling to reduce early transient variance
+    - Annealing: Optional β scheduling changes the strength of feedback
 
     INPUT CONSTRAINTS:
     - n_steps must be > 0
@@ -63,6 +63,8 @@ def simulate(
     - Memory (generator mode): O(1) - streams values without accumulation
 
     DOES NOT GUARANTEE:
+    - Prime density or convergence: the fixed gap limit precludes long-run
+      agreement with the density of actual primes
     - Exactness: simulate(n)[i] may NOT equal resolve(i)
     - Primality: returned values may not be prime
     - Cryptographic properties: NOT suitable for security applications
@@ -94,9 +96,9 @@ def simulate(
     3. Optionally record diagnostics (list mode only)
 
     Annealing Schedule (Part 5, section 2.1):
-    - If anneal_tau is None: β_eff(n) = beta_initial * (beta_decay)^n (existing behavior)
-    - If anneal_tau > 0: β_eff(n) = beta_initial * (1 - exp(-n / anneal_tau)) * (beta_decay)^n
-    - Exponential ramp-up from β≈0 early → β≈beta_initial later, reduces early variance
+    - At transition n, starting at 1, β = beta_initial * beta_decay**(n - 1).
+    - If anneal_tau is None, use β directly. Otherwise multiply it by
+      1 - exp(-n / anneal_tau). The multiplier increases even as β decays.
 
     Args:
         n_steps: Number of pseudo-primes to generate
@@ -119,15 +121,16 @@ def simulate(
     Examples:
         >>> # List mode (default, backward compatible)
         >>> simulate(10, seed=42)
-        [2, 3, 5, ...]  # Pseudo-primes (NOT exact primes)
+        [2, 8, 10, 12, 14, 22, 28, 40, 42, 44]
 
         >>> # Generator mode for large sequences (memory-efficient)
-        >>> for q in simulate(1000000, seed=42, as_generator=True):
-        ...     process(q)  # Stream without storing full list
+        >>> stream = simulate(1000000, seed=42, as_generator=True)
+        >>> next(stream), next(stream)
+        (2, 8)
 
-        >>> # Annealing for reduced early variance
-        >>> simulate(1000, seed=42, anneal_tau=10000)  # Gradual β ramp-up
-        [2, 3, 5, ...]  # More stable early behavior
+        >>> # Change feedback during early steps
+        >>> simulate(10, seed=42, anneal_tau=10000)
+        [2, 8, 10, 12, 14, 22, 28, 42, 44, 48]
 
         >>> # Verify determinism across modes
         >>> list_result = simulate(100, seed=1337)
