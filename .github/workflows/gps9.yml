@@ -1,7 +1,7 @@
 name: GPS9 sparse10 experiment
 on:
   push:
-    branches: ["exp/1.1.0-gps9", "exp/1.1.0-sparse-pages", "exp/1.1.0-wide-waypoints"]
+    branches: ["exp/1.1.0-gps9", "exp/1.1.0-sparse-pages", "exp/1.1.0-wide-waypoints", "exp/1.1.0-resident-first"]
   workflow_dispatch:
 
 permissions:
@@ -32,11 +32,22 @@ jobs:
           python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile sparse10 data
           python -I -B "$GITHUB_WORKSPACE/experiments/gps9/memory.py" "$RUNNER_TEMP/data/sparse10-v1.lpx"
       - name: Matched scalar and batch study
-        if: matrix.python == '3.12' && github.ref_name != 'exp/1.1.0-wide-waypoints'
+        if: matrix.python == '3.12' && (github.ref_name == 'exp/1.1.0-gps9' || github.ref_name == 'exp/1.1.0-sparse-pages')
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
           for size in 1 32; do
             python -I -B "$GITHUB_WORKSPACE/experiments/gps9/compare.py" "$RUNNER_TEMP/pages-$size" "$size" "$RUNNER_TEMP/data/sparse10-v1.lpx"
             cat "pages-$size/summary.csv"
+          done
+
+      - name: Verify the ordered-scan regression on unseen ranks
+        if: matrix.python == '3.12' && github.ref_name == 'exp/1.1.0-resident-first'
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for size in 16384 32; do
+            python -I -B "$GITHUB_WORKSPACE/experiments/gps9/resident_trial.py" "$PWD/resident-$size" "$size" "$PWD/data/sparse10-v1.lpx"
+            cat "resident-$size/summary.csv"
           done

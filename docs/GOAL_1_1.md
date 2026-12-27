@@ -6,6 +6,16 @@ Preserve [every 1.0 gate](GOAL.md). Continue independent experiments now,
 but repeat decisive comparisons against the eventual 1.0 candidate.
 Nothing here promises a supported new profile or changes the default API.
 
+## Dashboard · 28 December 2026
+
+**7/8 investigation checks, not 87.5% of a release.** Verified archive
+and replay, implemented both isolated prototypes and measured the
+[Python pilot](GPS9_PILOT.md). All experimental code remains under
+experiments/gps9, outside the installed core. [Wide rebuilds](LPXI2_EXPERIMENT.md)
+match on both architectures. Do not enable automatic caching. Check
+the latest hosted controls and read the last dated checkpoint before
+resuming. Requalification against a supported 1.0 remains open.
+
 ## Baseline and provenance · 27 December 2026
 
 Separate worktree, branch exp/1.1.0-gps9. Provisional baseline
@@ -182,3 +192,24 @@ Next: test the observed 17-interval ordered scan in a fresh cohort.
 Check whether serving existing pages first helps without expanding
 capacity. Retain the uniform regression as a counterexample. Verify
 hosted controls and repeat on the final 1.0 baseline before shipping.
+
+## 28 December · resident-first experiment
+
+At f137211 both [Linux rebuilds](LPXI2_EXPERIMENT.md) matched the
+pinned digests and passed all 12 memory probes. At 1ac763b the
+[matched page controls](GPS9_PILOT.md) verified that the two builders
+had identical admission and eviction counts. Faster local sieving is
+a separate effect from cache reuse.
+
+Changes under experiments/gps9: sparse_pages.py adds an explicit
+resident policy; test_sparse_pages.py preserves the eviction regression;
+resident_trial.py uses separate seeds through compare.py. Updated
+memory.py and accounting.py. Default remains off. On M3 Max the
+new study recovered the 16,384-rank ordered regression without adding
+a slot. No new runtime dependency or release profile. The 359-test
+suite passed in 15 local source, installed wheel and sdist environments
+across Python 3.10–3.14. These use the development core (same source
+and package metadata at e3dc666 and 285c9e7); the experiment is still
+external to the distributions. All 180 memory probes passed. Recheck
+the hosted results and retain installation and rollback as open gates
+for any proposed integration on the eventual 1.0 baseline.

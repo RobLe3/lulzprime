@@ -7,7 +7,7 @@ import sys
 import time
 
 BATCH = struct.Struct("<1024I")
-POLICIES = ("base", "immediate", "second", "answers", "adaptive")
+POLICIES = ("base", "immediate", "second", "answers", "adaptive", "resident")
 
 
 def worker(policy: str, path: str) -> None:

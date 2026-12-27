@@ -109,3 +109,65 @@ that RSS claim to the 64-page setting or to the wide files.
 No new production default or supported API. Recheck on the eventual
 1.0 candidate, including clean source and wheel installs, interrupted
 updates, removal and rollback on both architectures.
+
+## Matched public controls · 1ac763b
+
+Used a fixed source export of 1ac763b on the M3 Max, CPython 3.12.8.
+Discarded an earlier timing run that overlapped edits to the checkout.
+The pinned run repeated the same IDs to isolate the cost of the page
+builder, not to obtain new holdouts. Six counterbalanced trials per
+method with other work active. The 9,766 pages from both builders and
+the endpoint agreed with the independent sieve through all 10M ranks.
+All paired page statistics matched in the scalar and size-32 studies.
+
+Four calls of 32 ranks per trace. Milliseconds per trace, then the
+paired ratio of installed baseline to named method. The uncached public
+controls loop over the scalar C APIs through Python. The page methods
+share the same Python front end, 16-slot LRU and immediate admission.
+
+| Method | Cluster median / p95 | Cluster ratio [95%] | Uniform median / p95 | Uniform ratio [95%] |
+|---|---:|---:|---:|---:|
+| Installed base | 4.530 / 5.990 | 1 | 61.841 / 67.112 | 1 |
+| Python pages | 1.388 / 1.692 | 3.236 [3.146, 3.342] | 77.668 / 82.679 | 0.793 [0.785, 0.801] |
+| Public sieve pages | 0.317 / 0.341 | 14.198 [13.090, 15.041] | 13.424 / 14.184 | 4.592 [4.523, 4.638] |
+| primecount loop | 4.946 / 6.708 | 0.984 [0.949, 1.002] | 5.627 / 6.019 | 11.018 [10.884, 11.207] |
+| primesieve waypoint loop | 2.527 / 3.020 | 1.817 [1.752, 1.856] | 2.983 / 3.222 | 20.664 [20.286, 21.078] |
+
+On clustered ranks both page methods saw 127 builds and 6,137 hits.
+On scattered ranks both saw 8,158 builds and two hits. The latter
+speed gain over installed Python therefore comes from cheaper local
+work, not from successful reuse. The uncached waypoint loop was still
+much faster for scattered ranks. A fast external control does not
+qualify a shipping extension. Keep the 1.0 native evaluation separate.
+
+## Fresh 17-interval regression · M3 Max
+
+A 16-page cache need not evict before reading. The opt-in resident
+policy serves already cached groups in the current batch before building
+missing ones. It does not change validation or output order. The
+[follow-up](../experiments/gps9/README.md#ordered-scan-follow-up)
+uses separate seeds and the same workload in all four conditions.
+
+| Ordered 16,384 | Median / p95 ms | Ranks/s | Baseline / method [95%] | Builds / hits / evictions |
+|---|---:|---:|---:|---:|
+| Installed | 61.997 / 74.136 | 1,057,080 | 1 | — |
+| Immediate 16 | 70.489 / 80.507 | 929,732 | 0.880 [0.872, 0.891] | 4,352 / 0 / 3,328 |
+| Resident first 16 | 45.741 / 48.764 | 1,432,777 | 1.358 [1.320, 1.402] | 1,280 / 3,009,728 / 256 |
+| Immediate 17 | 42.927 / 46.023 | 1,526,671 | 1.448 [1.393, 1.501] | 1,088 / 3,142,656 / 0 |
+
+All 64 new ordered holdouts reproduced the eviction pattern. The extra
+slot is a capacity control, not a reason to choose 17 for every workload.
+Shuffling the same ranks gave paired ratios of 1.296, 1.382 and 1.439
+respectively. These are hits on repeated offsets, not new offsets.
+Serving existing pages first preserves 16 slots but sorting the groups
+can use temporary memory. In the separate 1,024-request probe, all
+180/180 workers passed across six conditions and five interpreters.
+The maximum was 23,773,184 bytes overall and 23,658,496 for resident
+first. This does not qualify 16,384-request memory.
+
+On the fresh size-32 pilot, resident first took 1.225 ms per clustered
+trace (p95 1.456) versus 3.871 ms installed, paired 3.277 [3.166, 3.324].
+The scattered result was **0.779 [0.775, 0.784]**: 67.905 ms versus
+52.969 ms. Only six hits followed 8,167 builds. This solves an eviction
+problem for repeated scans, not the admission cost of scattered requests.
+Keep resident first an opt-in experiment.

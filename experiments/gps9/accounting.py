@@ -46,7 +46,7 @@ def measure(path: Path) -> None:
     pages = runpy.run_path(str(Path(__file__).with_name("sparse_pages.py")))["SparsePages"]
     length = path.stat().st_size
     for capacity in (1, 16, 64):
-        for policy in ("immediate", "second", "answers", "adaptive"):
+        for policy in ("immediate", "second", "answers", "adaptive", "resident"):
             with pages.open(path=path, policy=policy, capacity=capacity) as reader:
                 empty = footprint(reader)
                 peak = empty

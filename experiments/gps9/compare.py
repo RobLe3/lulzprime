@@ -31,7 +31,10 @@ def workloads(size: int) -> list[str]:
     return names
 
 
-def prepare(folder: Path, size: int) -> None:
+def prepare(
+    folder: Path, size: int, names: list[str] | None = None, seed: str = "pages-v1"
+) -> None:
+    names = workloads(size) if names is None else names
     sieve = runpy.run_path(str(HERE.parents[1] / "tools/build_index.py"))["independent"]
     primes = array("I", sieve(179_424_673))
     if len(primes) != LIMIT or primes[-1] != 179_424_673:
@@ -40,9 +43,9 @@ def prepare(folder: Path, size: int) -> None:
     with (folder / "cases.jsonl").open("x") as f:
         for split in ("study", "holdout"):
             for i in range(N):
-                for name in workloads(size):
+                for name in names:
                     key = "cluster" if name in ("ordered", "loop") else name
-                    rng = Random(f"pages-v1:{size}:{split}:{i}:{key}")
+                    rng = Random(f"{seed}:{size}:{split}:{i}:{key}")
                     starts = rng.sample(range(1, LIMIT - width + 1), 4)
                     calls: list[list[int]] = []
                     for step in range(48 if size == 1 else 4):

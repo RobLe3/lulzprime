@@ -112,3 +112,27 @@ on every paired trace. Two additional public controls run uncached
 scalar calls in a Python loop. Primecount starts from the requested
 rank. Primesieve uses the nearer of the same preloaded sparse10
 waypoints. Neither loop is a native batch API. See the [pilot](../../docs/GPS9_PILOT.md).
+
+## Ordered-scan follow-up
+
+With policy `resident`, use the same immediate 16-page cache but read
+already resident groups first if the batch could cause eviction. Only
+groups from the current validated call may be reordered. Restore caller
+order and duplicates at return. No lookahead to later calls. The original
+immediate policy and public API remain available unchanged.
+
+```sh
+for size in 16384 32; do
+  python -I -B experiments/gps9/resident_trial.py "$work/resident-$size" "$size" "$table"
+done
+```
+
+This separate pilot uses fresh resident-v1 seeds, 64 study IDs, 64
+holdout IDs, four calls per trace and six fresh processes per method.
+Compare installed base, ordinary 16-page immediate admission, resident
+first at 16, and the same ordinary policy with one extra page (17).
+Use the same window for ordered and shuffled 16,384-rank traces.
+Include size-32 clustered and scattered controls. Check the original
+regression before attributing any change to ordering. A change to a
+large-batch result is not a change to the 1,024-request RSS gate.
+The memory script now includes a sixth condition, resident first.

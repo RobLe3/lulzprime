@@ -116,3 +116,17 @@ times are medians, RSS is the worst whole-process peak, not map size.
 The wider map trades very substantial lookup time for reach. Keep both
 as explicit experiments. These trials do not qualify other platforms,
 interpreter versions, cache combinations or an installed data package.
+
+## Hosted Linux x86-64, CPython 3.12 · f137211
+
+[Both jobs](https://github.com/RobLe3/lulzprime/actions/runs/52187188888)
+passed 351/351 tests each, regenerated the pinned file from scratch and
+checked six rotations of a separate 1,024-rank primecount sample per
+profile. All answers matched. This is the new seeded sample, not the
+recorded batch used for the Mac memory table. No matched platform speed
+claim follows from the differences.
+
+| Profile | Build s | Import ms | Verified open ms | First µs | Batch of 1,024 s | Peak bytes | Below 25 MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| reach4 | 21.80 | 18.66 | 17.17 | 783 | 13.070 | 17,993,728 | 6/6 |
+| reach100 | 581.02 | 14.14 | 43.61 | 923 | 96.732 | 19,533,824 | 6/6 |

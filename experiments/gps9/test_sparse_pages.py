@@ -170,3 +170,20 @@ def test_options(tiny):
         Pages.open(path=path, profile="offset8")
     with Pages.open(path=path) as default, PrimeIndex.open(path=path, profile="sparse10") as base:
         assert default.resolve(3) == base.resolve(3) and not any(default.stats().values())
+
+
+@pytest.mark.parametrize("policy,builds,hits", [("immediate", 4, 0), ("resident", 3, 1)])
+def test_resident_before_eviction(tiny, policy, builds, hits):
+    path, primes = tiny
+    ranks = [2, 1026, 2, 1, len(primes)]
+    expected = [primes[n - 1] for n in ranks]
+    with Pages.open(path=path, policy=policy, capacity=1) as reader:
+        assert reader.resolve_many(ranks) == expected
+        assert reader.resolve_many(iter(ranks)) == expected
+        stats = reader.stats()
+        assert stats["builds"] == builds
+        assert stats["evictions"] == builds - 1
+        assert stats["hits"] == hits
+        assert stats["resident"] == 1
+        reader.reset()
+        assert reader.stats()["resident"] == 0

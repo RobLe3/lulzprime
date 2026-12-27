@@ -12,7 +12,7 @@ from lulzprime import IndexDataError, PrimeIndex, _sparse, batch
 from lulzprime._index_format import ANCHOR, HEADER
 from lulzprime.utils import validate_index
 
-POLICIES = ("off", "immediate", "second", "answers", "adaptive")
+POLICIES = ("off", "immediate", "second", "answers", "adaptive", "resident")
 WINDOW = 16
 
 
@@ -80,7 +80,7 @@ class SparsePages(PrimeIndex):
         repeated = key in self._recent
         self._recent.append(key)
         # Decide from earlier groups, never from later requests.
-        eager = self._mode == "immediate" or (
+        eager = self._mode in ("immediate", "resident") or (
             self._mode == "adaptive" and sum(self._feedback) >= WINDOW // 2
         )
         self._feedback.append(repeated)
@@ -136,7 +136,17 @@ class SparsePages(PrimeIndex):
                 pending.append(n)
             else:
                 groups.setdefault(key, []).append(n)
-        for key, group in groups.items():
+        # Only immediate admission can disregard encounter order. Read
+        # cached offsets before a miss in this batch can evict them.
+        keys: Iterable[int] = groups
+        if (
+            self._mode == "resident"
+            and self._pages
+            and len(groups) + len(self._pages) > self._limit
+        ):
+            keys = sorted(groups, key=lambda k: k not in self._pages)
+        for key in keys:
+            group = groups[key]
             admit = self._admit(key)
             hit = key in self._pages
             if hit:
