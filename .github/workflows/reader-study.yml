@@ -1,0 +1,27 @@
+name: Offset8 reader study
+on:
+  push:
+    branches: ["bench/0.3.0-reader-qualification"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Reproduce the research fixture and measure the installed wheel
+        run: |
+          python -c "import platform; assert platform.machine() == 'x86_64'"
+          python -m pip install --no-deps .
+          python -B -s benchmarks/replay_offset8.py

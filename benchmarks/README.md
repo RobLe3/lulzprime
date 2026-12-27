@@ -89,3 +89,11 @@ The output contains one row per method, workload, trial and batch ID. Timing
 includes selection and decoding, not file verification, input generation or
 output checks. Peak RSS includes import and verification. Retain the Python
 version, architecture and whether bytecode already existed with each result.
+
+For a full B0 replay without access to the private ZIP, install the core
+in a fresh environment and run `python -B -s benchmarks/replay_offset8.py`.
+The controller rebuilds LPB1 from a sieve, rejects bytes that do not match
+the reviewed SHA-256, and runs memory, cache and holdout trials. It writes
+only temporary data. A successful process indicates complete, correct trials;
+read the per-condition peak counts separately. A slow or over-budget control
+does not invalidate the experiment. This is not a production reader test.
