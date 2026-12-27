@@ -297,3 +297,24 @@ records timing and peak memory per profile. It does not measure many
 distinct misses. Recomputing 234 rank-study summary rows from retained
 observations changed only the ten misleading throughput cells for
 rejection. Dropping or duplicating a cold trial now fails the report.
+
+## 0.5.0.dev1 qualification ledger · 27–28 December 2026
+
+The build at 285c9e7 passed all 180 M3 Max reader probes with the
+updated data wheels. All three profiles remained individually removable.
+The [ledger](QUALIFICATION.md#packaged-data-refresh--285c9e7) lists
+artifact identities and per-interpreter peaks. A new [recovery rehearsal](MIGRATION.md)
+verified all 26M public answers after rollback. The [hosted rehearsal](https://github.com/RobLe3/lulzprime/actions/runs/52176606911)
+on the earlier e70ea87 also passed on both platforms after a macOS retry.
+
+- B5: [Five local interpreters](../benchmarks/results/rank_study.md)
+  checked 337,920 timing records in total. Clusters and scattered ranks
+  still favor different methods. The [Linux fallback run](../benchmarks/results/classic_misses.md)
+  passed 18 strict and 18 successful calls.
+- C2: [Both hosted bitmap jobs](../benchmarks/results/bitmap_study.md)
+  passed all five sizes. Installed CI remains a distinct gate.
+- D1: [All five sparse sizes](../benchmarks/results/public_controls.md)
+  passed locally, including 16,384 requests. Hosted repetitions are pending.
+- Capacity: unassigned macOS jobs on 77f003c and 3e28181 reached a third
+  attempt. At c4f3a87 and e1d8afe, five and three unassigned jobs
+  respectively entered a second attempt. A retry is not a pass.

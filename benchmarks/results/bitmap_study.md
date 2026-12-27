@@ -96,3 +96,13 @@ On both architectures the results depend on the input distribution.
 Do not install a bitmap solely to speed up tests of uniform random
 integers. A bounded membership domain and a smaller stored profile are
 separate benefits.
+
+## Hosted macOS arm64 repeat
+
+The macOS job of the same run at e34d746 completed all five sizes without
+a mismatch. At 1,024 requests the paired ratios were 0.114 for clustered
+offset8 / wheel32 ranks and 0.916 for uniform wheel8 / wheel32 ranks.
+The is_prime / contains ratio was 0.572 for random integers and 4.491
+for primes. The direction agrees with the separate M3 Max and Linux
+results. Keep wheel8 experimental. The comparison does not certify
+installation on every Python version.

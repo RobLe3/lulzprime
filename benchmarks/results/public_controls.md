@@ -105,6 +105,7 @@ public primesieve time divided by time for the installed Python reader.
 | 32 | 0.610 [0.596, 0.618] | 0.578 [0.568, 0.589] | 0.047 [0.046, 0.047] |
 | 256 | 3.653 [3.623, 3.708] | 2.923 [2.887, 2.965] | 0.047 [0.046, 0.047] |
 | 1,024 | 11.090 [10.910, 11.258] | 8.073 [8.026, 8.197] | 0.049 [0.048, 0.049] |
+| 16,384 | 19.841 [19.487, 20.529] | 11.325 [11.083, 11.560] | 0.090 [0.090, 0.091] |
 
 The 1,024-request run added 9,984 checked records. Median / p95 was
 1.376 / 1.568 ms for shuffled clusters, 1.348 / 1.549 ms when sorted
@@ -112,4 +113,12 @@ and 391.689 / 399.060 ms for uniform requests. The public control took
 19.069 / 19.767 ms for uniform requests. For the duplicate pool the
 interval included parity [0.981, 1.014]. Mixed batches raised the
 expected error in 77.604 µs at the median. This is not a fallback time.
-The 16,384 stress case and hosted results are separate checks.
+
+The M3 Max 16,384-request stress run added 9,984 rows. Across all five
+sizes that is 49,920 checked rows. Median / p95 was 14.980 / 17.498 ms
+for shuffled clusters, 14.462 / 17.002 ms for ordered clusters and
+3,473.989 / 3,513.024 ms for scattered ranks. The latter took 313.785 /
+320.703 ms with the public control. Strict rejection took 1.204 ms at
+the median. CPU load varied as other development checks ran. Each method
+used one worker. These are not 1,024-item memory results or evidence
+for another host.

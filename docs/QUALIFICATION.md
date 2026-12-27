@@ -114,3 +114,38 @@ Do not size a builder from the installed reader's memory budget.
 The [real fallback sample](../benchmarks/results/classic_misses.md) covers
 one distinct miss repeated within a batch. Do not extrapolate its memory
 or latency to many distinct misses.
+
+## Packaged data refresh · 285c9e7
+
+On 27 December 2026 the [paired staging script](ARTIFACTS.md) rebuilt
+the committed tree on M3 Max. The core wheel was 0.5.0.dev1 and all
+three data wheels were 1.0.0.dev1. Each fresh environment installed
+only one data wheel at a time. After each removal, opening the missing
+package failed and classic resolution still returned 29 for rank 10.
+Each cell is peak bytes across six fresh interpreters per access
+mode, installed / explicit file. All 180/180 met the reader budget.
+
+| CPython | offset8 | wheel32 | sparse10 |
+|---|---:|---:|---:|
+| 3.10.22 | 17,989,632 / 17,711,104 | 18,006,016 / 17,727,488 | 18,726,912 / 18,677,760 |
+| 3.11.15 | 20,332,544 / 20,283,392 | 20,496,384 / 20,299,776 | 21,250,048 / 21,364,736 |
+| 3.12.8 | 18,972,672 / 18,972,672 | 18,907,136 / 18,874,368 | 19,873,792 / 19,578,880 |
+| 3.13.13 | 21,020,672 / 20,922,368 | 21,020,672 / 20,955,136 | 22,315,008 / 22,233,088 |
+| 3.14.4 | 22,380,544 / 22,298,624 | 22,380,544 / 22,282,240 | 23,166,976 / 23,232,512 |
+
+The narrowest observed margin was **1,767,488 bytes**. Do not mix
+these observations with earlier builds to claim coverage of another
+target. The separate 26M-answer recovery rehearsal at the same commit
+also passed, including damaged staging copies and independent removals.
+
+Artifact SHA-256, local development comparison only:
+
+| File | SHA-256 |
+|---|---|
+| Core wheel | `29f6ad51745829ed0db9b53c0c5abe17a7a7d75e3d94cb2be4ada819d524e12b` |
+| offset8 wheel | `82496beb2ede238af1565e818b643bd93fa01d3b057b9ebcebb8d8665511cc13` |
+| wheel32 wheel | `83ec65ce28577e22c45023b743f1850fbc0d0ba07131a3132de6065b6dbaac54` |
+| sparse10 wheel | `1582eeb91addbebb055fe0a0d02454c2b9bf14a6cd8b694654da07835e450a54` |
+| First sdist | `e8afdb7f8c923ac724502629d7065fc95dddce39e9808182822281d7d285dfd1` |
+| Second sdist | `30913cf66f75968f8986cadb0fc71d30dc3e613d489dd7d96864a5e0a40580f1` |
+| Shared sdist member manifest | `627512d827a20fa11c5a8dfab965ce55bd0c57a3d3ffb14ed7505e5cc565603b` |

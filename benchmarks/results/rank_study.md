@@ -89,3 +89,28 @@ ranks. These are paired gap / reader time ratios, with 95% intervals.
 | 3.12 | 1.801 [1.794, 1.807] | 0.377 [0.375, 0.378] |
 | 3.13 | 1.445 [1.440, 1.450] | 0.224 [0.223, 0.225] |
 | 3.14 | 1.480 [1.473, 1.485] | 0.213 [0.213, 0.214] |
+
+## M3 Max repeat · installed core 0.5.0.dev1
+
+27 December 2026. Repeated the full study using the driver at 285c9e7,
+the data file from the e3dc666 rebuild and the five previously tested
+development wheels' installation environments. One sparse stress process
+was active separately. The study compared one worker per method. No
+absolute latency comparison to an idle host is implied.
+
+All five runs returned 67,584 checked timing records each. Each summary
+contained 234 rows, including ten rejection cases with no throughput
+value. For 1,024 requests the paired gap128 / offset8 holdout ratios and
+estimated break-even counts were:
+
+| CPython | Shuffled cluster [95%] | Break-even requests | Uniform [95%] |
+|---|---:|---:|---:|
+| 3.10.22 | 1.483 [1.469, 1.490] | 57,348 | 0.261 [0.260, 0.263] |
+| 3.11.15 | 1.784 [1.777, 1.792] | 34,977 | 0.252 [0.251, 0.255] |
+| 3.12.8 | 1.858 [1.851, 1.864] | 36,018 | 0.304 [0.301, 0.308] |
+| 3.13.13 | 1.565 [1.556, 1.573] | 38,710 | 0.267 [0.262, 0.272] |
+| 3.14.4 | 1.610 [1.601, 1.616] | 45,545 | 0.229 [0.228, 0.231] |
+
+No positive uniform saving was measured on any of the five interpreters.
+The estimated thresholds are specific to repeated shuffled clusters and
+the preloaded gap baseline. They are not dispatch rules.

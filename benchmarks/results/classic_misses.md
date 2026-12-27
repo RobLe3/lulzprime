@@ -48,3 +48,15 @@ between their timings.
 With six trials the nearest-rank p95 is simply the maximum. These peaks
 are separate from the [covered-reader memory gate](../../docs/QUALIFICATION.md).
 They do not establish a bound for multiple distinct misses.
+
+## Native Linux x86-64, CPython 3.12
+
+[Run 52181856712](https://github.com/RobLe3/lulzprime/actions/runs/52181856712)
+at 285c9e7 completed 18/18 strict and 18/18 explicit fallback cases.
+Medians and peaks are for this host and this pattern only.
+
+| Profile | Strict median µs | Fallback median s | Peak bytes |
+|---|---:|---:|---:|
+| offset8 | 205.76 | 70.488 | 19,419,136 |
+| wheel32 | 175.91 | 71.051 | 19,484,672 |
+| sparse10 | 183.25 | 88.821 | 19,685,376 |
