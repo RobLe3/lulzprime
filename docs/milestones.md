@@ -368,3 +368,11 @@ Do not count D1 before C2 and its own installed matrix have passed.
 [Hosted F1 help checks](https://github.com/RobLe3/lulzprime/actions/runs/52189480978)
 at 4fdfa44 passed 16/16 examples after paired builds. Six of nine
 simulation checkpoints remained outside the original threshold.
+
+## D1 technical checks · 28 December 2026
+
+[All 20 jobs](QUALIFICATION.md) passed for e1d8afe including the final
+macOS 3.10 artifact retry. Both hosted five-size public comparisons and
+the five-interpreter M3 Max repeat passed. With prior full rank parity
+and interval verification this completes the four technical checks,
+but D1 cannot be accepted before C2. No change to production defaults.

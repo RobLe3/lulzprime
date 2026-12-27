@@ -5,7 +5,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 ## Work now
 
 1. **C2:** Complete the c4f3a87 macOS matrix, check the installed bitmap and explicit file peaks and verify the source logs. B5 and C1 passed their development gates.
-2. **D1:** Inspect the final e1d8afe artifact job after its macOS capacity retry. Keep the 16,384 stress case separate from the reader budget. The [five-size comparison](../benchmarks/results/public_controls.md) passed on both hosts.
+2. **D1:** Accept D1 only after C2. All 20 source and artifact jobs passed at e1d8afe. Keep the 16,384 stress case separate from the reader budget. The [five-size comparison](../benchmarks/results/public_controls.md) passed on both hosts.
 3. **F1 compatibility:** Confirm the remaining 241e537 artifact retries. Keep the [scattered workload limits](../benchmarks/results/rank_study.md) and [slow fallback](../benchmarks/results/classic_misses.md) visible.
 4. **F1 preparation:** Repeat the [recovery rehearsal](MIGRATION.md) against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
 5. **F1 packaging:** Repeat [paired clean builds](ARTIFACTS.md) on the candidate commit. Match all ten deterministic files and the sdist member inventory, then test the exact selected archive and record its own SHA-256.

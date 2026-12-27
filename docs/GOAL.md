@@ -39,7 +39,7 @@ The ZIP's `04-Backlog.csv` defines 17 items. The 12 required items lead to F1. D
 
 During active work, post a brief dashboard **in this chat every 15 minutes**. Use Berlin local time. No Mac monitor, background scheduler or hourly substitute. Report what changed, current work, passed/total and percentage per active domain, tests and platform, blockers, and the next action. When there is no progress, say why. A dashboard is not a request to stop.
 
-- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3, B1–B5 and C1 are accepted: **9/12 (75%)**. C2, D1 and F1 remain open. Report optional items separately; never count a deferral as a shipped feature.
+- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3, B1–B5 and C1 are accepted: **9/12 (75%)**. D1 has passed its technical checks but depends on C2. F1 remains open. Report optional items separately; never count a deferral as a shipped feature.
 - **Domain progress:** count checked boxes divided by all boxes in that domain. Each counts once, not as a measure of effort, time or confidence. For example, 19/20 is 95% of the patch checks, not 95% of 1.0. Keep B0 separate from B1–B5. Do not average milestone percentages.
 - Mark a check complete only with evidence in [milestones.md](milestones.md) or a linked report. Reopen a check if a regression invalidates it. Record the version or revision, environment, commands, results, limitations and relevant artifact identifiers. Keep proposed, implemented, locally tested, qualified and released states distinct.
 
@@ -137,7 +137,7 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 - [x] Build exact waypoints at ranks 1, 1 + 1,024 and so on, ending exactly once at 10,000,000. Do not use simulated gaps. Start with a sparse-only handle.
 - [x] Return anchor hits immediately. Choose the closer anchor by rank, lower on ties. Sieve bounded segments from just beyond the anchor in the correct direction. Share repeated interval work and restore batch order and duplicates.
 - [x] Verify every anchor and interval count independently. Test one rank, stride 1, midpoint ties, both directions, partial final intervals, mixed requests and misses above coverage.
-- [ ] Compare the owned sieve with the public primesieve interface. No private primecount APIs or new core dependencies. Qualify sparse memory, timing and installation separately. A combined handle requires its own measurements.
+- [x] Compare the owned sieve with the public primesieve interface. No private primecount APIs or new core dependencies. Qualify sparse memory, timing and installation separately. A combined handle requires its own measurements.
 
 ### D2 · Optional 100M experiment
 
@@ -177,3 +177,13 @@ The [migration rehearsal](MIGRATION.md) has run locally through 0.5.0.dev1. Repe
 ## Resume here
 
 See [todo.md](todo.md) for the next executable slice. If the ZIP is unavailable, use this goal, the [release plan](RELEASE_PLAN.md) and existing source to keep working on tasks that do not require its bytes. Name the missing fixture rather than inventing a replay. Update this handoff when the next task changes.
+
+## Following 1.0 · separate 1.1 research goal
+
+The [1.1 checkpoint](https://github.com/RobLe3/lulzprime/blob/b37593c/docs/GOAL_1_1.md)
+and [GPS9 pilot](https://github.com/RobLe3/lulzprime/blob/b37593c/docs/GPS9_PILOT.md)
+are maintained in a separate experimental worktree. They ask whether
+fixed waypoints, temporary local pages and feedback improve exact
+navigation enough to support. Keep the 1.0 gates above intact. Repeat
+the decisive experiments against the eventual supported 1.0 candidate.
+No experimental profile, native dependency or cache is required for 1.0.

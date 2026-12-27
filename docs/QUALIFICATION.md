@@ -10,8 +10,8 @@ speed advantage, and a successful timing trial does not qualify an installation.
 Source, installed wheel and source-distribution tests each passed 314/314
 locally on CPython 3.12.8 and on all five native Linux x86-64 configurations
 in [the development run](https://github.com/RobLe3/lulzprime/actions/runs/52176159221).
-The macOS CI matrix is still open. The local M3 Max measurements below
-do not establish CPython 3.14 results for this revision.
+The original table below had four M3 Max interpreters. See the later
+D1 verification for the complete hosted matrix and five-version repeat.
 
 The table reports the largest process peak in bytes for **installed data /
 explicit local file**, not incremental table size. Each reported cell has
@@ -176,3 +176,28 @@ in every 1,024-item comparison. See [public controls](../benchmarks/results/publ
 comparators and scope. No claim that every workload speeds up. These
 are qualification results for a development milestone, not permission
 to ship its superseded wheels or to skip the F1 candidate repeat.
+
+## D1 · sparse10 verification · 28 December 2026
+
+At e1d8afe the [full matrix](https://github.com/RobLe3/lulzprime/actions/runs/52176159221)
+passed on the third attempt. Each of the ten source jobs passed
+314/314 with coverage 87.97–88.09%. Both fresh installed suites
+passed 314/314 in every artifact job. The 360/360 hosted memory probes
+across three profiles passed, including 120/120 for sparse10. Each
+number here is the maximum across six workers, installed / file.
+
+| CPython | Linux x86-64 | Hosted macOS arm64 | M3 Max repeat |
+|---|---:|---:|---:|
+| 3.10 | 15,966,208 / 15,835,136 | 17,268,736 / 17,219,584 | 18,300,928 / 18,087,936 |
+| 3.11 | 17,379,328 / 17,227,776 | 19,628,032 / 19,595,264 | 20,807,680 / 20,791,296 |
+| 3.12 | 18,112,512 / 17,985,536 | 20,119,552 / 20,119,552 | 19,152,896 / 19,398,656 |
+| 3.13 | 17,203,200 / 17,096,704 | 21,348,352 / 21,250,048 | 21,528,576 / 21,577,728 |
+| 3.14 | 18,862,080 / 18,821,120 | 23,085,056 / 22,773,760 | 22,740,992 / 22,790,144 |
+
+Local repeat: a clean export of e1d8afe, original data dev0, CPython
+3.10.22, 3.11.15, 3.12.8, 3.13.13 and 3.14.4. All 15 source, wheel
+and sdist environments passed 314/314. The five wheel installs each
+ran both access modes and then removed the data. All 60 local sparse
+memory workers passed. Missing-data opens failed explicitly and classic
+rank 10 still returned 29. The corresponding [public comparison](../benchmarks/results/public_controls.md)
+at 43f5726 covers both targets. No combined reader is supported.
