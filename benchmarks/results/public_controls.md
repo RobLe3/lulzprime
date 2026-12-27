@@ -52,3 +52,21 @@ For 256 nearby ranks the shared interval pass outweighed the cost of
 repeated scalar calls in this specific control. The direct table reads
 already computed primes; comparisons with primecount are not evidence of
 faster generation. Do not extrapolate to larger batches or other platforms.
+
+## Linux repeat
+
+The [native Linux x86-64 job](https://github.com/RobLe3/lulzprime/actions/runs/52176606911)
+on CPython 3.12 at e70ea87 repeated the same controls after full upgrade
+and downgrade testing. All references agreed. The independent holdout
+shows why a single speedup figure would mislead.
+
+| Requests | primesieve / sparse10 time [95%] | primecount / offset8 time [95%] |
+|---|---:|---:|
+| Uniform 1 | 0.049 [0.047, 0.051] | 7.61 [6.32, 8.37] |
+| Uniform 32 | 0.047 [0.047, 0.048] | 14.51 [14.22, 14.57] |
+| Cluster 1 | 0.048 [0.046, 0.050] | 7.11 [6.04, 8.50] |
+| Cluster 32 | 0.617 [0.605, 0.633] | 66.49 [56.27, 75.64] |
+| Cluster 256 | 4.22 [4.14, 4.36] | 86.68 [71.33, 104.18] |
+
+These columns compare separate pairs on different rank domains. They
+are not a direct comparison between primecount and primesieve.

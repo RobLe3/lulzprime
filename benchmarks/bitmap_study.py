@@ -1,4 +1,4 @@
-"""C2 matched 1,024-item pilot. The wheel8 control is not registered in the core."""
+"""C2 matched installed-reader study. The wheel8 control is not registered in the core."""
 
 from __future__ import annotations
 
@@ -8,16 +8,17 @@ import time
 
 N = 8_000_000
 END = 141_650_939
-BLOCK = struct.Struct("<1024I")
+SIZES = (1, 32, 256, 1024, 16384)
 METHODS = ("offset8", "wheel32", "wheel8", "contains", "is_prime")
-RANKS = ("cluster", "uniform", "duplicates")
+RANKS = ("cluster", "ordered", "uniform", "duplicates", "edges", "mixed")
 INTEGERS = ("integer", "prime")
 COUNT = 64
 SPLITS = ("study", "holdout")
 CONTROL_SHA = "88a87e86334fba71d353941bbcb862a81f49dbb88372ca223767adf5643c3f77"
 
 
-def prepare(folder: str) -> None:
+def prepare(folder: str, size: int) -> None:
+    block = struct.Struct(f"<{size}I")
     from array import array
     from math import isqrt
     from random import Random
@@ -57,24 +58,35 @@ def prepare(folder: str) -> None:
         for split in SPLITS:
             for work in RANKS + INTEGERS:
                 for batch in range(COUNT):
-                    rng = Random(f"LPXI:C2:{split}:{work}:{batch}")
+                    label = "cluster" if work == "ordered" else work
+                    prefix = "LPXI:C2" if size == 1024 else f"LPXI:C2:{size}"
+                    rng = Random(f"{prefix}:{split}:{label}:{batch}")
                     if work == "integer":
-                        items = rng.sample(range(END + 1), 1024)
+                        items = rng.sample(range(END + 1), size)
                     elif work == "prime":
-                        items = rng.sample(primes, 1024)
-                    elif work == "cluster":
-                        start = rng.randint(1, N - 8191)
-                        items = rng.sample(range(start, start + 8192), 1024)
+                        items = rng.sample(primes, size)
+                    elif work in ("cluster", "ordered"):
+                        width = max(8192, size * 2)
+                        start = rng.randint(1, N + 1 - width)
+                        items = rng.sample(range(start, start + width), size)
+                        if work == "ordered":
+                            items.sort()
+                    elif work == "edges":
+                        items = rng.choices([1, 2, 3, 4, 31, 32, 33, 35, 36, 37, N - 1, N], k=size)
                     elif work == "duplicates":
-                        items = rng.choices(rng.sample(range(1, N + 1), 32), k=1024)
+                        items = rng.choices(rng.sample(range(1, N + 1), 32), k=size)
                     else:
-                        items = rng.sample(range(1, N + 1), 1024)
+                        items = rng.sample(range(1, N + 1), size)
                     expected = [flags[n] if work in INTEGERS else primes[n - 1] for n in items]
-                    f.write(BLOCK.pack(*items))
-                    f.write(BLOCK.pack(*expected))
+                    if work == "mixed":
+                        for j in rng.sample(range(size), max(1, size // 16)):
+                            items[j] = N + 1
+                    f.write(block.pack(*items))
+                    f.write(block.pack(*expected))
 
 
-def worker(folder: str, mode: str, trial: int) -> None:
+def worker(folder: str, mode: str, trial: int, size: int) -> None:
+    block = struct.Struct(f"<{size}I")
     import resource
 
     import lulzprime as lp
@@ -101,20 +113,29 @@ def worker(folder: str, mode: str, trial: int) -> None:
         for split in SPLITS:
             for work in RANKS + INTEGERS:
                 if (mode in ("contains", "is_prime")) != (work in INTEGERS):
-                    f.seek(2 * COUNT * BLOCK.size, 1)
+                    f.seek(2 * COUNT * block.size, 1)
                     continue
                 for batch in range(COUNT):
-                    items = list(BLOCK.unpack(f.read(BLOCK.size)))
+                    items = list(block.unpack(f.read(block.size)))
                     start = now()
-                    if index is None:
-                        values = [lp.is_prime(x) for x in items]
-                    elif mode == "contains":
-                        values = [index.contains(x) for x in items]
+                    try:
+                        if index is None:
+                            values = [lp.is_prime(x) for x in items]
+                        elif mode == "contains":
+                            values = [index.contains(x) for x in items]
+                        elif size == 1:
+                            values = [index.resolve(items[0])]
+                        else:
+                            values = index.resolve_many(items)
+                        elapsed = now() - start
+                    except lp.CoverageError:
+                        elapsed = now() - start
+                        if work != "mixed":
+                            raise
+                        f.seek(block.size, 1)
                     else:
-                        values = index.resolve_many(items)
-                    elapsed = now() - start
-                    if BLOCK.pack(*values) != f.read(BLOCK.size):
-                        raise ValueError((mode, trial, split, work, batch))
+                        if work == "mixed" or block.pack(*values) != f.read(block.size):
+                            raise ValueError((mode, trial, split, work, batch))
                     print(split, work, batch, elapsed, sep=",", file=out)
     if index is not None:
         index.close()
@@ -127,7 +148,7 @@ def worker(folder: str, mode: str, trial: int) -> None:
     )
 
 
-def report(folder: str) -> None:
+def report(folder: str, size: int) -> None:
     import csv
     from random import Random
     from statistics import median
@@ -149,7 +170,17 @@ def report(folder: str) -> None:
                 for m in modes
             }
             for m, values in times.items():
-                print(split, work, m, "median_ns", median(values), "p95_ns", sorted(values)[60])
+                print(
+                    split,
+                    work,
+                    m,
+                    "median_ns",
+                    median(values),
+                    "p95_ns",
+                    sorted(values)[60],
+                    "per_s",
+                    round(size * 1e9 / median(values)) if work != "mixed" else "reject-only",
+                )
             reference = "wheel32" if work in RANKS else "contains"
             for m in modes:
                 if m == reference:
@@ -160,23 +191,27 @@ def report(folder: str) -> None:
                 print(split, work, m + "/" + reference, median(ratios), draws[50], draws[1949])
 
 
-def run(folder: str) -> None:
+def run(folder: str, size: int) -> None:
     import subprocess
 
-    cmd = [sys.executable, "-I", "-B", __file__, folder]
+    print("batch_size", size, flush=True)
+    cmd = [sys.executable, "-I", "-B", __file__, folder, str(size)]
     subprocess.run([*cmd, "prepare"], check=True)
     for trial in range(6):
         i = trial // 2
         order = METHODS[i:] + METHODS[:i]
         for mode in order[:: 1 if trial % 2 == 0 else -1]:
             subprocess.run([*cmd, mode, str(trial)], check=True)
-    report(folder)
+    report(folder, size)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2:
-        run(sys.argv[1])
-    elif sys.argv[2] == "prepare":
-        prepare(sys.argv[1])
+    size = int(sys.argv[2]) if len(sys.argv) > 2 else 1024
+    if size not in SIZES:
+        raise ValueError("Unsupported batch size")
+    if len(sys.argv) <= 3:
+        run(sys.argv[1], size)
+    elif sys.argv[3] == "prepare":
+        prepare(sys.argv[1], size)
     else:
-        worker(sys.argv[1], sys.argv[2], int(sys.argv[3]))
+        worker(sys.argv[1], sys.argv[3], int(sys.argv[4]), size)

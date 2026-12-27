@@ -159,6 +159,13 @@ A fixed seed allows repeatable simulation with the same settings and implementat
 - **`resolve_many(indices)`** → Batch resolve with π(x) caching (Tier A: Exact)
 - **`between_many(ranges)`** → Batch range queries (Tier B: Verified)
 
+**Optional local indexes (development):**
+
+- `PrimeIndex.open(profile="offset8")` verifies one installed data package. Pass `path=` to use the same verified file directly.
+- `index.resolve(n)` and `index.resolve_many(ranks)` return exact answers. Use a context manager so the file closes after your last query.
+- `index.contains(x)` requires wheel32. Outside its integer domain it raises `CoverageError`, not False.
+- `IndexDataError` reports incompatible or damaged data. An explicit `on_miss="classic"` only covers valid ranks above the limit, never failed opens.
+
 **JSON Export (simulation results):**
 - **`simulation_to_json(sequence, ...)`** → Returns JSON-serializable dict (schema: lulzprime.simulation.v0.2)
 - **`simulation_to_json_string(sequence, ...)`** → Returns deterministic JSON string
@@ -180,7 +187,7 @@ This reframes primes from a brute-force enumeration problem into a navigable spa
 ## Documentation
 
 - **Quick start**: This README (CLI + Python API examples)
-- **Development manual (current)**: `docs/0.2.0/part_0.md` through `part_9.md`
+- **Classic 0.2.0 manual**: `docs/0.2.0/part_0.md` through `part_9.md`
 - **Development manual (historical)**: `docs/0.1.2/part_0.md` through `part_9.md`
 - **Developer guide**: `docs/autostart.md` and `docs/defaults.md`
 - **Canonical paper**: [OMPC at roblemumin.com](https://roblemumin.com/library.html)
@@ -194,7 +201,19 @@ This reframes primes from a brute-force enumeration problem into a navigable spa
 
 ## Development status
 
-The 0.2.1 patch focuses on live counting configuration and reproducible package checks. The 0.3.0 development branch adds an [optional verified index](docs/INDEX.md) for repeated exact lookups of ranks 1–8,000,000. The 0.4.0 development branch adds [wheel32 membership](docs/INDEX.md#040-development-wheel32-membership) for integers 0–141,650,939. The 0.5.0 development branch adds [sparse10 navigation](docs/INDEX.md#050-development-sparse10-navigation) through rank 10,000,000. The core contains no table. Platform and performance qualification is still underway. See the [current checks](docs/GOAL.md) and [upgrade and rollback guide](docs/MIGRATION.md).
+The core has no runtime dependencies or bundled tables. The development
+branches preserve classic resolution and let callers opt in to a local
+index. No 1.0 release candidate has been qualified.
+
+| Profile | What it provides | Exact rank limit | File bytes |
+|---|---|---:|---:|
+| [offset8](docs/INDEX.md) | Repeated rank lookup | 8,000,000 | 9,000,056 |
+| [wheel32](docs/INDEX.md#040-development-wheel32-membership) | Rank lookup and membership for 0–141,650,939 | 8,000,000 | 5,721,754 |
+| [sparse10](docs/INDEX.md#050-development-sparse10-navigation) | Wider coverage with local sieving | 10,000,000 | 78,192 |
+
+See the [qualification ledger](docs/QUALIFICATION.md) for measured limits,
+the [current checks](docs/GOAL.md) for outstanding work and the
+[upgrade and rollback guide](docs/MIGRATION.md) before changing an installation.
 
 ## How to Support
 

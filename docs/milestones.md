@@ -172,3 +172,25 @@ instead of falling back. All 26,000,000 public batch answers matched a full
 reference after returning to retained files. Downgrade, re-upgrade and
 independent data removal passed with unchanged input wheel hashes. The
 same checks must run on any eventual 1.0 candidate. No tag or publication.
+
+## Hosted qualification update · 0.5.0.dev0 and F1 preparation
+
+All ten [Linux source and artifact jobs](https://github.com/RobLe3/lulzprime/actions/runs/52176159221)
+at e1d8afe passed. Audited the five artifact job logs for two installed
+314-test passes each and six independent memory conditions per interpreter.
+Each condition passed 6/6. The [ledger](QUALIFICATION.md) records the
+individual peaks and the M3 Max results. No macOS CI conclusion is inferred.
+
+The [Linux x86-64 recovery job](https://github.com/RobLe3/lulzprime/actions/runs/52176606911)
+at e70ea87 also passed on CPython 3.12. Its logs confirm all three
+exhaustive replays, restoration of the retained data, downgrade and
+re-upgrade. The [public control repeat](../benchmarks/results/public_controls.md#linux-repeat)
+confirms a workload-dependent advantage, not a general one.
+
+## C2 · expanded local comparison
+
+The [five-size installed study](../benchmarks/results/bitmap_study.md#expanded-installed-study--050dev0)
+checked 84,480 records across 150 processes on M3 Max, CPython 3.12.8
+at e1d8afe. Random integer membership remained slower than is_prime,
+while prime-only requests favoured the bitmap. Keep wheel8 experimental.
+Hosted repetitions and prior milestone gates are still outstanding.

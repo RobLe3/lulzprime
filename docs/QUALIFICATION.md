@@ -1,0 +1,73 @@
+# Qualification ledger · development only
+
+**There is no approved 1.0.0 candidate.** This ledger separates verified
+observations from the proposed support contract. Use the [backlog checks](GOAL.md)
+to decide whether a milestone is accepted. A green build does not prove a
+speed advantage, and a successful timing trial does not qualify an installation.
+
+## 0.5.0.dev0 · e1d8afe
+
+Source, installed wheel and source-distribution tests each passed 314/314
+locally on CPython 3.12.8 and on all five native Linux x86-64 configurations
+in [the development run](https://github.com/RobLe3/lulzprime/actions/runs/52176159221).
+The macOS CI matrix is still open. The local M3 Max measurements below
+do not establish CPython 3.14 results for this revision.
+
+The table reports the largest process peak in bytes for **installed data /
+explicit local file**, not incremental table size. Each reported cell has
+six independent interpreters per access mode and no wrong answers. Runs
+include package import, verified open, first hit and five separate batches
+of 1,024 requests. Each profile was tested alone. The acceptance threshold
+is strictly less than 25,000,000 bytes for every process, not the mean.
+
+| Target | CPython | offset8 | wheel32 | sparse10 |
+|---|---|---:|---:|---:|
+| Linux x86-64 | 3.10 | 15,704,064 / 15,581,184 | 15,704,064 / 15,572,992 | 15,966,208 / 15,835,136 |
+| Linux x86-64 | 3.11 | 17,100,800 / 16,969,728 | 17,133,568 / 16,969,728 | 17,379,328 / 17,227,776 |
+| Linux x86-64 | 3.12 | 17,850,368 / 17,846,272 | 17,850,368 / 17,850,368 | 18,112,512 / 17,985,536 |
+| Linux x86-64 | 3.13 | 16,838,656 / 16,904,192 | 16,891,904 / 16,908,288 | 17,203,200 / 17,096,704 |
+| Linux x86-64 | 3.14 | 18,673,664 / 18,673,664 | 18,669,568 / 18,673,664 | 18,862,080 / 18,821,120 |
+| M3 Max | 3.10.22 | 17,793,024 / 17,743,872 | 17,809,408 / 17,678,336 | 18,284,544 / 18,055,168 |
+| M3 Max | 3.11.15 | 20,332,544 / 20,332,544 | 20,480,000 / 20,299,776 | 20,824,064 / 20,725,760 |
+| M3 Max | 3.12.8 | 18,972,672 / 19,005,440 | 18,874,368 / 18,595,840 | 19,333,120 / 19,365,888 |
+| M3 Max | 3.13.13 | 20,987,904 / 20,889,600 | 20,922,368 / 20,987,904 | 21,512,192 / 21,512,192 |
+
+Reproduce from a clean checkout: build the matching core wheel, install it
+in a fresh virtual environment, change to a directory outside the checkout
+and run `bash /checkout/tools/qualify_index.sh /venv/bin/python /new/data`.
+Use a disposable environment: this script installs and uninstalls test data.
+See [CI](../.github/workflows/ci.yml) and the [memory probe](../benchmarks/installed_index.py).
+The script also checks exact endpoints, independent removal and exhaustive
+bitmap and sparse parity. Offline construction, 16,384-item stress, fallback
+and multiple workers are not included in the memory claim.
+
+## What to use today
+
+- **No data:** Classic calls are unchanged and exact. The simulator is
+  separate and may produce composites. See [migration](MIGRATION.md).
+- **Repeated ranks up to 8M:** Prefer offset8 for clustered and duplicate
+  batches. Do not promise faster uniform lookup than the previous eager
+  gap control. See the [paired comparison](../benchmarks/results/rank_study.md).
+- **Membership to 141,650,939:** wheel32 uses a smaller file than offset8
+  and supports membership. It is not universally faster than is_prime.
+  The [directory comparison](../benchmarks/results/bitmap_study.md) leaves
+  wheel8 experimental.
+- **Ranks through 10M:** sparse10 trades lookup work for a small file.
+  Nearby requests can share work, while scattered ranks may require a
+  separate sieve per request. See the [public control pilot](../benchmarks/results/public_controls.md).
+
+## Outstanding decisions and evidence
+
+1. Inspect remaining hosted results by job and interpreter. Retry capacity
+   failures on the same revision. An unassigned job is neither a failed
+   assertion nor a pass.
+2. Finish the matched studies on both architectures. Retain unfavorable
+   measurements and distinguish strict miss rejection from successful
+   classic fallback. No automatic dispatch threshold is supported.
+3. Reconcile all required IDs before freezing the API. Review package
+   notices, CLI, manual and release workflow, then repeat the complete
+   matrix and recovery rehearsal on the actual candidate.
+4. Do not include a combined handle, 100M coverage, an optional native
+   companion or parallel dispatch in the supported surface without their
+   own evidence. The public C libraries are benchmark controls only.
+   These evaluations do not delay the required Python work.

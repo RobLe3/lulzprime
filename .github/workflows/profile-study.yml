@@ -1,0 +1,45 @@
+name: Installed profile workloads
+
+on:
+  push:
+    branches: ["bench/0.5.0-profile-qualification"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profiles:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build only the local test data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == ('arm64' if p.system() == 'Darwin' else 'x86_64')"
+          for profile in offset8 wheel32; do
+            python -I "$GITHUB_WORKSPACE/tools/build_index.py" --profile "$profile" data
+          done
+      - name: Compare one worker at a time across all five sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for size in 1 32 256 1024 16384; do
+            mkdir "size-$size"
+            cp data/*.lpx "size-$size/"
+            python -I -B "$GITHUB_WORKSPACE/benchmarks/bitmap_study.py" "size-$size" "$size"
+          done
