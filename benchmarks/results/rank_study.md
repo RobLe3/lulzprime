@@ -114,3 +114,19 @@ estimated break-even counts were:
 No positive uniform saving was measured on any of the five interpreters.
 The estimated thresholds are specific to repeated shuffled clusters and
 the preloaded gap baseline. They are not dispatch rules.
+
+## Hosted macOS arm64 · 3e28181
+
+The remaining macOS job passed on the third attempt after earlier
+capacity cancellations. [All 10 jobs](https://github.com/RobLe3/lulzprime/actions/runs/52174623364)
+finished successfully. The five macOS jobs also favor offset8 on clustered
+ranks and gap128 on scattered ranks. These are the paired gap128 / offset8
+holdout ratios for 1,024 requests. The hosted Mac is not the M3 Max test.
+
+| CPython | Shuffled cluster [95%] | Uniform [95%] |
+|---|---:|---:|
+| 3.10 | 1.331 [1.313, 1.351] | 0.257 [0.251, 0.266] |
+| 3.11 | 1.754 [1.677, 1.870] | 0.315 [0.298, 0.342] |
+| 3.12 | 1.575 [1.570, 1.585] | 0.271 [0.269, 0.273] |
+| 3.13 | 1.459 [1.343, 1.527] | 0.252 [0.239, 0.262] |
+| 3.14 | 1.592 [1.576, 1.617] | 0.267 [0.264, 0.270] |

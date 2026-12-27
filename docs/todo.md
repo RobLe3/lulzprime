@@ -4,7 +4,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 
 ## Work now
 
-1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c and 3e28181. Check capacity failures and per-interpreter logs. Retain the limits on uniform throughput and [slow fallback](../benchmarks/results/classic_misses.md).
+1. **B5:** Inspect the remaining hosted macOS jobs for 77f003c. The matched rank study at 3e28181 passed 10/10 jobs. Check capacity failures and per-interpreter logs. Retain the limits on uniform throughput and [slow fallback](../benchmarks/results/classic_misses.md).
 2. **C1–C2:** Verify the five-job macOS retry at c4f3a87 and the installed bitmap matrix. Do not accept C1 ahead of B5.
 3. **D1:** Check the hosted sparse10 matrix and compare the five-size public primesieve logs with the completed M3 Max run. Verify parity by workload. Keep the 16,384 stress case outside the reader budget.
 4. **F1 preparation:** Repeat the [recovery rehearsal](MIGRATION.md) against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.

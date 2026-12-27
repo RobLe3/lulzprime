@@ -318,3 +318,10 @@ on the earlier e70ea87 also passed on both platforms after a macOS retry.
 - Capacity: unassigned macOS jobs on 77f003c and 3e28181 reached a third
   attempt. At c4f3a87 and e1d8afe, five and three unassigned jobs
   respectively entered a second attempt. A retry is not a pass.
+
+## B5 · hosted performance matrix · 28 December 2026
+
+All ten [rank comparison jobs](../benchmarks/results/rank_study.md)
+at 3e28181 passed. Each target showed a gain for shuffled clusters
+and a loss for uniform ranks. This does not replace the separate
+source, wheel and sdist qualification jobs at 77f003c.
