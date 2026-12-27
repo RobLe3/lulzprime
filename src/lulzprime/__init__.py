@@ -20,16 +20,40 @@ Batch API (efficient multi-resolution):
 - between_many(ranges) -> list[list[int]]: Batch range queries
 """
 
-__version__ = "0.2.1.dev0"
+__version__ = "0.3.0.dev0"
+
+from typing import TYPE_CHECKING, Any
 
 # Public API exports
 from .batch import between_many, resolve_many
 from .forecast import forecast
+from .index import CoverageError, IndexDataError, PrimeIndex
 from .primality import is_prime
 from .resolve import between, next_prime, prev_prime, resolve
-from .simulator import simulate, simulation_to_json, simulation_to_json_string
+
+if TYPE_CHECKING:
+    from .simulator import simulate, simulation_to_json, simulation_to_json_string
+
+
+def __getattr__(name: str) -> Any:
+    """Keep simulation imports off the exact navigation path."""
+    if name not in ("simulate", "simulation_to_json", "simulation_to_json_string"):
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from . import simulator
+
+    value = getattr(simulator, name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()).union(__all__))
+
 
 __all__ = [
+    "PrimeIndex",
+    "CoverageError",
+    "IndexDataError",
     "resolve",
     "forecast",
     "between",

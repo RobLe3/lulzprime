@@ -4,5 +4,7 @@
 - **A3 · packaging:** The archive reports duplicate CLI files in a prior wheel. Neither is in the source tree. Both fresh install methods passed the inventory check. Synthetic extra files were rejected. The original build cause is unknown.
 - **A3 · documentation:** Corrected unsupported auto mode, parallel batch and timing claims in the README and Parts 2 and 6. Other historical benchmark statements are not candidate evidence.
 - **B0 · memory:** On M3 Max, neither eager prototype passed the 25,000,000-byte budget in six runs each. The [bounded follow-up](../benchmarks/results/offset8_feasibility.md) fit locally but was slower than eager bytes. No supported index yet.
-- **A3 · release gate open:** Native Linux x86-64 and the complete macOS version matrix still need CI evidence. The available local Docker engine is Linux arm64, not x86-64. Do not infer native x86-64 results from it.
-- **B1 · API-CHANGE-PROPOSAL:** [ADR 0006](adr/0006-optional-index.md) proposes explicit handles and strict misses. No public API change in 0.2.1.
+- **A3 · resolved:** [20/20 CI jobs](milestones.md) after retrying two unassigned macOS jobs. No patch release has been published.
+- **B0 · resolved:** The first Linux cache measurements included the sieve launcher's resident footprint. [Isolated replay](../benchmarks/results/offset8_feasibility.md) removed this confounder.
+- **B1 · decision:** [ADR 0006](adr/0006-optional-index.md) adopts explicit handles and strict misses in development. No public API change in 0.2.1.
+- **B3/B5 · open:** Qualify the installed public handle, including verification and fallback. The prototype alone cannot establish the memory or performance envelope.

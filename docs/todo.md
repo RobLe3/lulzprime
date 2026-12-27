@@ -4,9 +4,9 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 
 ## Work now
 
-1. **A3 · 0.2.1:** Verify the pushed milestone branch and inspect its GitHub CI matrix. Check each interpreter and architecture, not just the aggregate status. Reproduce and repair any failures. Retain the successful local source, wheel and source-distribution evidence. Do not treat Linux arm64 as x86-64.
-2. **B0 · 0.3.0:** Repeat the [reader and cache experiments](../benchmarks/README.md) with the verified research fixture on authorized native Linux x86-64. Do not upload the archive to CI. If the fixture is unavailable there, separate the ordinary package checks from the private-data experiment. Require 6/6 in-budget peaks per claimed profile and zero mismatches.
-3. **B1 preparation while waiting:** Draft the versioned profile schema and tiny valid and corrupted test vectors for [ADR 0006](adr/0006-optional-index.md). Include an invalid profile, wrong lengths and a payload change with a recalculated CRC. Verify that a valid fixture succeeds and each invalid fixture fails. Keep this independent of the patch. Record the production format decision only after its prerequisites.
+1. **B3/B5:** Measure the installed LPXI handle on the two native targets, including six independent process peaks per configuration and exact 1,024-item reference batches. Record each failure rather than averaging across platforms.
+2. **B5:** Verify the data-only wheel, core-only use, CLI diagnostics, optional installation, removal, rollback and performance controls. Run the full source and installed suites before accepting.
+3. **C1 preparation:** Check the independent bitmap reconstruction and directory vectors. Do not mark the dependent milestone accepted before B5.
 
 ## Continue without a new planning request
 

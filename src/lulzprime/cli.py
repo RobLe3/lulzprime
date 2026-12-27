@@ -138,6 +138,33 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_index(args: argparse.Namespace) -> int:
+    """Resolve a batch and report the active bounds and routing."""
+    import json
+
+    from .index import PrimeIndex
+
+    try:
+        with PrimeIndex.open(profile=args.profile, path=args.path, on_miss=args.on_miss) as index:
+            values = index.resolve_many(args.ranks)
+            print(
+                json.dumps(
+                    {
+                        "profile": index.profile,
+                        "max_rank": index.max_rank,
+                        "max_integer": index.max_integer,
+                        "on_miss": index.on_miss,
+                        "misses": sum(n > index.max_rank for n in args.ranks),
+                        "values": values,
+                    }
+                )
+            )
+        return 0
+    except (ValueError, OSError) as exc:
+        print(f"Index error: {exc}", file=sys.stderr)
+        return 1
+
+
 def main() -> int:
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
@@ -183,9 +210,16 @@ def main() -> int:
         help="Export results to JSON file",
     )
 
+    indexed = subparsers.add_parser("index", help="Resolve ranks using verified local data")
+    indexed.add_argument("ranks", nargs="+", type=int)
+    indexed.add_argument("--path")
+    indexed.add_argument("--profile", default="offset8")
+    indexed.add_argument("--on-miss", choices=("raise", "classic"), default="raise")
     args = parser.parse_args()
 
     # Dispatch
+    if args.command == "index":
+        return cmd_index(args)
     if args.command == "resolve":
         return cmd_resolve(args)
     elif args.command == "pi":

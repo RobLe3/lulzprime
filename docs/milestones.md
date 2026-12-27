@@ -20,3 +20,65 @@
 The [memory comparison](../benchmarks/results/offset8_feasibility.md) checked three ways to access the fixture. The bounded reader fit the observed budgets at the cost of slower batches. Native Linux x86-64 and final public API measurements remain open.
 
 A [separate holdout](../benchmarks/results/offset8_feasibility.md#holdout) found that selective caching helped clustered and duplicate-heavy batches, not uniformly distributed requests. No cache was added to the library.
+
+## A3 · 0.2.1.dev0 · qualified patch
+
+[27faefa, run 52170925544](https://github.com/RobLe3/lulzprime/actions/runs/52170925544)
+finished 20/20 after retrying two unassigned macOS source jobs. Checked each
+job log: CPython 3.10–3.14 on Linux x86-64 and macOS arm64 each passed 280/280
+in source, wheel and sdist installs. Each installed environment verified all
+16 modules. No tag or publication.
+
+## B0 · 0.3.0 reader choice
+
+[ef97124, corrected Linux replay](../benchmarks/results/offset8_feasibility.md#linux-replay-and-measurement-control--b0):
+5/5 jobs, zero incorrect batches. Adopt positional reads for the development
+handle. Neither eager loading nor mapping passed the shared memory gate.
+
+## B1–B4 · 0.3.0.dev0 · local implementation
+
+27 December 2026, macOS arm64, CPython 3.12.8. See [ADR 0006](adr/0006-optional-index.md)
+and [the format and digest](INDEX.md). Two runs of
+`PYTHONPATH=src python -m tools.build_index DIR` in different empty directories
+produced identical tables and JSON (recursive diff). Each verified all
+8,000,000 ranks against a full odd-only sieve, including both sides of every
+block boundary. First signed base −427, largest correction 226. The handle
+and CLI returned 2, 131, 137, 15,485,863 and 141,650,939 at ranks 1, 32, 33,
+1,000,000 and 8,000,000.
+
+`pytest -q tests/test_index*.py`: 19/19 passed. Validated tiny positive and
+negative vectors, forged CRC, invalid lengths and headers, writer interruption,
+read-only data, file changes, concurrent reads and close, direct dispatch and
+the specified distinct-miss example. Await final installed reader measurements
+and package qualification before accepting B3 and dependent items.
+
+## B3–B5 · installed reader and optional data · local
+
+M3 Max, 27 December 2026. Clean 0.3.0.dev0 source, wheel and sdist installs
+each passed **302/302** on 3.12.8; source coverage 86.85%. Both installed
+environments matched all 18 modules. Black, Ruff and mypy passed. Builds of
+the data-only wheel from both independent outputs were byte-identical:
+6,276,628 bytes, SHA-256 `ce13bb362c24accee4db59a262c8a0a1a6a2ab1356dad998b323514abb2882f0`.
+Verified offline install, missing data rejection, CLI results and classic
+resolution after removal in all four environments. Also ran the CI script
+`bash tools/qualify_index.sh ABSOLUTE_VENV_PYTHON NEW_DIRECTORY` on 3.12.8.
+
+[Installed reader probe](../benchmarks/installed_index.py): each cell is the
+maximum whole-process RSS in bytes over six new installed-wheel interpreters.
+All 6/6 in every cell passed. Each process checked five 1,024-rank batches
+against an independent sieve (ordered, shuffled, uniform, duplicates, edges).
+The test alternated installed and file access, rotating the batch order.
+
+| CPython | Installed data | Explicit file |
+|---|---:|---:|
+| 3.10.22 | 17,809,408 | 17,760,256 |
+| 3.11.15 | 20,316,160 | 20,267,008 |
+| 3.12.8 | 18,644,992 | 18,907,136 |
+| 3.13.13 | 21,069,824 | 21,004,288 |
+
+The reader groups tightly clustered requests into two bounded reads; it
+deduplicates dispersed requests within one batch. Simulator imports stay
+off the navigation path. See the [earlier controls](../benchmarks/results/offset8_feasibility.md).
+These are memory checks, not a performance comparison. Cross-platform
+verification and the paired studies remain open. This branch builds on the
+patch at 27faefa and the reader study at ef97124, neither merged nor tagged.

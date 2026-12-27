@@ -76,3 +76,22 @@ A local repeat on CPython 3.12.8 arm64 with the new launcher checked all
 18 single-batch trials and 8,064 cache trial batches using
 `python benchmarks/replay_offset8.py`. Recheck Linux before crediting the
 cache memory results.
+
+[Corrected replay 52173201372](https://github.com/RobLe3/lulzprime/actions/runs/52173201372)
+at ef97124 passed all five native Linux x86-64 jobs. Each interpreter checked
+the LPB1 identity, 18 single-batch trials and 8,064 cache trial batches. The
+table reports the maximum of six independent memory runs and the worst
+selective maximum across four holdouts. Every positional and selective
+condition below passed 6/6; eager and mapped controls each passed 0/6.
+
+| CPython | Positional peak (bytes) | Selective peak (bytes) | Positional median (ms/1,024) |
+|---|---:|---:|---:|
+| 3.10 | 17,530,880 | 17,920,000 | 1.221 |
+| 3.11 | 18,784,256 | 19,066,880 | 1.453 |
+| 3.12 | 19,767,296 | 20,164,608 | 0.981 |
+| 3.13 | 19,525,632 | 19,685,376 | 1.205 |
+| 3.14 | 20,013,056 | 20,430,848 | 1.133 |
+
+This resolves B0. Start with positional reads and batch-local duplicate
+reuse. Do not promise that the public handle, verification or new package
+has the same memory footprint. Measure them separately.

@@ -1,18 +1,18 @@
 # ADR 0006: Explicit local index for repeated exact rank queries
 
-**Status:** Proposed, 27 December 2026. No API or production format has been adopted.
+**Status:** Accepted for 0.3.0 development, 27 December 2026. Platform qualification remains separate.
 
 **Applies to:** 0.3.0 B1, following patch qualification and the B0 memory comparison.
 
-## Decision to make
+## Context
 
 Should LULZprime offer a separately installed table for repeated lookups? The classic resolver needs no precomputed data. An index trades storage, validation time and peak memory for less work on each covered query. Whether that trade is worthwhile depends on how long callers reuse an open handle.
 
-## Proposed contract
+## Decision
 
-Keep the existing functions unchanged. Add an explicit read-only handle in a future feature release. Opening it must be a deliberate operation, never a side effect of importing the package, resolving one rank or installing the core.
+Keep the existing functions unchanged. Add an explicit read-only handle with strict misses by default. See the [LPXI v1 contract](../INDEX.md). Opening it must be a deliberate operation, never a side effect of importing the package, resolving one rank or installing the core.
 
-| Event | Proposed observable behaviour |
+| Event | Observable behaviour |
 |---|---|
 | Open an approved profile or identical local file | Verify identity, size, compatible versions and digest before returning a usable handle. Report the profile and rank range. |
 | Open missing, incompatible or damaged data | Raise a specific error. Do not fetch, regenerate or silently use classic resolution. |
@@ -37,8 +37,9 @@ For a file-backed reader, validation at open does not prove that the bytes remai
 - **Read-only mapping:** opening was not the main problem. Access to widely spaced ranks raised peak resident memory beyond the limit.
 - **Positional reads:** met the exploratory memory target in each macOS configuration but used two file reads per ordinary rank. The [measured batch penalty](../../benchmarks/results/offset8_feasibility.md) makes speed relative to gap summation an open question.
 
-The [cache holdout](../../benchmarks/results/offset8_feasibility.md#holdout) favoured selective reuse for clusters and duplicates but exposed a small uniform-input penalty. Repeat on native Linux x86-64 before choosing a policy. Include the old gap reader and classic resolution where feasible. Treat cache size as part of the total process budget. Require independent correctness and memory passes per interpreter and workload. If neither candidate meets the budget and improves the target workload, retain the classic API and postpone the index rather than moving the threshold.
-
-## Before acceptance
-
-Record native Linux x86-64 results, select the supported platform matrix, decide whether local files can meet the integrity contract and confirm the default miss policy. Agree on the new public API before exporting it. No data release, new dependency or native implementation follows automatically from this proposal.
+The [two-platform study](../../benchmarks/results/offset8_feasibility.md) supports
+positional reads with batch-local reuse of duplicates. Do not retain decoded
+pages between calls. Use a digest pinned in the core and immutable local files.
+Reject detectable in-place edits. A strict default avoids silently starting an
+expensive classic query or masking unexpected coverage. Revisit support if the
+final installed handle misses a memory or performance gate.

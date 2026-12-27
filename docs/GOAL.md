@@ -39,7 +39,7 @@ The ZIP's `04-Backlog.csv` defines 17 items. The 12 required items lead to F1. D
 
 During active work, post a brief dashboard **in this chat every 15 minutes**. Use Berlin local time. No Mac monitor, background scheduler or hourly substitute. Report what changed, current work, passed/total and percentage per active domain, tests and platform, blockers, and the next action. When there is no progress, say why. A dashboard is not a request to stop.
 
-- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1 and A2 are verified locally at the initial handoff: **2/12 (16.7%)**. A3 is open. Report optional items separately; never count a deferral as a shipped feature.
+- **Overall 1.0 progress:** count fully accepted required IDs out of 12. A1–A3 and B1–B2 are accepted: **5/12 (41.7%)**. B4 depends on B3 even if its own checks pass. Report optional items separately; never count a deferral as a shipped feature.
 - **Domain progress:** count checked boxes divided by all boxes in that domain. Each counts once, not as a measure of effort, time or confidence. For example, 19/20 is 95% of the patch checks, not 95% of 1.0. Keep B0 separate from B1–B5. Do not average milestone percentages.
 - Mark a check complete only with evidence in [milestones.md](milestones.md) or a linked report. Reopen a check if a regression invalidates it. Record the version or revision, environment, commands, results, limitations and relevant artifact identifiers. Keep proposed, implemented, locally tested, qualified and released states distinct.
 
@@ -73,7 +73,7 @@ During active work, post a brief dashboard **in this chat every 15 minutes**. Us
 - [x] Pass formatting and lint checks.
 - [x] Pass static typing.
 - [x] Pass the project coverage threshold (>80%).
-- [ ] Verify supported Python versions on Linux x86-64 and macOS arm64 with recorded results.
+- [x] Verify supported Python versions on Linux x86-64 and macOS arm64 with recorded results.
 
 ## 0.3.0 · B0: measure reader feasibility
 
@@ -83,38 +83,38 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 - [x] Compare ordinary and deferred process-pool imports in isolated source trees.
 - [x] Compare bytes, read-only mapping and positional reads in fresh processes.
 - [x] Repeat on the rebuilt macOS wheels and report headroom and batch cost per interpreter.
-- [ ] Repeat on native Linux x86-64 before recommending a shared implementation.
+- [x] Repeat on native Linux x86-64 before recommending a shared implementation.
 
 ## 0.3.0 · Exact Python index for repeated queries
 
 ### B1 · Specify the contract
 
-- [ ] Resolve [ADR 0006](adr/0006-optional-index.md). Specify `PrimeIndex.open`, optional profile or verified file, `resolve`, `resolve_many`, metadata, errors, close semantics and both miss policies. Decide the default explicitly; strict misses are proposed.
-- [ ] Write a versioned production format specification and compatible-reader matrix. Treat LPB1 as a research fixture. Include identifiers, byte order, signedness, widths, recipe, block size, rank and integer bounds, section lengths, exact file size and digest provenance.
-- [ ] Provide small valid and invalid fixtures. Reject unknown versions, impossible lengths, arithmetic overflow, swapped records, truncation, appended data and modified data with a recomputed CRC. Verify against a trusted SHA-256 manifest independent of the supplied file. Specify how to handle mutation during use.
+- [x] Resolve [ADR 0006](adr/0006-optional-index.md). Specify `PrimeIndex.open`, optional profile or verified file, `resolve`, `resolve_many`, metadata, errors, close semantics and both miss policies. Decide the default explicitly; strict misses are proposed.
+- [x] Write a versioned production format specification and compatible-reader matrix. Treat LPB1 as a research fixture. Include identifiers, byte order, signedness, widths, recipe, block size, rank and integer bounds, section lengths, exact file size and digest provenance.
+- [x] Provide small valid and invalid fixtures. Reject unknown versions, impossible lengths, arithmetic overflow, swapped records, truncation, appended data and modified data with a recomputed CRC. Verify against a trusted SHA-256 manifest independent of the supplied file. Specify how to handle mutation during use.
 
 ### B2 · Generate exact, reproducible data
 
-- [ ] Implement a standard-library offline builder under `tools/` for `offset8`. Follow the [codec invariants](RELEASE_PLAN.md): 250,000 signed bases, blocks of 32, 8,000,000 unsigned corrections, rank 1 handled separately. Reject overflow and parity violations.
-- [ ] Produce identical files and manifests in two clean builds. Verify staged files before atomic replacement. Simulate an interrupted write and demonstrate that the previous valid data remain usable.
-- [ ] Decode and compare **8,000,000/8,000,000** answers against an independent sieve. Verify block boundaries, first base −427, maximum correction 226, rank 1,000,000 → 15,485,863 and rank 8,000,000 → 141,650,939. Replaying the archived table alone does not pass B2.
+- [x] Implement a standard-library offline builder under `tools/` for `offset8`. Follow the [codec invariants](RELEASE_PLAN.md): 250,000 signed bases, blocks of 32, 8,000,000 unsigned corrections, rank 1 handled separately. Reject overflow and parity violations.
+- [x] Produce identical files and manifests in two clean builds. Verify staged files before atomic replacement. Simulate an interrupted write and demonstrate that the previous valid data remain usable.
+- [x] Decode and compare **8,000,000/8,000,000** answers against an independent sieve. Verify block boundaries, first base −427, maximum correction 226, rank 1,000,000 → 15,485,863 and rank 8,000,000 → 141,650,939. Replaying the archived table alone does not pass B2.
 
 ### B3 · Implement the reader
 
-- [ ] Add Python codecs and a read-only, context-managed handle in `src/lulzprime/index.py`. Export it only after the API decision. Open and verify one selected profile per handle. No implicit download, build, load or global table cache.
-- [ ] Exercise missing data, damaged files, read-only media, incompatible versions, simultaneous reads, closing during a read, repeated close, use after close and replacement of an open file. Demonstrate a valid open as well as each rejection.
+- [x] Add Python codecs and a read-only, context-managed handle in `src/lulzprime/index.py`. Export it only after the API decision. Open and verify one selected profile per handle. No implicit download, build, load or global table cache.
+- [x] Exercise missing data, damaged files, read-only media, incompatible versions, simultaneous reads, closing during a read, repeated close, use after close and replacement of an open file. Demonstrate a valid open as well as each rejection.
 - [ ] Compare bounded positional reads with eager loading, mapping and selective reuse. Use [the local results](../benchmarks/results/offset8_feasibility.md) as hypotheses, not a production decision. Measure the final handle, including verification and its actual memory overhead.
 
 ### B4 · Route scalar and batch calls
 
-- [ ] Covered ranks use direct decoding with zero forecasts, global counts, primality checks or classic resolver calls. Keep the existing top-level functions independent of installed data.
-- [ ] Validate the entire iterable before doing work. Preserve one-based ranks, error types, zero-based error positions, input order and duplicates. Test empty inputs, generators, booleans, huge integers, invalid final items, shuffled and boundary requests.
-- [ ] Only valid ranks above coverage may use `on_miss="classic"`. Send distinct misses to one classic batch call. In a 10-rank fixture, `[10,11,1,11,12]` must call classic once with `[11,12]` and return `[29,31,2,31,37]`. Strict mode raises without fallback. Corruption and failed opens always raise.
+- [x] Covered ranks use direct decoding with zero forecasts, global counts, primality checks or classic resolver calls. Keep the existing top-level functions independent of installed data.
+- [x] Validate the entire iterable before doing work. Preserve one-based ranks, error types, zero-based error positions, input order and duplicates. Test empty inputs, generators, booleans, huge integers, invalid final items, shuffled and boundary requests.
+- [x] Only valid ranks above coverage may use `on_miss="classic"`. Send distinct misses to one classic batch call. In a 10-rank fixture, `[10,11,1,11,12]` must call classic once with `[11,12]` and return `[29,31,2,31,37]`. Strict mode raises without fallback. Corruption and failed opens always raise.
 
 ### B5 · Package and qualify
 
-- [ ] Build an optional, versioned data wheel with only the primary table and support equivalent verified local bytes. Keep the core dependency-free. Check fresh installs with and without data, offline use and removal.
-- [ ] Document Python and CLI usage, diagnostics, covered ranks, valid integer bounds, fallback cost, profile identity, lifecycle and recovery. Confirm examples against installed artifacts.
+- [x] Build an optional, versioned data wheel with only the primary table and support equivalent verified local bytes. Keep the core dependency-free. Check fresh installs with and without data, offline use and removal.
+- [x] Document Python and CLI usage, diagnostics, covered ranks, valid integer bounds, fallback cost, profile identity, lifecycle and recovery. Confirm examples against installed artifacts.
 - [ ] Pass the shared qualification rules below on each claimed target. Measure the public API against classic lookup, the previous gap index and relevant controls. Report cold cost, repeated-use benefit and break-even. Do not silently narrow the promised 8M scope if a platform misses.
 
 ## 0.4.0 · Compact membership and rank lookup

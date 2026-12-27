@@ -1,0 +1,2 @@
+include tools/build_index.py tools/data_wheel.py tools/check_install.py
+include docs/INDEX.md

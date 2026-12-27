@@ -27,9 +27,9 @@ jobs:
       - run: python -m pytest -q --cov=lulzprime --cov-report=term --cov-fail-under=80.01
       - if: matrix.python == '3.12' && matrix.os == 'ubuntu-latest'
         run: |
-          python -m mypy src/lulzprime
-          python -m black --check src tests tools/check_install.py
-          python -m ruff check src tests tools/check_install.py
+          python -m mypy src/lulzprime tools/check_install.py tools/build_index.py tools/data_wheel.py benchmarks/installed_index.py
+          python -m black --check src tests tools/check_install.py tools/build_index.py tools/data_wheel.py benchmarks/installed_index.py
+          python -m ruff check src tests tools/check_install.py tools/build_index.py tools/data_wheel.py benchmarks/installed_index.py
 
   artifacts:
     runs-on: ${{ matrix.os }}
@@ -65,3 +65,13 @@ jobs:
             "$py" -m pip install pytest
             "$py" -I -m pytest -q --import-mode=importlib "$GITHUB_WORKSPACE/tests"
           done
+      - name: Verify the optional index independently of the source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          envdir="$(mktemp -d)"
+          python -m venv "$envdir"
+          py="$envdir/bin/python"
+          "$py" -I -m pip install --no-index --no-deps "$GITHUB_WORKSPACE"/dist/*.whl
+          bash "$GITHUB_WORKSPACE/tools/qualify_index.sh" "$py" "$envdir/data"

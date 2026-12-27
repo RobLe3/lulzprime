@@ -7,12 +7,17 @@ See docs/manual/part_5.md section 5.3 for canonical workflow.
 Canonical reference: https://roblemumin.com/library.html
 """
 
-from collections.abc import Callable
+from __future__ import annotations
 
-from .diagnostics import ResolveStats
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 from .forecast import forecast
 from .pi import pi
 from .primality import is_prime, next_prime, prev_prime
+
+if TYPE_CHECKING:
+    from .diagnostics import ResolveStats
 
 
 def resolve_internal(index: int) -> int:

@@ -1,0 +1,101 @@
+"""LPXI v1. All lengths and offsets are derived from known profiles, not input."""
+
+import os
+import stat
+import struct
+from typing import BinaryIO, NamedTuple
+
+HEADER = struct.Struct("<4sHH12I")
+I32 = struct.Struct("<i")
+
+
+class IndexDataError(ValueError):
+    """The selected file is incompatible, damaged or changed during use."""
+
+
+class Profile(NamedTuple):
+    name: str
+    kind: int
+    max_rank: int
+    max_integer: int
+    stride: int
+    slope: int
+    scale: int
+    entries: int
+    directory_bytes: int
+    data_bytes: int
+    sha256: str
+
+    @property
+    def length(self) -> int:
+        return HEADER.size + self.directory_bytes + self.data_bytes
+
+    @property
+    def filename(self) -> str:
+        return f"{self.name}-v1.lpx"
+
+    def header(self, crc: int) -> bytes:
+        return HEADER.pack(
+            b"LPXI",
+            1,
+            self.kind,
+            1,
+            1,
+            self.max_rank,
+            self.max_integer,
+            self.stride,
+            self.slope,
+            self.scale,
+            self.entries,
+            self.directory_bytes,
+            self.data_bytes,
+            crc,
+            0,
+        )
+
+
+OFFSET8 = Profile(
+    "offset8",
+    1,
+    8_000_000,
+    141_650_939,
+    32,
+    18,
+    2,
+    250_000,
+    1_000_000,
+    8_000_000,
+    "9205e4609387dfc1f2337654774e9ad38e88dba75d34d8a1684d06fc94a8b07c",
+)
+PROFILES = {OFFSET8.name: OFFSET8}
+
+
+def identity(stream: BinaryIO) -> tuple[int, int, int]:
+    """The open descriptor pins the inode. Fail closed on metadata changes."""
+    info = os.fstat(stream.fileno())
+    if not stat.S_ISREG(info.st_mode):
+        raise IndexDataError("Expected a regular index file")
+    return info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def verify(stream: BinaryIO, spec: Profile) -> tuple[int, int, int]:
+    """Check the exact bytes before returning an identity for subsequent reads."""
+    import hashlib
+    import zlib
+
+    before = identity(stream)
+    if before[0] != spec.length:
+        raise IndexDataError("Incorrect index length")
+    header = stream.read(HEADER.size)
+    if len(header) != HEADER.size or header != spec.header(HEADER.unpack(header)[-2]):
+        raise IndexDataError("Incompatible index header")
+    digest = hashlib.sha256(header)
+    crc = 0
+    while block := stream.read(65536):
+        crc = zlib.crc32(block, crc)
+        digest.update(block)
+    if crc != HEADER.unpack(header)[-2] or digest.hexdigest() != spec.sha256:
+        raise IndexDataError("Index integrity check failed")
+    if identity(stream) != before:
+        raise IndexDataError("Index changed during validation")
+    return before

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.3.0 development
+
+- Add explicit `PrimeIndex.open`, strict coverage errors and optional classic
+  fallback. Existing functions still work without data.
+- Build and verify LPXI v1 offset8 offline. Qualification is in progress.
+  The core contains no table.
+
 ### 0.2.1 development
 
 - Read the Meissel enable flag and count threshold on each dispatch. The
