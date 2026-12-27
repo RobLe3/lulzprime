@@ -1,0 +1,60 @@
+name: LPXI 2 offline rebuild
+on:
+  push:
+    branches: ["exp/1.1.0-map-regeneration"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [reach4, reach100]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install core and verify isolated tests
+        run: |
+          set -euo pipefail
+          python -m pip install . pytest
+          cd "$RUNNER_TEMP"
+          python -I -c "import platform as p; print(p.platform(), p.machine()); assert p.machine() == 'x86_64'"
+          python -I -m pytest --import-mode=importlib -q "$GITHUB_WORKSPACE/tests" "$GITHUB_WORKSPACE/experiments/gps9"
+      - name: Build public controls outside the checkout
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --branch v9.1 https://github.com/kimwalisch/primecount.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = 3933e97981319503b62d86cce3ebe8127fda0c21
+          cmake -S upstream -B controls -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON \
+            -DBUILD_PRIMECOUNT=OFF -DWITH_MULTIARCH=OFF
+          cmake --build controls --parallel 2
+          c++ -Wall -Wextra -Werror -O3 -std=c++17 -Iupstream/lib/primesieve/include \
+            "$GITHUB_WORKSPACE/experiments/gps9/waypoints.cpp" -o waypoints \
+            -Lcontrols/lib/primesieve -lprimesieve -Wl,-rpath,"$PWD/controls/lib/primesieve"
+      - name: Regenerate and verify the full file
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          time python -I -B "$GITHUB_WORKSPACE/experiments/gps9/regenerate.py" "$PROFILE" ./waypoints sample.lpx
+          sha256sum sample.lpx
+      - name: Compare with independent public primecount samples
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python -I "$GITHUB_WORKSPACE/experiments/gps9/reference.py" "$PROFILE" "$PWD/controls/libprimecount.so" independent.csv
+          python -I -B "$GITHUB_WORKSPACE/experiments/gps9/wide_probe.py" "$PROFILE" sample.lpx independent.csv

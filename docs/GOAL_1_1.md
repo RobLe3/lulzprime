@@ -150,3 +150,19 @@ See the draft for the separate format, limits and recovery requirements.
 Next: finish the large workload, per-profile memory probes and native
 x86-64 checks. Do not select a default until the full decision gates
 are met. Requalify all proposed capabilities against the eventual 1.0.
+
+## 28 December · generation and memory
+
+The [wide-reader tests](https://github.com/RobLe3/lulzprime/actions/runs/52185861579)
+at aabc74a passed 343/343 on each of five Linux x86-64 interpreters.
+The 150/150 memory trials there (maximum 19,075,072 bytes) measured
+sparse10 pages, **not** the wide files.
+
+New files in experiments/gps9: waypoints.cpp, regenerate.py, reference.py
+and test_regenerate.py. The separate map-regeneration workflow checks
+both profiles from source without uploading any archive material.
+Local installed regression suite: 351/351 per Python 3.10–3.14.
+The [full rebuild and memory table](LPXI2_EXPERIMENT.md) records
+7,428,096 marker round trips, 2,048 new rank checks and 12/12 local
+wide memory passes. No stable API or package change. Check the hosted
+rebuilds, finish the paired cache trials and account for retained state.

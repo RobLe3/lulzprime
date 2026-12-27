@@ -74,3 +74,45 @@ encodings, and creates a new hard link without replacing an existing
 name. Filesystems without hard-link support will fail. This does not
 guarantee crash durability of a directory entry. Keep previous files
 untouched until the selected replacement passes validation.
+
+## Regeneration without GPS9 input
+
+The offline control in [map-regeneration.yml](../.github/workflows/map-regeneration.yml)
+pins the primecount 9.1 source commit and builds its bundled primesieve
+12.18. Neither is a runtime dependency. Follow its build steps in an
+empty scratch directory. From this checkout with an installed core:
+
+```sh
+profile=reach4  # repeat with reach100
+python -I -B experiments/gps9/regenerate.py "$profile" "$work/waypoints" "$work/$profile.lpx"
+python -I -B experiments/gps9/reference.py "$profile" "$library" "$work/$profile.csv"
+python -I -B experiments/gps9/wide_probe.py "$profile" "$work/$profile.lpx" "$work/$profile.csv"
+```
+
+Set library to the absolute path of the new libprimecount.so or
+libprimecount.dylib. The C++ control enumerates primes once from 2
+without using archived markers or sharded starting ranks. The Python
+builder checks order, parity, representability and round-trip equality
+for **every** marker, then checks the exact length and pinned digest
+before linking a new name. The enumeration uses the same upstream sieve
+as the original builder. Agreement rules out many implementation errors,
+not shared upstream errors. The independent single-thread nth-prime API
+is a separate sample check run outside the memory workers.
+
+## M3 Max, CPython 3.12.8 · 28 December 2026
+
+Both single-stream builds matched the conversions byte for byte. All
+1,024 new public reference ranks per profile matched, including endpoints,
+ties, block boundaries and seeded random ranks. The six fresh readers
+below instead used the recorded 1,024 distinct full-range ranks in rotated
+order. First lookup is rank 1,000,000. Build is one elapsed run; other
+times are medians, RSS is the worst whole-process peak, not map size.
+
+| Profile | Build s | Import ms | Verified open ms | First µs | Batch of 1,024 s | Peak bytes | Below 25 MB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| reach4 | 16.53 | 13.72 | 8.63 | 385 | 6.230 | 20,463,616 | 6/6 |
+| reach100 | 473.59 | 13.94 | 26.89 | 625 | 70.150 | 21,905,408 | 6/6 |
+
+The wider map trades very substantial lookup time for reach. Keep both
+as explicit experiments. These trials do not qualify other platforms,
+interpreter versions, cache combinations or an installed data package.
