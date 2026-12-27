@@ -98,8 +98,9 @@ python -I -m lulzprime index 10 1 8000000
 ```
 
 The optional distribution `lulzprime-data-offset8` carries a single table
-and an empty package marker. Its own version (1.0.0.dev0) tracks data, not
-a LULZprime 1.0 release. To use the file without installing a data package,
+and an empty package marker. Its own version (1.0.0.dev1) tracks data, not
+a LULZprime 1.0 release. All three dev1 data wheels add the project notice
+without changing the verified LPXI bytes from dev0. To use the file without installing a data package,
 add `--path "$out/offset8-v1.lpx"` to the index command. Either way the
 JSON reports profile, max_rank, max_integer, on_miss, misses (including
 duplicates) and values `[29, 2, 141650939]`. Add `--on-miss classic` only if

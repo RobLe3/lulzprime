@@ -163,7 +163,7 @@ See the [reader measurements](../benchmarks/results/offset8_feasibility.md). Tra
 - [ ] Prepare version-consistent core and optional artifacts, reproducible manifests, release notes, user guide, profile selection examples, migration and rollback instructions, dependency notices and a completed [release checklist](../tools/release_checklist.md) through the pre-publication stage.
 - [ ] Deliver the candidate for owner review with a concise account of what passed, what remains experimental, what was deferred and how to reproduce the result. Report **candidate ready** only after all required gates pass. Do not describe it as published without actual publication evidence.
 
-The [migration rehearsal](MIGRATION.md) currently targets 0.5.0.dev0. Repeat it against the actual candidate before release review.
+The [migration rehearsal](MIGRATION.md) has run locally through 0.5.0.dev1. Repeat it and the [paired clean builds](ARTIFACTS.md) against the actual candidate before release review.
 
 ## Shared qualification rules
 

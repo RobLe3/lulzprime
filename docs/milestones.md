@@ -244,3 +244,25 @@ offline memory](../benchmarks/results/index_cost.md). The [Linux bitmap
 study](../benchmarks/results/bitmap_study.md) at e34d746 passed all five
 sizes. Local sparse testing now covers four sizes, 39,936 checked rows.
 Neither result closes the pending hosted macOS runs.
+
+## F1 preparation · paired builds, core 0.5.0.dev1 and data 1.0.0.dev1
+
+On 27 December 2026 a new packaging test failed against the earlier data
+wheel: no project notice was present. The revised wheel passed, including
+reproducibility and refusal to overwrite a different existing file. All
+three LPXI digests are unchanged. The core sdist includes verify_ranks.py.
+
+Two exports of the staged tree on macOS arm64 (CPython 3.12.8) matched
+on all ten deterministic outputs and the source archive member digest.
+The compressed sdist digests differed. The [report procedure](ARTIFACTS.md)
+retains both. Six separate mutations of disposable copies were rejected:
+wrong manifest, changed notice, wrong RECORD, extra module, truncated
+table and unrecognized wheel. The unchanged set passed before and after.
+
+Local M3 Max: **317/317** in each of 15 combinations (source, wheel and
+sdist across 3.10.22, 3.11.15, 3.12.8, 3.13.13 and 3.14.4). All ten
+installed runs matched 19 source modules. On each wheel installation
+the three new data wheels coexisted and returned both endpoints. No
+simultaneous-handle memory claim. Black, Ruff and mypy passed. The
+[Linux cost breakdown](../benchmarks/results/index_cost.md) at 34c10f5
+passed all 18 reader processes with the previous data packaging.

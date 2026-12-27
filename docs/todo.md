@@ -8,6 +8,7 @@ Follow [the standing goal](GOAL.md). This is the working queue, not a second def
 2. **C1–C2:** Check the installed bitmap and rank CI matrix. Verify the five-size hosted study against the local results. Do not accept C1 ahead of B5.
 3. **D1:** Check the hosted sparse10 matrix and the five-size public primesieve comparison. Complete the local 16,384 stress case, compare all five sizes by architecture and check the separate builder/reader costs. Investigate scattered-input cost without weakening exactness.
 4. **F1 preparation:** Check the hosted [recovery rehearsal](MIGRATION.md), then repeat it against the eventual candidate. Check 0.5.0.dev1 hosted compatibility and FIFO controls, then review the release checklist before freezing the API.
+5. **F1 packaging:** Repeat [paired clean builds](ARTIFACTS.md) on the candidate commit. Match all ten deterministic files and the sdist member inventory, then test the exact selected archive and record its own SHA-256.
 
 ## Continue without a new planning request
 

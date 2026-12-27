@@ -72,6 +72,7 @@ Pre-release verification checklist for LULZprime releases.
 
 ### 10a. Index data and recovery before tagging
 
+- [ ] Compare [two staged builds](../docs/ARTIFACTS.md) and retain the exact SHA-256 values of the selected artifacts. Confirm the full project notice in every wheel.
 - [ ] Verify each profile independently from the final installed reader. Check file identity, all rank answers and invalid files against the [contract](../docs/INDEX.md).
 - [ ] Repeat the [upgrade rehearsal](../docs/MIGRATION.md) on the candidate. Verify data removal, old-reader behavior, incompatible versions, interrupted staging and exact rollback.
 - [ ] Confirm 6/6 process peaks under 25,000,000 bytes for each supported profile, platform and interpreter. Separate stress and fallback results.

@@ -10,9 +10,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from lulzprime._index_format import PROFILES, Profile, verify
 
+DATA_VERSION = "1.0.0.dev1"  # LPXI v1, recipe 1. Independent of the reader version.
+
 
 def package(source: Path, destination: Path, profile: Profile) -> Path:
-    version = "1.0.0.dev0"  # LPXI v1, recipe 1. Independent of the reader version.
+    version = DATA_VERSION
     name = f"lulzprime_data_{profile.name}"
     stem = f"{name}-{version}"
     info = f"{stem}.dist-info"
@@ -29,11 +31,13 @@ def package(source: Path, destination: Path, profile: Profile) -> Path:
         f"{name}/__init__.py": b"",
         f"{name}/{profile.filename}": data,
         f"{info}/METADATA": (
-            "Metadata-Version: 2.1\n"
+            "Metadata-Version: 2.4\n"
             f"Name: {name.replace('_', '-')}\nVersion: {version}\n"
             f"Summary: Optional LPXI v1 data for {profile.name}\n"
+            "License-Expression: MIT\nLicense-File: LICENSE\n"
             "Requires-Python: >=3.10\n\n"
         ).encode(),
+        f"{info}/licenses/LICENSE": (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes(),
         f"{info}/WHEEL": (
             b"Wheel-Version: 1.0\nGenerator: lulzprime\n"
             b"Root-Is-Purelib: true\nTag: py3-none-any\n"

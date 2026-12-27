@@ -111,6 +111,31 @@ def test_bitmap_verification(bitmap):
         builder.check_bitmap(directory, bits[:-1], spec)
 
 
+def test_data_wheel_contents_and_rebuild(bitmap, tmp_path):
+    import runpy
+    from zipfile import ZipFile
+
+    path, _ = bitmap
+    root = source.parents[1]
+    package = runpy.run_path(str(source.with_name("data_wheel.py")))["package"]
+    profile = builder.PROFILES["wheel32"]
+    first, second = [package(path, tmp_path / name, profile) for name in ("left", "right")]
+    assert first.read_bytes() == second.read_bytes()
+    with ZipFile(first) as wheel:
+        info = first.name.removesuffix("-py3-none-any.whl") + ".dist-info"
+        assert wheel.read(f"{info}/licenses/LICENSE") == (root / "LICENSE").read_bytes()
+        assert b"License-Expression: MIT\n" in wheel.read(f"{info}/METADATA")
+        assert wheel.read(f"lulzprime_data_wheel32/{profile.filename}") == path.read_bytes()
+        assert len(wheel.namelist()) == 6
+    first.write_bytes(b"keep existing contents")
+    with pytest.raises(FileExistsError):
+        package(path, first.parent, profile)
+    assert first.read_bytes() == b"keep existing contents"
+    path.write_bytes(b"damaged")
+    with pytest.raises(ValueError):
+        package(path, second.parent, profile)
+
+
 def test_bitmap_cli(bitmap, monkeypatch, capsys):
     import json
     import sys

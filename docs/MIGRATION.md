@@ -8,7 +8,7 @@ works without optional data. Every data profile is a separate choice.
 | 0.2.0 and 0.2.1.dev0 | Yes | No index API | No index API | No index API |
 | 0.3.0.dev0 | Yes | LPXI 1 | Reject | Reject |
 | 0.4.0.dev0 | Yes | LPXI 1 | LPXI 1 | Reject |
-| 0.5.0.dev0 | Yes | LPXI 1 | LPXI 1 | LPXI 1 |
+| 0.5.0.dev0 and 0.5.0.dev1 | Yes | LPXI 1 | LPXI 1 | LPXI 1 |
 
 A reader accepts only the exact profiles and digests listed in the [index
 contract](INDEX.md). A matching file extension, header or CRC alone is

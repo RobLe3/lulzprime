@@ -47,3 +47,22 @@ The 25,000,000-byte target applies to the installed one-profile
 In particular, the 78 KB sparse file still costs over 200 MB to build
 and check with this implementation. Use prebuilt data where construction
 is impractical.
+
+## Linux x86-64, CPython 3.12
+
+[Run 52179862027](https://github.com/RobLe3/lulzprime/actions/runs/52179862027)
+at 34c10f5 passed the same checks. In these two studies the data wheels
+were 1.0.0.dev0, before the packaging-only notice change. The file and
+wheel sizes agreed with the M3 Max results.
+
+| Profile | Generate ms | Write ms | Parity ms | Package ms | Builder peak bytes |
+|---|---:|---:|---:|---:|---:|
+| offset8 | 3,856 | 2.428 | 5,492 | 438 | 156,176,384 |
+| wheel32 | 4,037 | 1.459 | 4,567 | 587 | 149,475,328 |
+| sparse10 | 4,277 | 0.174 | 2,940 | 5 | 146,649,088 |
+
+| Profile | Import ms | Verified open ms | First hit µs | Warm batch µs | Second verification ms | Reader peak bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| offset8 | 13.341 | 11.264 | 26.28 | 251.24 | 8.799 | 17,723,392 |
+| wheel32 | 13.352 | 8.078 | 31.45 | 230.85 | 5.605 | 17,715,200 |
+| sparse10 | 13.368 | 3.367 | 595.17 | 904.44 | 0.126 | 17,719,296 |

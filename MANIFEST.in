@@ -1,2 +1,3 @@
 include tools/build_index.py tools/data_wheel.py tools/check_install.py
+include tools/verify_ranks.py
 include docs/INDEX.md

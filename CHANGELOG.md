@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 0.5.0 development
 
+- Package the project notice with each optional 1.0.0.dev1 data wheel.
+  The LPXI payloads are unchanged. Include the offline rank verifier
+  in the core source distribution.
+
 - dev1 restores lazy access to the diagnostics, gaps and simulator modules.
   On POSIX, the reader rejects a named pipe without waiting for a writer.
 
