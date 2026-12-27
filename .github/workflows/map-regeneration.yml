@@ -1,7 +1,7 @@
 name: LPXI 2 offline rebuild
 on:
   push:
-    branches: ["exp/1.1.0-map-regeneration"]
+    branches: ["exp/1.1.0-map-regeneration", "exp/1.1.0-wide-batches"]
   workflow_dispatch:
 
 permissions:
@@ -57,4 +57,15 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP"
           python -I "$GITHUB_WORKSPACE/experiments/gps9/reference.py" "$PROFILE" "$PWD/controls/libprimecount.so" independent.csv
-          python -I -B "$GITHUB_WORKSPACE/experiments/gps9/wide_probe.py" "$PROFILE" sample.lpx independent.csv
+          extra=()
+          if [[ "$GITHUB_REF_NAME" == "exp/1.1.0-wide-batches" ]]; then extra+=(--shared); fi
+          python -I -B "$GITHUB_WORKSPACE/experiments/gps9/wide_probe.py" "$PROFILE" sample.lpx independent.csv "${extra[@]}"
+      - name: Compare scalar-first and sharing within one batch
+        if: github.ref_name == 'exp/1.1.0-wide-batches'
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python -I -B "$GITHUB_WORKSPACE/experiments/gps9/wide_trial.py" "$PWD/trials" "$PROFILE" "$PWD/sample.lpx" "$PWD/controls/libprimecount.so"
+          cat trials/summary.csv

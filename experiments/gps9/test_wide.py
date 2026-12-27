@@ -136,3 +136,97 @@ def test_checked_widths():
         spec._replace(entries=1 << 62).header()
     with pytest.raises(IndexDataError):
         spec._replace(entries=1).header()
+
+
+def test_single_call_windows(tiny, monkeypatch):
+    spec, path, _, primes = tiny
+    cls = module["WideBatch"]
+    with cls.open(profile=spec.name, path=path, on_miss="classic") as reader:
+        # Exercise every offset including all ties and both block boundaries.
+        ranks = list(range(spec.limit, 0, -1))
+        assert reader.resolve_many(ranks) == primes[: spec.limit][::-1]
+        assert reader.resolve_many([1, True, 10, 2, 10, spec.limit + 1]) == [
+            2,
+            2,
+            29,
+            3,
+            29,
+            primes[spec.limit],
+        ]
+        assert reader.resolve_many([]) == []
+        with pytest.raises(ValueError, match="position 1"):
+            reader.resolve_many([spec.limit + 1, 0])
+        assert not hasattr(reader, "_pages")
+    with pytest.raises(ValueError, match="closed"):
+        reader.resolve_many([1])
+
+
+def test_window_crossing_and_directions(monkeypatch):
+    cls = module["WideBatch"]
+    spec = layouts["reach100"]
+    values = list(builder["independent"](1300000))
+    reader = object.__new__(cls)
+    reader._layout = spec
+    reader._divisors = module["factors"](1300000)
+    monkeypatch.setattr(reader, "_point", lambda i: values[i * spec.stride])
+    source = cls._fill.__globals__
+    probe = Mock(wraps=source["_windows"])
+    monkeypatch.setitem(source, "_windows", probe)
+    ranks = list(range(1, 2 * spec.stride + 2))
+    from random import Random
+
+    Random(155).shuffle(ranks)
+    result = {}
+    reader._fill(ranks + ranks, result)
+    assert [result[n] for n in ranks] == [values[n - 1] for n in ranks]
+    assert probe.call_count == 4
+    assert sorted(c.args[2] for c in probe.call_args_list) == [False, False, True, True]
+    reader._fill([3, 5], {})
+    assert probe.call_count == 5
+    monkeypatch.setitem(source, "_windows", lambda *args: iter(()))
+    with pytest.raises(IndexDataError):
+        reader._fill([2, 4], {})
+
+
+def test_close_and_integrity_during_batch(tiny, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    spec, path, _, primes = tiny
+    cls = module["WideBatch"]
+    reader = cls.open(profile=spec.name, path=path)
+    entered, release, closing = Event(), Event(), Event()
+    fill = reader._fill
+
+    def blocked(ranks, answers):
+        entered.set()
+        assert release.wait(5)
+        fill(ranks, answers)
+
+    def close():
+        closing.set()
+        reader.close()
+
+    monkeypatch.setattr(reader, "_fill", blocked)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        value = pool.submit(reader.resolve_many, [2, 3, 2])
+        try:
+            assert entered.wait(5)
+            finish = pool.submit(close)
+            assert closing.wait(5)
+            assert not finish.done()
+        finally:
+            release.set()
+        assert value.result(5) == [primes[1], primes[2], primes[1]]
+        finish.result(5)
+    assert reader.closed
+    with cls.open(profile=spec.name, path=path, on_miss="classic") as other:
+        original = other._fill
+
+        def truncate(ranks, answers):
+            original(ranks, answers)
+            path.write_bytes(b"partial")
+
+        monkeypatch.setattr(other, "_fill", truncate)
+        with pytest.raises(IndexDataError):
+            other.resolve_many([2, 3, 2])

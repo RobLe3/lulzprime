@@ -175,8 +175,9 @@ def factors(end: int) -> array[int]:
     return array("I", (2 * i + 1 for i in range(1, len(flags)) if flags[i]))
 
 
-def select(lo: int, hi: int, k: int, reverse: bool, primes: array[int]) -> int:
-    """Rank-select inside an open interval. Sieve bounded odd windows in either order."""
+def _windows(
+    lo: int, hi: int, reverse: bool, primes: array[int]
+) -> Iterator[tuple[int, bytearray]]:
     a = (lo + 1) // 2
     b = hi // 2
     while b > a:
@@ -190,6 +191,17 @@ def select(lo: int, hi: int, k: int, reverse: bool, primes: array[int]) -> int:
             j = max((p * p - first) // 2, (-start - (p + 1) // 2) % p)
             if j < size:
                 flags[j::p] = bytes(1 + (size - 1 - j) // p)
+        yield first, flags
+        if reverse:
+            b -= size
+        else:
+            a += size
+
+
+def select(lo: int, hi: int, k: int, reverse: bool, primes: array[int]) -> int:
+    """Rank-select inside an open interval. Sieve bounded odd windows in either order."""
+    for first, flags in _windows(lo, hi, reverse, primes):
+        size = len(flags)
         count = flags.count(1)
         if 1 <= k <= count:
             target = count + 1 - k if reverse else k
@@ -203,10 +215,6 @@ def select(lo: int, hi: int, k: int, reverse: bool, primes: array[int]) -> int:
                     right = mid
             return checked(first + 2 * left)
         k -= count
-        if reverse:
-            b -= size
-        else:
-            a += size
     raise IndexDataError("Exhausted verified interval")
 
 
@@ -300,11 +308,61 @@ class WideIndex(PrimeIndex):
             if misses and self.on_miss == "raise":
                 raise self._miss()
             answers = dict(zip(misses, batch.resolve_many(misses), strict=True)) if misses else {}
-            for n in ranks:
-                if n not in answers:
-                    answers[n] = self._hit(n)
+            self._fill(ranks, answers)
             self._check()
             return [answers[n] for n in ranks]
+
+    def _fill(self, ranks: list[int], answers: dict[int, int]) -> None:
+        for n in ranks:
+            if n not in answers:
+                answers[n] = self._hit(n)
+
+
+class WideBatch(WideIndex):
+    """Reuse bounded sieve windows only within a single validated call."""
+
+    def _fill(self, ranks: list[int], answers: dict[int, int]) -> None:
+        step = self._layout.stride
+        groups: dict[tuple[int, bool], list[int]] = {}
+        for n in dict.fromkeys(ranks):
+            if n in answers:
+                continue
+            i, j = divmod(n - 1, step)
+            if not j:
+                answers[n] = self._point(i)
+            else:
+                groups.setdefault((i, 2 * j > step), []).append(n)
+        for (i, reverse), group in groups.items():
+            if len(group) == 1:
+                answers[group[0]] = self._hit(group[0])
+                continue
+            group.sort(reverse=reverse)
+            anchor = 1 + (i + int(reverse)) * step
+            seen = 0
+            pos = 0
+            for first, flags in _windows(
+                self._point(i), self._point(i + 1), reverse, self._divisors
+            ):
+                stop = seen + flags.count(1)
+                if abs(group[pos] - anchor) > stop:
+                    seen = stop
+                    continue
+                at = len(flags) if reverse else -1
+                while pos < len(group) and abs(group[pos] - anchor) <= stop:
+                    rank = group[pos]
+                    target = abs(rank - anchor)
+                    while seen < target:
+                        at = flags.rfind(1, 0, at) if reverse else flags.find(1, at + 1)
+                        if at < 0:
+                            raise IndexDataError("Missing wide survivor")
+                        seen += 1
+                    answers[rank] = checked(first + 2 * at)
+                    pos += 1
+                if pos == len(group):
+                    break
+                seen = stop
+            if pos != len(group):
+                raise IndexDataError("Exhausted verified interval")
 
 
 if __name__ == "__main__":

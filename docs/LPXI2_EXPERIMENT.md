@@ -130,3 +130,50 @@ claim follows from the differences.
 |---|---:|---:|---:|---:|---:|---:|---:|
 | reach4 | 21.80 | 18.66 | 17.17 | 783 | 13.070 | 17,993,728 | 6/6 |
 | reach100 | 581.02 | 14.14 | 43.61 | 923 | 96.732 | 19,533,824 | 6/6 |
+
+## Sharing inside one validated call
+
+The scalar-first prototype already resolves duplicates only once, but
+otherwise starts a new sieve for each rank. WideBatch instead groups
+distinct non-anchor ranks by interval and direction. Ties still use the
+lower waypoint. It walks each required direction once, skipping entire
+odd-number windows when possible. A single rank still uses scalar
+selection. The reader restores input order after resolving the groups.
+Nothing survives the call except the original handle state. This uses
+temporary working memory, not an added persistent cache.
+
+```sh
+python -I -B experiments/gps9/wide_probe.py "$profile" "$work/$profile.lpx" "$work/$profile.csv" --shared
+python -I -B experiments/gps9/wide_trial.py "$work/test-$profile" "$profile" "$work/$profile.lpx" "$library"
+```
+
+The timing driver uses a fresh one-worker primecount process before any
+measurement. For each profile it draws 64 study IDs and 64 holdouts per
+workload. Sample without replacement in a random 1,024-rank window or
+across the whole profile. Both methods time the public resolve_many
+call, excluding opening and oracle work, alternating order across six
+fresh processes per method. Use the per-ID median, then median and 61st
+ordered time across the 64 IDs. Bootstrap paired time ratios with 2,000
+ID resamples. Use 32 ranks for reach4 and **four** for reach100, fixed
+before timing because the earlier wide 1,024-rank trials took over
+a minute each. Compare methods within each condition, not across
+profiles. Neither is a public installed profile. The 1,024-request
+memory probe is separate.
+
+### Local verification before comparing speed
+
+M3 Max, CPython 3.12.8. WideBatch on separately rebuilt files and
+the independent primecount CSVs returned all 1,024 answers in all
+six rotations on each profile. The median full batch took 5.684 s
+on reach4 and 60.773 s on reach100; maximum peak RSS was 20,905,984
+and 22,036,480 bytes respectively. These samples differ from the
+earlier archived ranks. Do not infer a speedup by comparing the two
+memory tables.
+
+The regression suite also checked every rank in the first two
+33,554-spacing intervals against a separate odd sieve: 67,109 ranks
+including both endpoints. It exercised both directions across 65,536-odd
+windows and required just four directional traversals. Repeating work
+in a later call triggers a new traversal, not a persistent page hit.
+Both tiny formats passed all-rank, fallback, concurrent close and
+mid-call truncation checks. This is not exhaustive wide-map coverage.

@@ -9,15 +9,16 @@ import time
 ROW = struct.Struct("<1024Q")
 
 
-def worker(profile: str, table: str) -> None:
+def worker(profile: str, table: str, shared: bool) -> None:
     if sys.platform not in ("darwin", "linux"):
         raise ValueError("Unsupported RSS units")
     start = time.perf_counter_ns()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from wide import WideIndex
+    from wide import WideBatch, WideIndex
 
     imported = time.perf_counter_ns()
-    with WideIndex.open(profile=profile, path=table) as index:
+    reader = WideBatch if shared else WideIndex
+    with reader.open(profile=profile, path=table) as index:
         opened = time.perf_counter_ns()
         value = index.resolve(1_000_000)
         first = time.perf_counter_ns()
@@ -41,7 +42,7 @@ def worker(profile: str, table: str) -> None:
         )
 
 
-def run(profile: str, table: str, source: str) -> None:
+def run(profile: str, table: str, source: str, shared: bool) -> None:
     import csv
     import subprocess
     from statistics import median
@@ -57,7 +58,16 @@ def run(profile: str, table: str, source: str) -> None:
         order = rows[173 * i :] + rows[: 173 * i]
         data = ROW.pack(*(n for n, _ in order)) + ROW.pack(*(p for _, p in order))
         line = subprocess.check_output(
-            [sys.executable, "-I", "-B", __file__, profile, table], input=data
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                __file__,
+                profile,
+                table,
+                *(["--shared"] if shared else []),
+            ],
+            input=data,
         )
         trial = list(map(int, line.split()))
         results.append(trial)
@@ -73,9 +83,12 @@ def run(profile: str, table: str, source: str) -> None:
 
 
 if __name__ == "__main__":
+    shared = sys.argv[-1] == "--shared"
+    if shared:
+        sys.argv.pop()
     if len(sys.argv) == 4:
-        run(*sys.argv[1:])
+        run(sys.argv[1], sys.argv[2], sys.argv[3], shared)
     elif len(sys.argv) == 3:
-        worker(*sys.argv[1:])
+        worker(sys.argv[1], sys.argv[2], shared)
     else:
-        raise SystemExit("Pass profile, LPXI2 file, original gold CSV")
+        raise SystemExit("Pass profile, LPXI2 file, reference CSV [--shared]")

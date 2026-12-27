@@ -213,3 +213,15 @@ and package metadata at e3dc666 and 285c9e7); the experiment is still
 external to the distributions. All 180 memory probes passed. Recheck
 the hosted results and retain installation and rollback as open gates
 for any proposed integration on the eventual 1.0 baseline.
+
+## 28 December · no-cache wide batches
+
+The new WideBatch in experiments/gps9/wide.py shares sieve windows
+inside the current batch without storing pages. Scalar-first remains
+the control. See [the protocol and evidence](LPXI2_EXPERIMENT.md)
+and wide_trial.py. All 15 local environments passed 364/364 tests
+each, including the multi-window and close-during-use regressions.
+The separate wide memory probe passed 12/12 with verified independent
+ranks. Inspect the paired timing reports and the hosted rebuild before
+judging performance. The provisional baseline and release gates are
+unchanged.

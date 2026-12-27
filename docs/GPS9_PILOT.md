@@ -171,3 +171,15 @@ The scattered result was **0.779 [0.775, 0.784]**: 67.905 ms versus
 52.969 ms. Only six hits followed 8,167 builds. This solves an eviction
 problem for repeated scans, not the admission cost of scattered requests.
 Keep resident first an opt-in experiment.
+
+## Hosted control replication · 1ac763b
+
+[Linux x86-64](https://github.com/RobLe3/lulzprime/actions/runs/52188855577)
+passed 355 tests and all 9,766 intervals through 10M. In the 32-rank
+cluster study, paired installed-base ratios for immediate admission
+were 3.340 [3.241, 3.389] with Python pages and 16.470 [14.850, 17.246]
+with public sieve pages. On uniform inputs the ratios were 0.820
+[0.818, 0.821] and 5.898 [5.853, 5.947] respectively. The uncached
+public waypoint loop scored 23.987 [23.867, 24.188] on uniform inputs.
+Both immediate methods again got only two hits on 8,158 builds.
+This is the public library control, not the native GPS9 archive result.

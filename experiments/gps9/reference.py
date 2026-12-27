@@ -3,14 +3,11 @@
 import csv
 import ctypes
 import sys
+from collections.abc import Callable
 from random import Random
 
 
-def generate(profile: str, library: str, destination: str) -> None:
-    stride, limit, marker = {
-        "reach4": (1024, 4_554_488_833, 1_000_000_000),
-        "reach100": (33554, 100_002_697_455, 100_000_000_000),
-    }[profile]
+def oracle(library: str) -> Callable[[int], int]:
     pc = ctypes.CDLL(library)
     pc.primecount_version.restype = ctypes.c_char_p
     if pc.primecount_version() != b"9.1":
@@ -23,6 +20,15 @@ def generate(profile: str, library: str, destination: str) -> None:
     nth = pc.primecount_nth_prime
     nth.argtypes = [ctypes.c_int64]
     nth.restype = ctypes.c_int64
+    return lambda n: int(nth(n))
+
+
+def generate(profile: str, library: str, destination: str) -> None:
+    stride, limit, marker = {
+        "reach4": (1024, 4_554_488_833, 1_000_000_000),
+        "reach100": (33554, 100_002_697_455, 100_000_000_000),
+    }[profile]
+    nth = oracle(library)
     ranks = {1, 2, 3, 10, 1_000_000, marker, limit - 1, limit}
     for block in (1, 255, 256, (limit - 1) // stride - 1):
         for offset in (0, 1, stride // 2, stride // 2 + 1, stride - 1):
