@@ -1,7 +1,7 @@
 """Compare uncached positional reads with small, per-handle page caches.
 
 Run as a script with the path to the revision 2 offset8 file. The reference
-sieve runs only in the controller, not the measured worker processes.
+sieve runs in a separate producer, never in the worker launcher or measured workers.
 Use --holdout for a separate experiment with a bounded per-batch policy.
 """
 
@@ -134,6 +134,10 @@ def measure(path: str, method: str) -> None:
 
 def main() -> None:
     """Pair the same batches across methods and balance execution order."""
+    if sys.argv[1:] in (["--corpus"], ["--corpus", "--holdout"]):
+        for blocks in corpus(len(sys.argv) == 3).values():
+            sys.stdout.buffer.write(blocks)
+        return
     if len(sys.argv) == 3 and sys.argv[2] in METHODS + HOLDOUT:
         measure(sys.argv[1], sys.argv[2])
         return
@@ -143,7 +147,15 @@ def main() -> None:
     import itertools
     import subprocess
 
-    data = corpus(holdout)
+    # Keep the reference sieve out of the parent: on Linux its resident
+    # pages at fork can set a floor on the measured child's peak.
+    raw = subprocess.check_output([sys.executable, __file__, "--corpus", *sys.argv[2:]])
+    names = WORKLOADS + (("mixed",) if holdout else ())
+    size = COUNT * BATCH.size * 2
+    if len(raw) != len(names) * size:
+        raise ValueError("Incomplete corpus")
+    data = {name: raw[i * size : (i + 1) * size] for i, name in enumerate(names)}
+    del raw
     print("workload,trial,method,version,batch,ns,peak_bytes")
     for trial, order in enumerate(itertools.permutations(HOLDOUT if holdout else METHODS)):
         for workload in data:

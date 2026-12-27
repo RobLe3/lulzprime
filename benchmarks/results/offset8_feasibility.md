@@ -57,3 +57,22 @@ For each batch ID, take the median elapsed time over six processes per method. T
 In every interpreter/workload pair, both selective and uncached methods stayed below 25 MB in 6/6 processes. The fixed 16-page control stayed below in 5/6 clustered and 5/6 uniform processes on 3.13, and 6/6 elsewhere. On 3.13 the selective policy had only **79,936 bytes** to spare in the worst run. Memory varies across launches. This is not enough evidence to promise an installed reader under budget.
 
 On 3.12, median batch times (uncached / fixed 16 pages / selective) were 0.982 / 0.350 / 0.364 ms for clusters, 1.003 / 1.340 / 0.097 ms for duplicates, 1.085 / 1.628 / 1.105 ms for uniform inputs, and 1.075 / 1.551 / 0.677 ms for mixed inputs. Uniform traffic therefore remains a small but measurable trade-off. Keep uncached reads as the comparison and do not assume one policy wins for everyone.
+
+## Linux replay and measurement control · B0
+
+[Run 52172028993](https://github.com/RobLe3/lulzprime/actions/runs/52172028993)
+at 67cdb6b reproduced the LPB1 digest and checked all timed answers on native
+Linux x86-64. In the single-batch comparison, positional reads passed 6/6
+on each of CPython 3.10–3.14 (maximum peaks in order: 17,539,072; 18,796,544;
+19,566,592; 19,714,048; 20,025,344 bytes). Both bytes and mapping failed
+6/6 in every configuration. The positional median for 1,024 requests ranged
+from 1.008 to 2.380 ms. These are control measurements, not public API claims.
+
+Do **not** use that run's cache trial peaks to choose a policy. Every selective
+workload on a given runner had exactly the same high floor (141–145 MB).
+The launcher had itself generated the full reference sieve before spawning
+workers. Move that work into a separate process and check corpus lengths.
+A local repeat on CPython 3.12.8 arm64 with the new launcher checked all
+18 single-batch trials and 8,064 cache trial batches using
+`python benchmarks/replay_offset8.py`. Recheck Linux before crediting the
+cache memory results.
