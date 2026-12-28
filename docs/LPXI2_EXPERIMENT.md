@@ -177,3 +177,49 @@ windows and required just four directional traversals. Repeating work
 in a later call triggers a new traversal, not a persistent page hit.
 Both tiny formats passed all-rank, fallback, concurrent close and
 mid-call truncation checks. This is not exhaustive wide-map coverage.
+
+### Paired results · b37593c · M3 Max, CPython 3.12.8
+
+All 3,072 calls per profile matched the separately generated public
+reference. Input SHA-256 values for the local JSONL files, which include
+the expected answers:
+
+- reach4: `86d16fb82d5403ffce999f05d1617a0b325622552d839a9c9df55c642aed4513`
+- reach100: `3aefa6ef22e785687a9750579e6c4d332741c31d36d091a113b2ec02e5201f23`
+
+Holdouts only, elapsed ms per batch. Other jobs shared the machine.
+The numerator is the scalar-first **experimental** resolve_many, not
+the installed sparse10 reader, classic resolver or public primecount.
+
+| Profile / size | Input | Scalar-first median / p95 | Shared median / p95 | Shared ranks/s | Paired ratio [95%] |
+|---|---|---:|---:|---:|---:|
+| reach4 / 32 | Nearby | 204.605 / 260.256 | 17.551 / 24.759 | 1,823 | 10.628 [10.594, 10.692] |
+| reach4 / 32 | Uniform | 189.340 / 206.295 | 190.358 / 209.055 | 168 | 0.992 [0.990, 0.995] |
+| reach100 / 4 | Nearby | 191.475 / 530.959 | 48.718 / 134.783 | 82 | 3.975 [3.956, 4.007] |
+| reach100 / 4 | Uniform | 219.813 / 340.916 | 222.200 / 341.572 | 18 | 0.997 [0.994, 1.001] |
+
+Nearby groups amortize the cost of each window. Isolated requests do
+not. The smaller map had a small measured uniform regression. The
+wider map's uniform interval included parity. Do not extrapolate its
+four-rank result to 32 or 1,024 requests. Keep both options experimental.
+
+### Hosted replication · b37593c · Linux x86-64, CPython 3.12
+
+[Rebuild and trial jobs](https://github.com/RobLe3/lulzprime/actions/runs/52190984390)
+build each profile separately. Do not combine the counts from these
+jobs with the earlier scalar-first measurements.
+
+The reach4 job passed 364/364 tests, regenerated the expected digest
+and passed 6/6 shared-reader memory probes (maximum 18,251,776 bytes).
+At 32 nearby ranks, median time fell from 276.866 to 23.606 ms, p95
+from 354.046 to 33.155 ms, 1,356 ranks/s. The paired ratio was
+10.656 [10.645, 10.663]. Uniform time increased from 254.267 to
+255.685 ms at the median, paired 0.9946 [0.9944, 0.9950].
+
+The reach100 job passed 364/364 tests, regenerated the expected digest
+and passed 6/6 shared-reader memory probes (maximum 19,550,208 bytes).
+At four nearby ranks, median time fell from 271.393 to 68.324 ms, p95
+from 747.559 to 187.016 ms, 59 ranks/s. The paired ratio was 4.002
+[3.997, 4.009]. Uniform time increased from 310.395 to 310.755 ms at
+the median, paired 0.9976 [0.9972, 0.9983]. Both studies support local
+batch sharing, not a general speed gain or a persistent wide cache.

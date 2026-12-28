@@ -225,3 +225,25 @@ The separate wide memory probe passed 12/12 with verified independent
 ranks. Inspect the paired timing reports and the hosted rebuild before
 judging performance. The provisional baseline and release gates are
 unchanged.
+
+## 28 December · replication checkpoint
+
+**Research decision: opt-in experiments only.** No production profile,
+extension, implicit data acquisition or automatic caching. This checkpoint
+updates the earlier next actions. Both experimental studies finished.
+
+- [Resident first](GPS9_PILOT.md) at aaf2648: five Linux runs passed
+  359/359 each, 180/180 RSS probes and the fresh 17-interval study.
+  This improved repeated scans on both machines but lost on scattered
+  requests. Keep the 16-slot counterexample and 17-slot control.
+- [Wide batches](LPXI2_EXPERIMENT.md) at b37593c: 364/364 tests per
+  hosted profile, 12/12 RSS checks and both pinned files regenerated.
+  On Linux the within-call ratios were 10.66 for 32 nearby ranks on
+  reach4 and 4.00 for four on reach100. Uniform calls were slightly
+  slower. Do not mix these with archive results or sparse10 timings.
+- Remaining gate: no supported 1.0 release candidate exists yet. When
+  available, use fresh wheel and sdist environments outside the checkout,
+  verify the new baseline and rerun the [pilot commands](../experiments/gps9/README.md)
+  and wide controls. Recheck failure, upgrade, removal and rollback
+  against any actual integration on the supported matrix. Preserve
+  1.0 data and the classic path. Do not count this as an eighth pass.

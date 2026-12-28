@@ -183,3 +183,22 @@ with public sieve pages. On uniform inputs the ratios were 0.820
 public waypoint loop scored 23.987 [23.867, 24.188] on uniform inputs.
 Both immediate methods again got only two hits on 8,158 builds.
 This is the public library control, not the native GPS9 archive result.
+
+## Hosted resident-first replication · aaf2648
+
+[All five Linux jobs](https://github.com/RobLe3/lulzprime/actions/runs/52190070216)
+passed 359/359 on each interpreter and 180/180 RSS probes, maximum
+19,058,688 bytes. On 3.12 the original 16-page ordered regression
+repeated: 4,352 builds and no hits. Serving resident groups first
+again produced 1,280 builds, 3,009,728 hits and 256 evictions.
+
+| Workload | Installed median ms | Resident median / p95 ms | Ranks/s | Paired ratio [95%] |
+|---|---:|---:|---:|---:|
+| Ordered 16,384 | 111.954 | 74.700 / 79.687 | 877,324 | 1.490 [1.448, 1.561] |
+| Shuffled 16,384 | 116.318 | 76.805 / 82.346 | 853,275 | 1.510 [1.466, 1.557] |
+| Shuffled 32 | 8.023 | 2.474 / 2.983 | 51,729 | 3.375 [3.289, 3.415] |
+| Uniform 32 | 112.196 | 135.889 / 139.454 | 942 | 0.828 [0.825, 0.831] |
+
+Both platforms favor resident-first over the original eviction order
+for repeated 17-interval scans. Neither justifies enabling the cache
+for arbitrary requests. Retain the uniform result in future comparisons.
