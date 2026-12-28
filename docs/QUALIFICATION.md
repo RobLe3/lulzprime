@@ -201,3 +201,49 @@ ran both access modes and then removed the data. All 60 local sparse
 memory workers passed. Missing-data opens failed explicitly and classic
 rank 10 still returned 29. The corresponding [public comparison](../benchmarks/results/public_controls.md)
 at 43f5726 covers both targets. No combined reader is supported.
+
+## C2 · wheel32 artifact checks · 28 December 2026
+
+All ten [artifact jobs at c4f3a87](https://github.com/RobLe3/lulzprime/actions/runs/52175229362)
+passed 307/307 for wheel and sdist separately. Each tested both offset8
+and wheel32 in separate installations. All 240/240 whole-process probes
+passed across the two profiles. The table shows wheel32 only: peak bytes
+in six fresh processes for each installed / explicit file condition.
+
+| CPython | Linux x86-64 | Hosted macOS arm64 | M3 Max repeat |
+|---|---:|---:|---:|
+| 3.10 | 15,704,064 / 15,581,184 | 17,039,360 / 16,695,296 | 18,006,016 / 17,760,256 |
+| 3.11 | 17,088,512 / 16,969,728 | 18,907,136 / 19,202,048 | 20,332,544 / 20,299,776 |
+| 3.12 | 17,793,024 / 17,788,928 | 19,693,568 / 19,693,568 | 18,923,520 / 18,890,752 |
+| 3.13 | 16,838,656 / 16,846,848 | 21,217,280 / 21,118,976 | 20,922,368 / 20,938,752 |
+| 3.14 | 18,657,280 / 18,526,208 | 22,806,528 / 22,773,760 | 22,380,544 / 22,560,768 |
+
+The M3 Max repeat used a clean export of c4f3a87 and CPython 3.10.22,
+3.11.15, 3.12.8, 3.13.13 and 3.14.4. All 15 source, wheel and sdist
+environments passed 307/307, with 60/60 wheel32 memory checks. Removing
+the optional package on each interpreter gave an explicit missing-data
+error. Classic rank 10 still returned 29. Use [the bitmap comparison](../benchmarks/results/bitmap_study.md)
+to choose between direct lookup and membership. These are separate
+configurations, not a simultaneous-load measurement.
+
+## Hosted 0.5.0.dev1 follow-up · 241e537
+
+[Attempt four](https://github.com/RobLe3/lulzprime/actions/runs/52178036771)
+ended with 19/20 jobs passing. The macOS 3.14 artifact job was not
+assigned a runner. Inspected the ten source jobs: 316/316, coverage
+87.64–87.75%. Nine artifact jobs passed both installed suites, 316/316
+each, and every measured memory trial, 324/324. The Linux values are
+above. Hosted Mac sparse10 peaks, installed / explicit file:
+
+| CPython | Peak bytes |
+|---|---:|
+| 3.10 | 17,367,040 / 17,186,816 |
+| 3.11 | 19,726,336 / 19,382,272 |
+| 3.12 | 20,054,016 / 20,086,784 |
+| 3.13 | 21,528,576 / 21,315,584 |
+| 3.14 | Not run on the hosted Mac |
+
+The local M3 Max 3.14 result and the earlier 0.5.0.dev0 matrix do not
+substitute for the missing hosted artifact run. Retry the one unassigned
+job once capacity is available. Do not retry successful jobs or waive
+the matrix requirement.

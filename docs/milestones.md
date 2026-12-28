@@ -376,3 +376,21 @@ macOS 3.10 artifact retry. Both hosted five-size public comparisons and
 the five-interpreter M3 Max repeat passed. With prior full rank parity
 and interval verification this completes the four technical checks,
 but D1 cannot be accepted before C2. No change to production defaults.
+
+## C2 artifact matrix · 28 December 2026
+
+All ten [hosted artifact jobs](QUALIFICATION.md) passed including the
+macOS 3.13 retry. The M3 Max repeat at c4f3a87 passed 307/307 in all
+15 environments and 60/60 wheel32 memory checks. The final macOS 3.12
+source job at the same revision was cancelled for lack of runners on
+attempt four. Only this outstanding job entered attempt five. Keep
+source, installed and comparison evidence separate.
+
+Attempt five ended without a runner for that source job. The 241e537
+macOS 3.14 artifact job likewise went unassigned on attempt four.
+GitHub check annotations for both explicitly reported hosted arm64
+capacity constraints. Each workflow ended with 19/20 successful jobs.
+Pause retries until capacity returns. [Next commands](todo.md).
+No test assertion failed in either unassigned job, and neither passed.
+The [1.1 ledger](https://github.com/RobLe3/lulzprime/blob/916d262/docs/GOAL_1_1.md)
+records the separate experimental results. They cannot close 1.0 gates.

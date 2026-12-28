@@ -180,8 +180,8 @@ See [todo.md](todo.md) for the next executable slice. If the ZIP is unavailable,
 
 ## Following 1.0 · separate 1.1 research goal
 
-The [1.1 checkpoint](https://github.com/RobLe3/lulzprime/blob/b37593c/docs/GOAL_1_1.md)
-and [GPS9 pilot](https://github.com/RobLe3/lulzprime/blob/b37593c/docs/GPS9_PILOT.md)
+The [1.1 checkpoint](https://github.com/RobLe3/lulzprime/blob/916d262/docs/GOAL_1_1.md)
+and [GPS9 pilot](https://github.com/RobLe3/lulzprime/blob/916d262/docs/GPS9_PILOT.md)
 are maintained in a separate experimental worktree. They ask whether
 fixed waypoints, temporary local pages and feedback improve exact
 navigation enough to support. Keep the 1.0 gates above intact. Repeat
