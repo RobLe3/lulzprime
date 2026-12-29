@@ -6,11 +6,12 @@
 
 | I want to… | Start here |
 |---|---|
+| Understand the original research and the equations | [From OMPC to exact lookup and compact maps](navigation/how-it-works.md) |
 | Find the nth prime or count primes through a bound | [Python and CLI](navigation/guide.md) |
 | Install offline or get the matching build tools | [Files, checksums and installation](USAGE_1_1.md) |
 | Understand arguments, guarantees and errors | [API reference](PUBLIC_API.md) · [Executable examples](EXAMPLES.md) |
 | Choose a map or search in both directions | [Index walkthrough](navigation/indexes.md) · [LPXI file format](INDEX.md) |
-| See how feedback changes a search | [Guided correction](navigation/guide.md#inspect-a-correction) |
+| See how exact rank error changes a search | [Guided correction](navigation/guide.md#inspect-a-correction) |
 | Reproduce the OMPC experiments | [Paper, code and observed discrepancies](navigation/research.md) |
 | Compare lookup costs or check memory limits | [Measurements](navigation/performance.md) |
 | Upgrade or recover from a failed installation | [Migration and rollback](MIGRATION.md) |

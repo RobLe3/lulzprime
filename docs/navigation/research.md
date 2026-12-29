@@ -1,4 +1,4 @@
-[Overview](../../.github/README.md) · [Python and CLI](guide.md) · [Indexes](indexes.md) · [Development log](development.md)
+[Overview](../../.github/README.md) · [How it works](how-it-works.md) · [Python and CLI](guide.md) · [Indexes](indexes.md) · [Development log](development.md)
 
 # What the feedback experiment measures
 
@@ -16,6 +16,8 @@ For example, the legacy simulator can produce 8 as its second value. The second 
 
 ## Reproduce the paper
 
+For the distinction between the model in Section 3 and the indexing convention in Annex B.2, see [the executable replay](how-it-works.md#the-executable-replay).
+
 Install [1.1.0](../USAGE_1_1.md) and use the explicit reference functions. The legacy simulator uses shared random state. Each reference stream uses its own generator.
 
 ```python
@@ -30,7 +32,7 @@ sample = {r.step: (r.position, r.prime_count) for r in rows}
 assert sample[500_000] == (7_352_301, 498_942)
 ```
 
-The second value in each pair counts **actual primes** up to the simulated endpoint. These are the five Table 7 observations:
+The second value in each pair counts **actual primes** up to the simulated endpoint. Table 7 reports five of the 20 replay checkpoints.
 
 | Step | Simulated endpoint | Prime count through endpoint |
 |---:|---:|---:|
@@ -50,9 +52,9 @@ python -IB lulzprime-1.1.0/tools/qualify_ompc.py
 
 ## What Table 6 tests
 
-If the simulated sequence is packed too tightly, the model should favour larger gaps. If it is spread too widely, the model should favour smaller gaps. The paper's executable test resets the random generator to seed 42 before each group of 1,000 draws.
+If the simulated sequence is packed too tightly, the model should favour larger gaps. If it is spread too widely, the model should favour smaller gaps. The executable test holds gain β at 5 and varies the density signal w. It uses six possible gaps, resetting the random generator to seed 42 before each group of 1,000 draws. [See the probabilities before sampling](how-it-works.md#how-much-do-the-odds-change).
 
-| Feedback setting | Expected direction | Printed mean gap | Independent replay |
+| Density signal w | Expected direction | Printed mean gap | Independent replay |
 |---|---|---:|---:|
 | 0.8 | Larger gaps | 8.574 | 8.582 |
 | 1.2 | Smaller gaps | 5.468 | 5.622 |
@@ -67,7 +69,7 @@ To reproduce the test, see Table 6 on page 34, the sampler on pages 46–47 and 
 
 The reference replay of Annex B.2 matched all five published Table 7 observations. The signed count error was −0.2116% at 500,000 steps. Extending the same seeded run to ten million steps gave −5.63362%. The short reversed-feedback experiment in Gate VIII was partial, while the longer experiment reproduced the expected separation.
 
-A successful replay establishes what the specified program did over that interval. The fixed gap ceiling prevents this model from sustaining the required density indefinitely. Long-run convergence of an improved model remains an open question. These percentages concern simulated endpoints. They do not measure wrong answers from `resolve`.
+A successful replay establishes what the specified program did over that interval. With a maximum gap of 114, [the simulated position grows at most linearly](how-it-works.md#what-would-count-against-the-model). This calibration cannot sustain the required density indefinitely. Long-run convergence of an improved model remains an open question. These percentages concern simulated endpoints. They do not measure wrong answers from `resolve`.
 
 The independent audit covers 85 observations, including extensions. The short reversal ended at count-to-step ratios of 1.03098 (normal) and 0.96922 (reversed). The longer pair ended at 0.996605 and 0.59729. The seed and schedule also changed, so duration alone cannot explain the difference. See the [1.1.0 replay instructions](../USAGE_1_1.md).
 

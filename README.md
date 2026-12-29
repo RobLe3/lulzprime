@@ -1,23 +1,28 @@
 # lulzprime
 
-[**1.1.0 on PyPI**](https://pypi.org/project/lulzprime/1.1.0/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.0) · [Visual guide](.github/README.md) · [Documentation](docs/README.md) · [Release notes](docs/RELEASE_NOTES_1_1_0.md)
+[**1.1.0 on PyPI**](https://pypi.org/project/lulzprime/1.1.0/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.0) · [Visual guide](https://github.com/RobLe3/lulzprime/blob/main/.github/README.md) · [Documentation](https://github.com/RobLe3/lulzprime/blob/main/docs/README.md) · [Release notes](https://github.com/RobLe3/lulzprime/blob/main/docs/RELEASE_NOTES_1_1_0.md)
 
 ## What LULZprime Is
 
-The **100th prime is 541**. There are **25 primes at or below 100**.
-Use `resolve` for the first question and `pi` for the second. Both work
+LULZprime is a pure Python library for exact prime lookup, counting and experiments with prime gaps. It grew out of Roble Mumin's [Optimus Markov Prime Conjecture](https://doi.org/10.5281/zenodo.22083856) (OMPC).
+
+The consecutive primes **521, 523 and 541** leave gaps of 2 and 18. Can a process that draws gaps at random reproduce such local variation while tracking the large-scale density of the primes? OMPC investigates that question. The paper also explores how an analytic estimate can help locate a particular prime. LULZprime implements both ideas independently. Compact indexes grew out of the later work on repeated lookups.
+
+Use `resolve(100)` to find the **100th prime, 541**. Use `pi(100)` to count the **25 primes at or below 100**. Both work
 offline with the Python standard library. No data download is required.
+
+[How it works, with equations](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md) · [Reproduce the research](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md) · [Compare lookup methods](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/performance.md)
 
 ## Installation
 
-Use CPython 3.10–3.14 in a fresh environment. The examples here target the published **1.1.0** package. Use the [matching source archive](docs/USAGE_1_1.md#download-the-source-tools) for 1.1.0 tools.
+Use CPython 3.10–3.14 in a fresh environment. The examples here target the published **1.1.0** package. Use the [matching source archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools) for 1.1.0 tools.
 
 ```sh
 python -m pip install lulzprime==1.1.0
 python -I -m lulzprime resolve 10
 ```
 
-Expect `29`. [Install offline](docs/USAGE_1_1.md#install-offline) or [upgrade alongside 0.2.0](docs/MIGRATION.md).
+Expect `29`. [Install offline](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#install-offline) or [upgrade alongside 0.2.0](https://github.com/RobLe3/lulzprime/blob/main/docs/MIGRATION.md).
 
 ## Python API Quickstart
 
@@ -46,14 +51,23 @@ python -m lulzprime simulate 5 --seed 42
 python -m lulzprime --help
 ```
 
-Expect 541, 25 and then five simulated values. Four of those values
-are composite. Use the simulator to study spacing, not to find primes.
+The first three commands return 541, 25 and then five simulated values. Four of the five simulated values are composite. The legacy simulator illustrates spacing. Use `resolve` for prime answers.
 
 ## Core Concepts
 
-Use `forecast` to estimate a destination, classic lookup to verify a prime,
-and a verified local index to retrieve covered ranks without running the
-classic search. Simulation is independent of all three.
+### Simulating gaps
+
+The model compares its position with a density estimate from the Prime Number Theorem. When the simulated positions are too close together, larger gaps become more likely. When they spread too far apart, smaller gaps become more likely. The model tests statistical behaviour. It makes no prediction about individual primes.
+
+The [illustrated explanation](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md#the-executable-replay) distinguishes the paper's notation, the executable reference experiment and the legacy simulator. Use `lulzprime.reference.replay` for published checkpoints.
+
+### Finding a prime
+
+The default resolver uses an analytic estimate, then narrows a bracket with exact prime counts. It never calls the simulator. The forecast of 513 in the quickstart falls three ranks short. The missing primes are 521, 523 and 541. A count of 100 alone would also admit 542, so we check where the count first reaches 100.
+
+### Reusing a search
+
+A verified local index can answer covered queries without running the classic search. The sparse reader stores a selection of known primes and their ranks, then sieves a nearby interval on demand. When choosing a profile, consider how often you will reuse the file and how closely your requests cluster.
 
 ## Public API
 
@@ -68,20 +82,20 @@ simulator uses shared random state. The published replay has its own stream.
 
 ## Guarantees
 
-A forecast is an estimate. A rank lookup checks a prime and its position. An index answers within verified coverage or follows an explicit fallback policy. It never silently substitutes a simulated value.
+A forecast is an estimate. Classic lookup verifies primality and rank. An index answers within verified coverage or follows an explicit fallback policy. It never silently substitutes a simulated value.
 
 ### Meissel-Lehmer Backend
 
-The classic resolver forecasts a starting point, uses exact prime counts to refine it, and checks the result. Counting π(x) and resolving the nth prime are different workloads. The thresholds below apply to **x**, not the requested rank. The Python counting function returns zero for 0 and 1; the CLI `pi` command requires at least 2.
+The classic resolver forecasts a starting point, uses exact prime counts to refine it, and checks the result. Counting π(x) and resolving the nth prime are different workloads. The thresholds below apply to **x**, not the requested rank. In Python, `pi(0)` and `pi(1)` return zero. Negative integers raise `ValueError`. The CLI `pi` command requires at least 2.
 
 | Bound x | Default counting method |
 |---|---|
-| Below 2 | Return zero for 0 and 1 |
+| 0 or 1 | Return zero |
 | 2 through 99,999 | Simple sieve |
 | 100,000 through 249,999 | Segmented sieve |
 | 250,000 and above | Meissel |
 
-In 1.1.0, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
+In 1.1.0, the counter reads `ENABLE_LEHMER_PI` and `LEHMER_PI_THRESHOLD` on each call. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
 
 ```python
 import lulzprime.config as config
@@ -95,13 +109,12 @@ finally:
     config.ENABLE_LEHMER_PI = previous
 ```
 
-With Meissel enabled, `config.LEHMER_PI_THRESHOLD` sets its lower bound. Inputs below 100,000 still take the small-input path. Both settings are process-wide; coordinate changes with other callers.
+With Meissel enabled, `config.LEHMER_PI_THRESHOLD` sets its lower bound. Inputs below 100,000 still take the small-input path. Both settings affect the whole process. Coordinate changes with other callers.
 
 ## Inspect a correction or repeat an experiment
 
 ```python
 from lulzprime.navigation import explain, resolve_steered
-from lulzprime.reference import replay
 
 t = explain(10_000)
 print(t.estimate, t.estimate_count, t.missing)  # 104307, 9960, 40
@@ -109,26 +122,28 @@ print(t.direction, t.displacement)             # forward, 422
 for probe in t.probes:
     print(probe.lower, probe.point, probe.upper, probe.count, probe.steered)
 assert t.prime == resolve_steered(10_000) == 104729
-for row in replay("B2-V"):
-    print(row.experiment.seed, row.step, row.position, row.prime_count)
-assert (row.step, row.position, row.prime_count) == (500000, 7352301, 498942)
 ```
 
-The exact method checks primality and rank. A correct count at a composite
-integer may still require moving backward. Guided correction uses signed
-rank error and local spacing, then narrows a verified bracket. This extension
-is distinct from the original algorithm. It does not replace the default
-resolver. Guided correction is opt-in and experimental. It can be slower.
+The forecast was **40 ranks** short. The prime was **422 integers** away. The final probe at 104,733 has the right count, yet it is composite. Moving back to 104,729 locates the prime. Guided correction uses signed rank error and estimated local spacing to propose a probe inside the bracket. This opt-in extension can be slower than the default classic search.
 
-The reference reproduces the executable Annex B.2 of OMPC v1.33.7lulz.
-Simulated positions can be composite. Finite agreement is not convergence:
-the count error is −0.2116% at 500k and −5.63362% at 10M. The printed
-Table 6 means at feedback 0.8 and 1.2 are 8.574 and 5.468. Replay gives
-8.582 and 5.622. The direction agrees, but the differences are unexplained.
-All five Table 7 positions matched. The shorter reversal test is partial.
+### Replay the OMPC experiment
+
+```python
+from lulzprime.reference import control_means, replay
+
+assert control_means() == (8.582, 5.622)
+rows = list(replay("B2-V"))
+last = rows[-1]
+assert (last.step, last.position, last.prime_count) == (500_000, 7_352_301, 498_942)
+```
+
+The replay follows executable Annex B.2 of OMPC v1.33.7lulz. At step 500,000, there are 498,942 actual primes through the simulated position 7,352,301. All five Table 7 positions matched. The signed count error was −0.2116% at that final published checkpoint and −5.63362% in the ten-million-step extension. These errors measure simulated density. Exact lookup is independent of them.
+
+For the Table 6 control, the printed means at density signals 0.8 and 1.2 are 8.574 and 5.468. Replay gives 8.582 and 5.622. The direction agrees. The differences remain unexplained. The shorter reversal test produced partial evidence. [Review the experiments and their limits](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md).
+
 Keep `simulate` for the older random stream. The matching source archive
 contains three checks. Run them with the installed interpreter from the
-parent of the [unpacked archive](docs/USAGE_1_1.md#download-the-source-tools), outside any development checkout:
+parent of the [unpacked archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools), outside any development checkout:
 
 ```sh
 python -IB lulzprime-1.1.0/tools/verify_gate_iv.py
@@ -138,8 +153,7 @@ python -IB lulzprime-1.1.0/tools/qualify_ompc.py
 
 ## Optional offline maps
 
-With a verified source archive unpacked and that core installed, build
-local indexes from the same parent directory. No data-package download is necessary.
+With the core installed, [download and verify the PyPI source archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools). From the folder containing the unpacked `lulzprime-1.1.0` directory, build only the profiles you need. The Python example below uses both `wheel32` and `sparse10`. No data-package download is necessary.
 
 ```sh
 python -IB lulzprime-1.1.0/tools/build_index.py --profile offset8 maps
@@ -159,19 +173,18 @@ with (PrimeIndex.open(profile="wheel32", path="maps/wheel32-v1.lpx") as a,
 
 A single reader raises `CoverageError` above its rank limit unless you pass
 `on_miss="classic"` to `PrimeIndex.open`. Membership requires wheel32
-and raises `CoverageError` outside its integer domain. Missing files raise
-`FileNotFoundError`; incompatible or damaged data raises `IndexDataError`. On the experimental router,
-explicitly select `on_miss="steered"` or `"classic"` for exact recovery.
+and raises `CoverageError` outside its integer domain. Missing files raise `FileNotFoundError`. Incompatible or damaged data raises `IndexDataError`. For experimental routing, open both readers with their default miss policy. To allow exact computation beyond both maps, pass `on_miss="steered"` or `"classic"` to `route_many`.
 This may be slow. Never continue through a file integrity error. Close
 the reader and restore verified files, or use the independent classic API.
-There is no automatic page cache. Choose offset8 for repeated rank lookup,
-wheel32 for membership or smaller storage, sparse10 for greater reach.
+There is no automatic page cache.
 
 | Profile | What it provides | Exact rank limit | File bytes |
 |---|---|---:|---:|
 | `offset8` | Repeated rank lookup | 8,000,000 | 9,000,056 |
 | `wheel32` | Rank lookup and membership for 0–141,650,939 | 8,000,000 | 5,721,754 |
 | `sparse10` | Wider coverage with local sieving | 10,000,000 | 78,192 |
+
+The sparse file holds 9,767 verified rank and prime pairs plus its header. Its 78,192 bytes measure disk storage alone. [See how the reader reconstructs a nearby answer](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md#reusable-indexes).
 
 ## Safety and Determinism
 
@@ -182,25 +195,25 @@ Response time depends on rank, backend, interpreter and hardware. Neither a fixe
 In the 1.1.0 comparison, guided correction lost to both classic and
 midpoint searches at rank 190,527. Opening and verifying an index can
 also cost more than a single lookup. Neither result predicts the fastest
-method for a new workload. See [matched measurements and regressions](docs/navigation/performance.md).
+method for a new workload. See [matched measurements and regressions](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/performance.md).
 
 ## Documentation
 
-- [Python and CLI](docs/navigation/guide.md) · [API and exceptions](docs/PUBLIC_API.md) · [Examples](docs/EXAMPLES.md)
-- [Choose an index](docs/navigation/indexes.md) · [File format and checksums](docs/INDEX.md)
-- [OMPC reproduction and open findings](docs/navigation/research.md)
-- [Documentation by version](docs/README.md) · [Changelog](CHANGELOG.md)
+- [Python and CLI](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/guide.md) · [API and exceptions](https://github.com/RobLe3/lulzprime/blob/main/docs/PUBLIC_API.md) · [Examples](https://github.com/RobLe3/lulzprime/blob/main/docs/EXAMPLES.md)
+- [Choose an index](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/indexes.md) · [File format and checksums](https://github.com/RobLe3/lulzprime/blob/main/docs/INDEX.md)
+- [OMPC reproduction and open findings](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md)
+- [Documentation by version](https://github.com/RobLe3/lulzprime/blob/main/docs/README.md) · [Changelog](https://github.com/RobLe3/lulzprime/blob/main/CHANGELOG.md)
 
 ## Maintenance Status
 
-Use [PyPI](https://pypi.org/project/lulzprime/1.1.0/) for the 1.1.0 wheel and source. The wheel needs no checkout. The source archive includes the optional map builder and scientific verification tools. See the [development log](docs/navigation/development.md) for historical snapshots.
+Use [PyPI](https://pypi.org/project/lulzprime/1.1.0/) for the 1.1.0 wheel and source. The wheel needs no checkout. The source archive includes the optional map builder and scientific verification tools. See the [development log](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/development.md) for historical snapshots.
 
 ## Recovery
 
 Keep the previous environment and original verified files. Test an
 upgrade in a new environment. If installation stops or validation
 fails, use the previous environment. Do not repair a damaged map in
-place. See [migration and rollback](docs/MIGRATION.md) for the recovery steps.
+place. See [migration and rollback](https://github.com/RobLe3/lulzprime/blob/main/docs/MIGRATION.md) for the recovery steps.
 
 ## Project and research
 
@@ -235,7 +248,7 @@ Discuss new features and algorithm changes before implementation.
 
 ## What LULZprime Is NOT
 
-Simulation does not certify primes. The observed behaviour of a finite run cannot establish convergence.
+Simulated values can be composite. Finite agreement cannot establish convergence. The fixed gap ceiling in this replay rules out matching the asymptotic density indefinitely.
 
 ## Non-Goals
 
@@ -248,7 +261,9 @@ MIT. The licence text is included with the distribution.
 
 ## Citation
 
-Please credit Roble Mumin's [original OMPC paper](https://doi.org/10.5281/zenodo.22083856).
+The name recalls the paper’s *Lulz Factor*, a weighted checklist for its experiments.
+
+Please credit Roble Mumin's [original OMPC paper, v1.33.7lulz](https://doi.org/10.5281/zenodo.22083856).
 Include the software version, seed or index profile where relevant.
 
 ## Support & Issues
