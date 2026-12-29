@@ -1,12 +1,10 @@
-# Installed contract for review · private 1.0.0rc1 and 1.1.0
+[Documentation](README.md) · [Quickstart](navigation/guide.md) · [Recovery](MIGRATION.md)
 
-The private 1.0 comparison interface is frozen. The extra 1.1 interfaces
-remain provisional until release review. The targets are standard CPython 3.10–3.14 on native macOS ARM64
-including M3 Max, and independent Linux x86-64. Test each combination
-against the exact selected files. A version string alone cannot identify
-a private build.
+# Python API · lulzprime 1.1.0
 
-## Core without optional files · both builds
+Tested with CPython 3.10–3.14 on macOS ARM64 and Linux x86-64. The experimental functions at the end are opt-in. Their interfaces may change. The same exactness and integrity checks apply.
+
+## Core without optional files
 
 Import from `lulzprime`. No network, companion or third-party runtime
 library is required. The eleven classic functions retain the 0.2.0
@@ -30,7 +28,7 @@ limits. No latency guarantee applies. Python's `lulzprime.pi.pi(x)`
 returns zero for 0 and 1, whereas the CLI accepts only x ≥ 2. The CLI
 prints successful counts and ranks on stdout, validation errors on stderr.
 
-## Explicit scientific imports · both builds
+## Explicit scientific imports
 
 - `lulzprime.ompc.iter_reference(steps, *, seed=42, feedback=True)` streams
   positions starting with 2. `simulate_reference` takes the same arguments
@@ -45,7 +43,7 @@ prints successful counts and ranks on stdout, validation errors on stderr.
   `control_means()` returns the two finite sampling means. Neither these
   experiments nor a legacy simulation certifies a prime or convergence.
 
-## Optional maps · both builds
+## Optional maps
 
 `PrimeIndex.open(*, profile="offset8", path=None, on_miss="raise")`
 verifies one file. See [the format](INDEX.md) and [examples](EXAMPLES.md).
@@ -69,7 +67,7 @@ through rank 10,000,000.
   subclass ValueError. Never treat a bad or closed file as a miss.
   Use a context manager. `close()` waits for active I/O and is repeatable.
 
-## Opt-in engineering experiments · 1.1 only
+## Opt-in engineering experiments
 
 `lulzprime.navigation.explain(rank, *, steer=True)` validates rank, then
 requires a Boolean steering flag. It returns a frozen Trace with integer
@@ -85,12 +83,3 @@ requires strict caller-owned handles. Check the policy and rank inputs
 before lookup. Use the first covering handle and check even unused handles.
 Preserve order and duplicates. Only explicit `classic` or `steered` policies
 compute uncovered ranks. There is no automatic page cache.
-
-## Change policy
-
-Before freezing, compare installed signatures, errors, diagnostics and
-real behaviour per supported environment, including after downgrade.
-Keep classic, legacy and reader fixtures across upgrades. A breaking
-proposal needs a rationale, replacement, deprecation notice, tested
-migration, owner review and rollback before removal. An experimental
-label permits revision, not weaker exactness or integrity checks.

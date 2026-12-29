@@ -5,7 +5,35 @@ All notable changes to LULZprime will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## Unreleased
+
+## [1.1.0](https://pypi.org/project/lulzprime/1.1.0/) - 2026-12-29
+
+### Added
+
+- [Verified local indexes](docs/navigation/indexes.md) for direct lookup, bitmap membership and bidirectional sparse navigation. Build the files from the matching source archive. The core works without them.
+- [Inspectable exact correction](docs/navigation/guide.md#inspect-a-correction) and explicit two-map routing as opt-in experiments. Classic lookup remains the default.
+
+### Changed
+
+- The [published reference experiments](docs/navigation/research.md) now have separate entry points. Existing seeded simulation calls retain their random sequences.
+- [Migration and recovery](docs/MIGRATION.md) cover side-by-side installation, failed updates, missing or corrupt data and return to 0.2.0.
+
+### Fixed
+
+- Counting honours runtime configuration changes after import. [Try the switch at 250,000](docs/navigation/guide.md#counting-methods).
+- The OMPC diagnostic rejects deviations of exactly +15% and −15% before rounding. Reported drift may differ in its last digits. Prime resolution is unchanged.
+- Corrected executable examples and the descriptions of sieve memory and primality guarantees.
+
+### Research
+
+All five Table 7 positions matched. Table 6 feedback direction agreed, but two printed means did not. [Finite reproduction](docs/navigation/research.md#what-table-6-tests) does not establish convergence.
+
+### Performance
+
+The [48-rank comparison](docs/navigation/performance.md) reports paired results against classic 1.1.0 and midpoint search, with three separate regression cases. Guided search lost to both at rank 190,527. The study does not justify a universal speed claim.
+
+[Full release notes](docs/RELEASE_NOTES_1_1_0.md)
 
 ## [0.2.0] - 2025-12-21
 
@@ -140,5 +168,4 @@ See `tools/release_checklist.md` for full release procedure.
 
 ---
 
-[Unreleased]: https://github.com/RobLe3/lulzprime/compare/v0.1.0-dev...HEAD
 [0.1.0-dev]: https://github.com/RobLe3/lulzprime/releases/tag/v0.1.0-dev

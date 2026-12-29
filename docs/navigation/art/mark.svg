@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="t d">
+<title id="t">lulzprime</title>
+<desc id="d">A mint lowercase p surrounding an orange compass star.</desc>
+<rect width="256" height="256" rx="58" fill="#091929"/><g transform="translate(20 18) scale(2.16)">
+<path fill="#64EDD2" d="M12 98V42A38 38 0 0 1 77 15L64 28A20 20 0 0 0 30 42V80Z"/>
+<path fill="#64EDD2" d="M83 23A38 38 0 0 1 38 78V58A20 20 0 0 0 68 35Z"/>
+<path fill="#FF975F" d="M50 28L53.8 38.2 64 42 53.8 45.8 50 56 46.2 45.8 36 42 46.2 38.2Z"/>
+</g>
+</svg>

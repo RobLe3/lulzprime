@@ -1,11 +1,11 @@
 # Choosing a lookup method
 
-Install the core and build local files as in [the user guide](USAGE_1_1.md).
-Set `dist` to the absolute map directory and export
-`LULZPRIME_EXAMPLE_MAPS="$dist"`. No private data wheels are needed.
-Use a fresh environment outside the checkout.
+[Install the core](USAGE_1_1.md) first. The first example needs no data. For the later examples, [build all three maps](navigation/indexes.md) from the matching source and stay in the directory containing `maps/`. Use one Python session for the prompts.
 
 ```sh
+dist="$PWD/maps"
+export LULZPRIME_EXAMPLE_MAPS="$dist"
+DOCS="$PWD/lulzprime-1.1.0/docs"
 python -I -m lulzprime resolve 10
 ```
 
@@ -34,14 +34,7 @@ because a data wheel is installed.
 
 ## Repeated nearby ranks: offset8
 
-Install only the data you need. Every open verifies the full file.
-Reuse the handle across calls to avoid paying that cost each time.
-The following Python examples use installed data packages by default.
-To use the reviewed files without installing data packages, set
-`LULZPRIME_EXAMPLE_MAPS` to the directory containing the three LPXI files
-before starting Python. This variable belongs to the examples, not the
-library. For the CLI, supply `--path "$dist/offset8-v1.lpx"` or the matching
-file for the selected profile.
+Every open verifies the full file. Reuse the handle across calls. Set `LULZPRIME_EXAMPLE_MAPS` as shown above before starting Python. This variable belongs to the examples, not the library. For the CLI, supply the matching `--path`.
 
 ```sh
 python -I -m lulzprime index --path "$dist/offset8-v1.lpx" 10 1 8000000
@@ -166,16 +159,14 @@ with (lp.PrimeIndex.open(profile="wheel32", path=table("wheel32")) as first,
 ## Verify or roll back
 
 Set `DOCS` to the absolute documentation directory in the matching source
-archive or checkout. With the reviewed core installed, this command
+archive. With the 1.1.0 core installed, this command
 checks the shared Python prompts using the files directly:
 
 ```sh
 LULZPRIME_EXAMPLE_MAPS="$dist" python -IB -m doctest "$DOCS/EXAMPLES.md"
 ```
 
-With all three data wheels installed, unset that variable to check package
-lookup instead. Doctest does not execute the shell commands or the 1.1-only
-block. The standalone contract check covers the CLI and the 1.1 example.
+Doctest checks the prompts, not the shell commands or the final Python block. Run those separately.
 
 If the data fail validation, close the handle and use a retained, verified
 copy or the classic API. Do not edit the profile digest. Repeat the

@@ -1,24 +1,23 @@
-# lulzprime 1.1.0
+# lulzprime
 
-The **100th prime is 541**. There are **25 primes through 100**.
+[**1.1.0 on PyPI**](https://pypi.org/project/lulzprime/1.1.0/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.0) · [Visual guide](.github/README.md) · [Documentation](docs/README.md) · [Release notes](docs/RELEASE_NOTES_1_1_0.md)
+
+## What LULZprime Is
+
+The **100th prime is 541**. There are **25 primes at or below 100**.
 Use `resolve` for the first question and `pi` for the second. Both work
 offline with the Python standard library. No data download is required.
 
 ## Installation
 
-Use an isolated Python 3.10–3.14 environment. The core works offline
-without a map or an external runtime library. For a reviewed local wheel:
+Use CPython 3.10–3.14 in a fresh environment. The examples here target the published **1.1.0** package. Use the [matching source archive](docs/USAGE_1_1.md#download-the-source-tools) for 1.1.0 tools.
 
 ```sh
-python -m pip install --no-index --no-deps ./lulzprime-1.1.0-py3-none-any.whl
+python -m pip install lulzprime==1.1.0
 python -I -m lulzprime resolve 10
 ```
 
-Expect 29. For a source install, use the matching source distribution
-with setuptools ≥77.0.3 and wheel. After publication the exact index
-request is `python -m pip install lulzprime==1.1.0`. Verify the installed
-version before using the new APIs. Build and install in a new environment
-rather than overwriting the last verified installation.
+Expect `29`. [Install offline](docs/USAGE_1_1.md#install-offline) or [upgrade alongside 0.2.0](docs/MIGRATION.md).
 
 ## Python API Quickstart
 
@@ -50,7 +49,7 @@ python -m lulzprime --help
 Expect 541, 25 and then five simulated values. Four of those values
 are composite. Use the simulator to study spacing, not to find primes.
 
-## Which operation do you need?
+## Core Concepts
 
 Use `forecast` to estimate a destination, classic lookup to verify a prime,
 and a verified local index to retrieve covered ranks without running the
@@ -67,7 +66,11 @@ for a dictionary or `simulation_to_json_string` for JSON text.
 Keep the same seed and settings for reproducibility. The legacy
 simulator uses shared random state. The published replay has its own stream.
 
-## Counting configuration
+## Guarantees
+
+A forecast is an estimate. A rank lookup checks a prime and its position. An index answers within verified coverage or follows an explicit fallback policy. It never silently substitutes a simulated value.
+
+### Meissel-Lehmer Backend
 
 The classic resolver forecasts a starting point, uses exact prime counts to refine it, and checks the result. Counting π(x) and resolving the nth prime are different workloads. The thresholds below apply to **x**, not the requested rank. The Python counting function returns zero for 0 and 1; the CLI `pi` command requires at least 2.
 
@@ -78,7 +81,7 @@ The classic resolver forecasts a starting point, uses exact prime counts to refi
 | 100,000 through 249,999 | Segmented sieve |
 | 250,000 and above | Meissel |
 
-Since the 0.2.1 development fix, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
+In 1.1.0, changing either setting affects the next count without reimporting. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
 
 ```python
 import lulzprime.config as config
@@ -125,23 +128,23 @@ Table 6 means at feedback 0.8 and 1.2 are 8.574 and 5.468. Replay gives
 All five Table 7 positions matched. The shorter reversal test is partial.
 Keep `simulate` for the older random stream. The matching source archive
 contains three checks. Run them with the installed interpreter from the
-unpacked archive, outside any development checkout:
+parent of the [unpacked archive](docs/USAGE_1_1.md#download-the-source-tools), outside any development checkout:
 
 ```sh
-python -IB tools/verify_gate_iv.py
-python -IB tools/finite_ompc.py
-python -IB tools/qualify_ompc.py
+python -IB lulzprime-1.1.0/tools/verify_gate_iv.py
+python -IB lulzprime-1.1.0/tools/finite_ompc.py
+python -IB lulzprime-1.1.0/tools/qualify_ompc.py
 ```
 
 ## Optional offline maps
 
 With a verified source archive unpacked and that core installed, build
-local indexes in a new directory. No data-package download is necessary.
+local indexes from the same parent directory. No data-package download is necessary.
 
 ```sh
-python -IB tools/build_index.py --profile offset8 maps
-python -IB tools/build_index.py --profile wheel32 maps
-python -IB tools/build_index.py --profile sparse10 maps
+python -IB lulzprime-1.1.0/tools/build_index.py --profile offset8 maps
+python -IB lulzprime-1.1.0/tools/build_index.py --profile wheel32 maps
+python -IB lulzprime-1.1.0/tools/build_index.py --profile sparse10 maps
 ```
 
 ```python
@@ -170,40 +173,42 @@ wheel32 for membership or smaller storage, sparse10 for greater reach.
 | `wheel32` | Rank lookup and membership for 0–141,650,939 | 8,000,000 | 5,721,754 |
 | `sparse10` | Wider coverage with local sieving | 10,000,000 | 78,192 |
 
-## Limits
+## Safety and Determinism
 
 Response time depends on rank, backend, interpreter and hardware. Neither a fixed maximum latency nor a universal rank limit has been established. The 25 MB target refers to measured whole-process peak resident memory for a specified workload, not a guarantee for every installation. The source archive includes the interface contract and measured limits. Map construction can require much more memory than reading a finished file.
 
-## What has been measured?
+## Practical Performance
 
-In an earlier private study, guided correction lost to both classic and
+In the 1.1.0 comparison, guided correction lost to both classic and
 midpoint searches at rank 190,527. Opening and verifying an index can
 also cost more than a single lookup. Neither result predicts the fastest
-method for a new workload. See `docs/USAGE_1_1.md` for context.
+method for a new workload. See [matched measurements and regressions](docs/navigation/performance.md).
 
-## Documentation in the source archive
+## Documentation
 
-- `docs/USAGE_1_1.md`: changes, installation, measured limits and recovery.
-- `docs/PUBLIC_API.md` and `docs/EXAMPLES.md`: contracts and executable examples.
-- `docs/INDEX.md`: offline construction, verification, errors and coverage.
+- [Python and CLI](docs/navigation/guide.md) · [API and exceptions](docs/PUBLIC_API.md) · [Examples](docs/EXAMPLES.md)
+- [Choose an index](docs/navigation/indexes.md) · [File format and checksums](docs/INDEX.md)
+- [OMPC reproduction and open findings](docs/navigation/research.md)
+- [Documentation by version](docs/README.md) · [Changelog](CHANGELOG.md)
 
-The wheel needs no source checkout. Get the matching source archive for
-the optional map builder and standalone scientific verification tools.
+## Maintenance Status
+
+Use [PyPI](https://pypi.org/project/lulzprime/1.1.0/) for the 1.1.0 wheel and source. The wheel needs no checkout. The source archive includes the optional map builder and scientific verification tools. See the [development log](docs/navigation/development.md) for historical snapshots.
 
 ## Recovery
 
 Keep the previous environment and original verified files. Test an
 upgrade in a new environment. If installation stops or validation
 fails, use the previous environment. Do not repair a damaged map in
-place. The source guide describes how to validate the replacement.
+place. See [migration and rollback](docs/MIGRATION.md) for the recovery steps.
 
 ## Project and research
 
-- [Source and contribution guidelines](https://github.com/RobLe3/lulzprime)
+- [Source at v1.1.0](https://github.com/RobLe3/lulzprime/tree/v1.1.0)
 - [Release history](https://pypi.org/project/lulzprime/#history)
 - [Questions and issue reports](https://github.com/RobLe3/lulzprime/issues)
 - [Optimus Markov Prime Conjecture](https://doi.org/10.5281/zenodo.22083856), Roble Mumin, v1.33.7lulz
-- [MIT licence](https://github.com/RobLe3/lulzprime/blob/main/LICENSE)
+- [MIT licence](https://github.com/RobLe3/lulzprime/blob/v1.1.0/LICENSE)
 
 ## How to Support
 
@@ -225,8 +230,12 @@ has separate `tests`, `benchmarks` and `experiments` directories.
 
 ### Contributing
 
-See [the contribution terms](https://github.com/RobLe3/lulzprime/blob/main/CONTRIBUTING.md).
+See [the contribution terms](https://github.com/RobLe3/lulzprime/blob/v1.1.0/CONTRIBUTING.md).
 Discuss new features and algorithm changes before implementation.
+
+## What LULZprime Is NOT
+
+Simulation does not certify primes. The observed behaviour of a finite run cannot establish convergence.
 
 ## Non-Goals
 
