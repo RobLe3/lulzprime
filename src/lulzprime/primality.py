@@ -1,7 +1,7 @@
 """
 Primality testing utilities.
 
-Provides deterministic and probabilistic primality tests.
+Provides fixed-base primality testing for unsigned 64-bit integers.
 See docs/manual/part_5.md section 5.6 for workflow specification.
 
 Canonical reference: https://roblemumin.com/library.html
@@ -19,7 +19,7 @@ def is_prime(n: int) -> bool:
 
     GUARANTEES:
     - Tier B (Verified): Deterministic and correct for n < 2^64
-    - No false positives: If returns True, n is guaranteed prime
+    - If n < 2^64 and the result is True, n is prime
     - No false negatives: If n is prime and n < 2^64, returns True
     - Fast: Optimized with small prime divisibility checks
 
@@ -27,7 +27,8 @@ def is_prime(n: int) -> bool:
     - n must be an integer
     - n must be >= 0
     - Deterministic guarantee valid for n < 2^64 (~1.8 × 10^19)
-    - For n >= 2^64: falls back to probabilistic test (not currently supported)
+    - At and above 2^64 the same fixed bases are used without a guarantee.
+      There is no separate randomized fallback.
 
     PERFORMANCE ENVELOPE:
     - Small n (< 1,000): microseconds (divisibility checks)
@@ -132,6 +133,8 @@ def next_prime(n: int) -> int:
     """
     Return the smallest prime >= n.
 
+    The guarantee requires all tested candidates to be below 2^64.
+
     Args:
         n: Starting point for search
 
@@ -160,6 +163,8 @@ def next_prime(n: int) -> int:
 def prev_prime(n: int) -> int:
     """
     Return the largest prime <= n.
+
+    The guarantee requires all tested candidates to be below 2^64.
 
     Args:
         n: Starting point for search

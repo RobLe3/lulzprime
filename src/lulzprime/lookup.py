@@ -7,12 +7,17 @@ See docs/manual/part_5.md section 5.3 for canonical workflow.
 Canonical reference: https://roblemumin.com/library.html
 """
 
-from collections.abc import Callable
+from __future__ import annotations
 
-from .diagnostics import ResolveStats
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 from .forecast import forecast
 from .pi import pi
 from .primality import is_prime, next_prime, prev_prime
+
+if TYPE_CHECKING:
+    from .diagnostics import ResolveStats
 
 
 def resolve_internal(index: int) -> int:
@@ -22,7 +27,7 @@ def resolve_internal(index: int) -> int:
     This implements the canonical chain from Part 5, section 5.3:
     1. Get analytic forecast
     2. Bracket the target
-    3. Binary search using π(x) to find minimal x where π(x) >= index
+    3. Binary search using π(x) to find a sufficient x within the bracket
     4. Deterministic correction to exact prime
 
     Args:
@@ -76,7 +81,7 @@ def resolve_internal_with_pi(
         counted_pi_fn = pi_fn
 
     # Step 2-3: Bracket and refine using binary search with π(x)
-    # Find minimal x where π(x) >= index
+    # A lower bound with the requested count can be a composite.
     x = _binary_search_pi(index, guess, counted_pi_fn, stats)
 
     # Step 4: Deterministic correction (Part 5, section 5.3, step 8)
@@ -91,8 +96,7 @@ def resolve_internal_with_pi(
         x = prev_prime(x - 1)
 
     # While pi(x) < index, step forward prime-by-prime
-    # Note: Due to binary search finding minimal x where pi(x) >= index,
-    # this forward step is typically a no-op, but required for Part 5 compliance
+    # Keep the forward correction explicit even when the count already matches.
     while counted_pi_fn(x) < index:
         if stats:
             stats.increment_forward_steps()
@@ -118,7 +122,7 @@ def _binary_search_pi(
     stats: ResolveStats | None = None,
 ) -> int:
     """
-    Binary search to find minimal x where π(x) >= target_index.
+    Find the first sufficient integer within the adjusted bracket.
 
     Args:
         target_index: Target prime index
@@ -127,12 +131,11 @@ def _binary_search_pi(
         stats: Optional stats collector for instrumentation (default: None)
 
     Returns:
-        Minimal x where π(x) >= target_index
+        An x with sufficient count. A bracket starting on a plateau can
+        return a composite; the caller performs the prime correction.
     """
     # Establish bounds
-    # Since forecast() is highly accurate (typically <1% error), use tighter bounds
-    # to reduce binary search iterations. This cuts search space by ~2x.
-    # Conservative bounds: 5% margin on each side (safer than analytic formula)
+    # A five percent initial margin is a heuristic; verify both bounds.
     lo = max(2, int(guess * 0.95))  # 5% below forecast
     hi = int(guess * 1.05)  # 5% above forecast
 
@@ -146,7 +149,7 @@ def _binary_search_pi(
         while pi_fn(hi) < target_index:
             hi *= 2
 
-    # Binary search for minimal x where π(x) >= target_index
+    # Binary search within the current interval
     while lo < hi:
         if stats:
             stats.increment_binary_iterations()

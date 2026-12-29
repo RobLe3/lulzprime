@@ -6,9 +6,7 @@ Validates JSON export helpers for simulation output (Phase 3, Task 2).
 
 import json
 
-import pytest
-
-from lulzprime import simulate, simulation_to_json, simulation_to_json_string
+from lulzprime import __version__, simulate, simulation_to_json, simulation_to_json_string
 
 
 class TestJSONExportBasics:
@@ -47,7 +45,7 @@ class TestJSONExportBasics:
 
         # Check meta
         assert json_data["meta"]["library"] == "lulzprime"
-        assert json_data["meta"]["version"] == "0.2.0"
+        assert json_data["meta"]["version"] == __version__
         assert json_data["meta"]["timestamp"] is None
 
     def test_json_serializable(self):
@@ -80,9 +78,7 @@ class TestJSONExportWithDiagnostics:
     def test_with_diagnostics(self):
         """Test JSON export with diagnostic records."""
         seq, diag = simulate(100, seed=42, diagnostics=True)
-        json_data = simulation_to_json(
-            seq, n_steps=100, seed=42, diagnostics=diag
-        )
+        json_data = simulation_to_json(seq, n_steps=100, seed=42, diagnostics=diag)
 
         # Check diagnostics is list
         assert json_data["diagnostics"] is not None
@@ -100,9 +96,7 @@ class TestJSONExportWithDiagnostics:
     def test_diagnostics_json_serializable(self):
         """Test that diagnostics dicts are JSON-safe."""
         seq, diag = simulate(50, seed=777, diagnostics=True)
-        json_data = simulation_to_json(
-            seq, n_steps=50, seed=777, diagnostics=diag
-        )
+        json_data = simulation_to_json(seq, n_steps=50, seed=777, diagnostics=diag)
 
         # Should serialize without error
         json_string = json.dumps(json_data)
@@ -119,9 +113,7 @@ class TestJSONExportWithAnnealing:
     def test_with_anneal_tau(self):
         """Test JSON export with annealing time constant."""
         seq = simulate(100, seed=42, anneal_tau=1000.0)
-        json_data = simulation_to_json(
-            seq, n_steps=100, seed=42, anneal_tau=1000.0
-        )
+        json_data = simulation_to_json(seq, n_steps=100, seed=42, anneal_tau=1000.0)
 
         assert json_data["params"]["anneal_tau"] == 1000.0
 
@@ -179,17 +171,13 @@ class TestJSONExportEdgeCases:
     def test_generator_mode_flag(self):
         """Test that as_generator flag is captured."""
         seq = list(simulate(15, seed=42, as_generator=True))
-        json_data = simulation_to_json(
-            seq, n_steps=15, seed=42, as_generator=True
-        )
+        json_data = simulation_to_json(seq, n_steps=15, seed=42, as_generator=True)
 
         assert json_data["params"]["as_generator"] is True
 
     def test_custom_beta_params(self):
         """Test that custom beta parameters are captured."""
-        seq = simulate(
-            20, seed=42, beta_initial=3.0, beta_decay=0.9
-        )
+        seq = simulate(20, seed=42, beta_initial=3.0, beta_decay=0.9)
         json_data = simulation_to_json(
             seq,
             n_steps=20,
@@ -204,9 +192,7 @@ class TestJSONExportEdgeCases:
     def test_custom_initial_q(self):
         """Test that custom initial_q is captured."""
         seq = simulate(10, seed=42, initial_q=5)
-        json_data = simulation_to_json(
-            seq, n_steps=10, seed=42, initial_q=5
-        )
+        json_data = simulation_to_json(seq, n_steps=10, seed=42, initial_q=5)
 
         assert json_data["params"]["initial_q"] == 5
         assert json_data["sequence"][0] == 5

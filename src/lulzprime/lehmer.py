@@ -143,7 +143,7 @@ def phi(x: int, a: int, primes: list[int], cache: dict[tuple[int, int], int] | N
 
     Uses recursive formula with memoization:
     - φ(x, 0) = x (no primes to exclude)
-    - φ(x, a) = 0 if x < 2
+    - φ(0, a) = 0 and φ(1, a) = 1
     - φ(x, a) = φ(x, a-1) - φ(⌊x/p_a⌋, a-1) otherwise
 
     Memoization uses a dictionary cache passed by the caller to ensure

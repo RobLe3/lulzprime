@@ -27,20 +27,9 @@ def resolve(index: int) -> int:
     INPUT CONSTRAINTS:
     - index must be >= 1 (1-based indexing: index=1 returns p_1 = 2)
     - index must be an integer
-    - Practical limit: indices ≤ ~250,000 complete within minutes
-    - Indices > 500,000 may exceed reasonable runtime (30+ minutes)
 
-    PERFORMANCE ENVELOPE:
-    - Small indices (< 1,000): milliseconds
-    - Medium indices (1,000 - 100,000): seconds
-    - Large indices (100,000 - 250,000): minutes
-    - Stress indices (500,000+): impractical with current implementation
-    - See docs/benchmark_policy.md for measured performance data
-
-    DOES NOT GUARANTEE:
-    - Bounded runtime for arbitrary large indices
-    - Cryptographic properties (not suitable for security applications)
-    - Sublinear time complexity (current: O(x log log x) where x ≈ p_index)
+    Runtime depends on the rank and the configured counting backend.
+    There is no fixed time bound for large requests.
 
     Args:
         index: Prime index (1-based, so index=1 returns p_1 = 2)
@@ -71,9 +60,9 @@ def between(x: int, y: int) -> list[int]:
     Uses localized primality testing, not full sieving.
 
     GUARANTEES:
-    - Tier B (Verified): All returned values are confirmed primes
+    - For y < 2^64, all returned values are confirmed primes
     - Deterministic: Same range always yields same list
-    - Complete: All primes in [x, y] are returned, none are skipped
+    - Complete for y < 2^64, including both endpoints
 
     INPUT CONSTRAINTS:
     - x <= y (range must be valid)
@@ -127,9 +116,9 @@ def next_prime(n: int) -> int:
     Return the smallest prime >= n.
 
     GUARANTEES:
-    - Tier B (Verified): Returned value is confirmed prime
+    - Exact if every tested candidate is below 2^64
     - Deterministic: Same n always yields same result
-    - Minimal: Returns the smallest prime >= n, not a larger one
+    - Within this range, returns the smallest prime >= n
 
     INPUT CONSTRAINTS:
     - n must be an integer
@@ -166,9 +155,9 @@ def prev_prime(n: int) -> int:
     Return the largest prime <= n.
 
     GUARANTEES:
-    - Tier B (Verified): Returned value is confirmed prime
+    - Exact if every tested candidate is below 2^64
     - Deterministic: Same n always yields same result
-    - Maximal: Returns the largest prime <= n, not a smaller one
+    - Within this range, returns the largest prime <= n
 
     INPUT CONSTRAINTS:
     - n must be >= 2 (no primes exist below 2)

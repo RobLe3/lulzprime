@@ -121,7 +121,8 @@ def simulator_diagnostics(sequence: list[int], pi_func: Callable) -> dict[str, A
 
     From Part 7, section 7.4:
     - Density alignment: track pi(q_n) / n
-    - Convergence: verify pi(q_n) / n → 1 as n grows
+    - The historical convergence_acceptable flag checks only the last
+      point: abs(pi(q_n) / n - 1) < 0.15. It cannot certify a limit.
     - Drift detection
 
     Args:
@@ -159,7 +160,10 @@ def simulator_diagnostics(sequence: list[int], pi_func: Callable) -> dict[str, A
             )
 
     # Compute drift (deviation from expected ratio of 1.0)
-    drift = abs(density_ratio - 1.0)
+    # Compare counts exactly. Subtracting 1.0 after division can move a
+    # positive 15% deviation just inside the strict acceptance window.
+    deviation = abs(pi_final - n)
+    drift = deviation / n
 
     return {
         "n_steps": n,
@@ -167,7 +171,7 @@ def simulator_diagnostics(sequence: list[int], pi_func: Callable) -> dict[str, A
         "pi_final": pi_final,
         "density_ratio": density_ratio,
         "drift": drift,
-        "convergence_acceptable": drift < 0.15,  # Threshold from paper
+        "convergence_acceptable": 20 * deviation < 3 * n,
         "checkpoints": checkpoints,
     }
 

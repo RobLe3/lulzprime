@@ -1,0 +1,6 @@
+include tools/build_index.py tools/data_wheel.py tools/check_install.py
+include tools/verify_ranks.py
+include docs/INDEX.md
+include tools/finite_ompc.py tools/qualify_ompc.py
+include docs/PUBLIC_API.md docs/EXAMPLES.md
+include docs/USAGE_1_1.md tools/verify_gate_iv.py

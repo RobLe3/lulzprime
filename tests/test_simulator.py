@@ -4,11 +4,33 @@ Tests for OMPC simulator.
 Verifies implementation from docs/manual/part_5.md section 5.7.
 """
 
+import json
+from collections.abc import Generator
+
 import pytest
 
 import lulzprime
 from lulzprime.diagnostics import simulator_diagnostics
 from lulzprime.pi import pi
+
+
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    [(849, False), (850, False), (851, True), (1149, True), (1150, False), (1151, False)],
+)
+def test_strict_density_window(count, expected):
+    result = simulator_diagnostics([2] * 1000, lambda _: count)
+    assert result["convergence_acceptable"] is expected
+    assert result["drift"] == abs(count - 1000) / 1000
+
+
+def test_reference_sequence_on_upper_boundary():
+    from lulzprime.ompc import simulate_reference
+
+    result = simulator_diagnostics(simulate_reference(16060, seed=0), pi)
+    assert (result["n_steps"], result["q_final"], result["pi_final"]) == (16060, 206040, 18469)
+    assert result["drift"] == 0.15
+    assert result["convergence_acceptable"] is False
 
 
 class TestSimulator:
@@ -56,6 +78,7 @@ class TestSimulator:
     def test_simulate_increasing_sequence(self):
         """Test that simulated sequence is strictly increasing."""
         result = lulzprime.simulate(100, seed=42)
+        assert isinstance(result, list)
 
         for i in range(1, len(result)):
             assert result[i] > result[i - 1], f"Not increasing at index {i}"
@@ -64,6 +87,7 @@ class TestSimulator:
         """Test that simulator shows expected convergence behavior."""
         # Run longer simulation
         result = lulzprime.simulate(200, seed=42)
+        assert isinstance(result, list)
 
         # Use diagnostics to check convergence
         diag = simulator_diagnostics(result, pi)
@@ -89,8 +113,6 @@ class TestSimulatorGeneratorMode:
         gen = lulzprime.simulate(10, seed=42, as_generator=True)
 
         # Should return a generator
-        from typing import Generator
-
         assert isinstance(gen, Generator)
 
         # Convert to list
@@ -127,6 +149,7 @@ class TestSimulatorGeneratorMode:
     def test_generator_streaming(self):
         """Test that generator can be consumed incrementally without full materialization."""
         gen = lulzprime.simulate(100, seed=42, as_generator=True)
+        assert isinstance(gen, Generator)
 
         # Consume first 10 values
         first_10 = [next(gen) for _ in range(10)]
@@ -146,6 +169,7 @@ class TestSimulatorGeneratorMode:
         # This test verifies streaming behavior by consuming generator incrementally
         n_steps = 10000
         gen = lulzprime.simulate(n_steps, seed=42, as_generator=True)
+        assert isinstance(gen, Generator)
 
         # Process in streaming fashion
         count = 0
@@ -162,6 +186,7 @@ class TestSimulatorGeneratorMode:
     def test_generator_increasing_sequence(self):
         """Test that generator mode produces strictly increasing sequence."""
         gen = lulzprime.simulate(100, seed=42, as_generator=True)
+        assert isinstance(gen, Generator)
 
         prev = None
         for q in gen:
@@ -171,9 +196,7 @@ class TestSimulatorGeneratorMode:
 
     def test_generator_incompatible_with_diagnostics(self):
         """Test that generator mode and diagnostics are mutually exclusive."""
-        with pytest.raises(
-            ValueError, match="as_generator and diagnostics cannot both be True"
-        ):
+        with pytest.raises(ValueError, match="as_generator and diagnostics cannot both be True"):
             lulzprime.simulate(10, seed=42, as_generator=True, diagnostics=True)
 
     def test_generator_input_validation(self):
@@ -210,17 +233,15 @@ class TestSimulatorGeneratorMode:
     def test_generator_empty_exhaustion(self):
         """Test that generator is properly exhausted after consuming all values."""
         gen = lulzprime.simulate(5, seed=42, as_generator=True)
+        assert isinstance(gen, Generator)
 
         # Consume all values
         values = list(gen)
         assert len(values) == 5
 
         # Generator should be exhausted
-        try:
+        with pytest.raises(StopIteration):
             next(gen)
-            assert False, "Generator should be exhausted"
-        except StopIteration:
-            pass  # Expected
 
 
 class TestSimulatorAnnealing:
@@ -263,9 +284,11 @@ class TestSimulatorAnnealing:
         """Test that annealing produces different results from non-annealed (same seed)."""
         # No annealing
         result_no_anneal = lulzprime.simulate(500, seed=42)
+        assert isinstance(result_no_anneal, list)
 
         # With annealing
         result_with_anneal = lulzprime.simulate(500, seed=42, anneal_tau=1000)
+        assert isinstance(result_with_anneal, list)
 
         # Should differ (annealing modifies β schedule)
         assert (
@@ -309,16 +332,16 @@ class TestSimulatorAnnealing:
 
     def test_annealing_validation_non_numeric(self):
         """Test that non-numeric anneal_tau raises ValueError."""
+        # Exercise the runtime boundary with an invalid user configuration.
+        options = json.loads('{"anneal_tau": "invalid"}')
         with pytest.raises(ValueError, match="anneal_tau must be None or numeric"):
-            lulzprime.simulate(10, seed=42, anneal_tau="invalid")
+            lulzprime.simulate(10, seed=42, **options)
 
     def test_annealing_with_generator_mode(self):
         """Test that annealing works correctly with generator mode."""
         gen = lulzprime.simulate(200, seed=42, anneal_tau=2000, as_generator=True)
 
         # Should be a generator
-        from typing import Generator
-
         assert isinstance(gen, Generator)
 
         # Convert to list and verify basic properties
@@ -353,9 +376,11 @@ class TestSimulatorAnnealing:
 
         # No annealing
         result_no_anneal = lulzprime.simulate(1000, seed=42)
+        assert isinstance(result_no_anneal, list)
 
         # With annealing
         result_with_anneal = lulzprime.simulate(1000, seed=42, anneal_tau=5000)
+        assert isinstance(result_with_anneal, list)
 
         # Both should produce valid sequences
         assert len(result_no_anneal) == 1000
@@ -373,9 +398,11 @@ class TestSimulatorAnnealing:
         """Test that small tau values cause fast β ramp-up."""
         # Small tau (fast ramp-up)
         result_small_tau = lulzprime.simulate(500, seed=42, anneal_tau=100)
+        assert isinstance(result_small_tau, list)
 
         # Large tau (slow ramp-up)
         result_large_tau = lulzprime.simulate(500, seed=42, anneal_tau=50000)
+        assert isinstance(result_large_tau, list)
 
         # Should produce different sequences
         assert result_small_tau != result_large_tau

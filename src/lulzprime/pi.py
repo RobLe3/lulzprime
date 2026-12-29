@@ -6,26 +6,15 @@ See docs/manual/part_4.md section 4.7 for interface contracts.
 
 Canonical reference: https://roblemumin.com/library.html
 
-Implementation notes:
-- Hybrid approach with threshold-based dispatch:
-  - x < 100,000: Full sieve (fast for small x)
-  - x >= 100,000: Segmented sieve (bounded memory for large x)
-- Time complexity: O(x log log x) - optimized linear, not sublinear
-- Space complexity: O(segment_size + sqrt(x)) where segment_size dominates for large x
-- Memory usage: ~8MB per segment (Python list[bool] with 8-byte pointer overhead per element)
-- Future work: True sublinear methods (Lehmer-style, O(x^(2/3))) remain unimplemented
-
-Phase 1 implementation (2025-12-17):
-- Segmented sieve backend to satisfy Part 6 section 6.4 memory constraint (< 25 MB)
-- Fixed segment size of 1,000,000 elements (~8MB per segment as list[bool])
-- Restores memory compliance for indices up to 250k+ (measured: 15.27 MB at 250k)
+For x below 100,000 use a simple sieve. For larger inputs read the
+current counting configuration on each call; see pi() for the rules.
 """
 
 import math
 import os
-from concurrent.futures import ProcessPoolExecutor
 
-from .config import ENABLE_LEHMER_PI, LEHMER_PI_THRESHOLD, SMALL_PRIMES
+from . import config
+from .config import SMALL_PRIMES
 from .lehmer import _pi_meissel
 from .primality import is_prime
 
@@ -35,7 +24,8 @@ def _simple_sieve(limit: int) -> list[int]:
     Generate all primes up to limit using sieve of Eratosthenes.
 
     Used internally for small ranges and as basis for Legendre formula.
-    Memory: O(limit) bits, approximately limit/8 bytes.
+    The flag list holds limit + 1 references, typically eight bytes each
+    on 64-bit CPython. Budget separately for list overhead and the output.
 
     Args:
         limit: Upper bound for prime generation
@@ -235,33 +225,10 @@ def pi(x: int) -> int:
 
     This is the prime counting function π(x).
 
-    Implementation strategy (threshold-based dispatch):
-    - x < 100,000: Full sieve (fast, low overhead for small x)
-    - 100,000 <= x < 5,000,000: Segmented sieve (bounded memory for medium x)
-    - x >= 5,000,000: Meissel-Lehmer formula (true sublinear for large x)
-
-    Time complexity:
-      - Full sieve: O(x log log x) for x < 100k
-      - Segmented sieve: O(x log log x) for 100k <= x < 5M
-      - Lehmer: O(x^(2/3)) for x >= 5M - TRUE SUBLINEAR
-
-    Space complexity:
-      - Full sieve: O(x) - used only for x < 100,000
-      - Segmented sieve: O(segment_size + sqrt(x)) - fixed-size segments
-      - Lehmer: O(x^(1/3)) - sublinear memory
-
-    Memory usage:
-      - x < 100,000: ~100 KB for full sieve (well within constraint)
-      - 100k <= x < 5M: ~8-10 MB peak (segmented sieve)
-      - x >= 5M: ~200 KB peak (Lehmer formula with memoization)
-
-    Phase 1 implementation (2025-12-17):
-    - Segmented sieve restores Part 6 section 6.4 memory compliance (< 25 MB)
-
-    Phase 2 implementation (2025-12-17):
-    - Meissel-Lehmer formula achieves Part 6 section 6.3 sublinear target
-    - Conservative threshold at 5M ensures no regression for common cases
-    - Achieves O(x^(2/3)) time and O(x^(1/3)) space per ADR 0005
+    Below 100,000 the simple sieve takes priority. At or above 100,000
+    use Meissel if config.ENABLE_LEHMER_PI is true and x is at least
+    config.LEHMER_PI_THRESHOLD (default 250,000), otherwise use the
+    segmented sieve. Both settings take effect on the next call.
 
     Args:
         x: Upper bound for counting
@@ -274,8 +241,8 @@ def pi(x: int) -> int:
         TypeError: If x is not an integer
 
     Examples:
-        >>> pi(10)
-        4  # Primes: 2, 3, 5, 7
+        >>> pi(10)  # Counts 2, 3, 5 and 7
+        4
         >>> pi(100)
         25
         >>> pi(1000000)
@@ -293,25 +260,11 @@ def pi(x: int) -> int:
     if x < 2:
         return 0
 
-    # Threshold-based dispatch
-    SEGMENTED_THRESHOLD = 100_000
-
-    if x < SEGMENTED_THRESHOLD:
-        # Fast path for small x
-        # Memory: ~x bytes (~100 KB for x=100k)
-        primes = _simple_sieve(x)
-        return len(primes)
-    elif ENABLE_LEHMER_PI and x >= LEHMER_PI_THRESHOLD:
-        # Meissel path for large x (true sublinear O(x^(2/3)) - see ADR 0005)
-        # Uses Meissel formula: π(x) = φ(x,a) + (a-1) - P2(x,a), a = π(x^(1/3))
-        # This branch is DISABLED by default (ENABLE_LEHMER_PI = False)
-        # Threshold (250k) from resolve-level evidence: segmented impractical at 150k+
-        # Performance: >3.43× faster at 250k, 8.33× faster at 10M vs segmented
+    if x < 100_000:
+        return len(_simple_sieve(x))
+    if config.ENABLE_LEHMER_PI and x >= config.LEHMER_PI_THRESHOLD:
         return _pi_lehmer(x)
-    else:
-        # Bounded memory path for all other x
-        # Memory: ~8-10 MB peak
-        return _segmented_sieve(x)
+    return _segmented_sieve(x)
 
 
 def pi_range(x: int, y: int) -> int:
@@ -328,8 +281,8 @@ def pi_range(x: int, y: int) -> int:
         Number of primes p with x < p <= y
 
     Examples:
-        >>> pi_range(10, 20)
-        4  # Primes: 11, 13, 17, 19
+        >>> pi_range(10, 20)  # Counts 11, 13, 17 and 19
+        4
     """
     if x >= y:
         return 0
@@ -353,7 +306,7 @@ def _create_segment_ranges(start: int, end: int, num_workers: int) -> list[tuple
 
     Example:
         >>> _create_segment_ranges(100, 200, 4)
-        [(100, 124), (125, 149), (150, 174), (175, 200)]
+        [(100, 125), (126, 150), (151, 175), (176, 200)]
     """
     if start > end:
         return []
@@ -535,15 +488,7 @@ def _pi_lehmer(x: int) -> int:
     - P2 correction term for pairs of primes
     - Meissel formula: π(x) = φ(x, a) + (a - 1) - P2(x, a)
 
-    This function is only called when ENABLE_LEHMER_PI = True and
-    x >= LEHMER_PI_THRESHOLD (250k). By default, dispatch is disabled.
-    Threshold derived from resolve-level evidence, not π(x) micro-bench.
-
-    Performance: 8.33× faster than segmented sieve at π(x)=10M,
-    >3.43× faster at resolve(250k) level.
-
-    Time complexity: O(x^(2/3)) - true sublinear
-    Space complexity: O(x^(1/3)) - bounded memoization cache
+    The public pi() function selects this backend by default at x >= 250,000.
 
     Args:
         x: Upper bound for prime counting
@@ -657,6 +602,9 @@ def pi_parallel(x: int, workers: int | None = None, threshold: int = 1_000_000) 
     # If x <= sqrt_x, we're done
     if x <= sqrt_x:
         return count
+
+    # Ordinary resolution and small counts do not need a process pool.
+    from concurrent.futures import ProcessPoolExecutor
 
     # Divide range (sqrt_x, x] into segments for parallel processing
     try:

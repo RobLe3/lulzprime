@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "lulzprime"
-version = "0.2.0"
-description = "Prime resolution and navigation library based on OMPC"
+version = "1.1.0"
+description = "Exact nth-prime lookup, prime counting, range queries and OMPC simulation in pure Python."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -14,13 +14,15 @@ authors = [
 ]
 keywords = ["primes", "mathematics", "number-theory", "OMPC"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Mathematics",
 ]
 
@@ -42,7 +44,6 @@ docs = [
 [project.urls]
 Homepage = "https://github.com/RobLe3/lulzprime"
 Repository = "https://github.com/RobLe3/lulzprime"
-Documentation = "https://github.com/RobLe3/lulzprime/tree/main/docs"
 Issues = "https://github.com/RobLe3/lulzprime/issues"
 
 [tool.setuptools]
