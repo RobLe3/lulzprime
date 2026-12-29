@@ -2,7 +2,7 @@
 
 # Python and command line · historical 0.2.0 guide
 
-For the current release, follow the [1.1.0 quickstart](../../README.md#python-api-quickstart) or [install from PyPI](https://pypi.org/project/lulzprime/1.1.0/).
+For the current release, follow the [1.1.1 quickstart](../../README.md#python-api-quickstart) or [install from PyPI](https://pypi.org/project/lulzprime/1.1.1/).
 
 The historical examples below use [0.2.0](https://pypi.org/project/lulzprime/0.2.0/). Use Python 3.10 or later. For a reproducible installation, start with an empty environment.
 
@@ -13,7 +13,7 @@ python -m pip install lulzprime==0.2.0
 python -m pip show lulzprime
 ```
 
-Check the version in the output before starting. The separate [1.1.0 package guide](../../README.md) documents the published 1.1.0 wheel and optional source tools.
+Check the version in the output before starting. The separate [1.1.1 package guide](../../README.md) documents the published 1.1.1 wheel and optional source tools.
 
 ## Verify the answer
 
@@ -75,8 +75,8 @@ There is no prime below 2. Use nonnegative integers below 2 to the power of 64 f
 | A decimal rank raises `TypeError` | Pass an integer, for example `10`. |
 | A reversed range raises `ValueError` | Place the lower bound first. |
 | Calling `lp.pi(100)` fails | Import the function with `from lulzprime.pi import pi`. |
-| `PrimeIndex` is missing | The 0.2.0 wheel has no optional index reader. See the [1.1.0 index guide](indexes.md). |
-| A changed counting setting has no effect | Version 0.2.0 reads those settings at import. Version 1.1.0 reads them at dispatch. |
+| `PrimeIndex` is missing | The 0.2.0 wheel has no optional index reader. See the [1.1.1 index guide](indexes.md). |
+| A changed counting setting has no effect | Version 0.2.0 reads those settings at import. Version 1.1.1 reads them at dispatch. |
 
 ## Counting methods
 

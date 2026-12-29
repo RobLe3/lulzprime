@@ -118,7 +118,7 @@ The paper's second idea is to approach the nth prime analytically. A forecast gi
 
 ![Default forecast for n above 25 is the floor of n times (ln n + ln ln n − 1) plus one half.](art/prime-forecast.svg)
 
-The default level 1 forecast in LULZprime 1.1.0 uses a small table for ranks 1 through 25. Above that range it rounds the positive estimate to the nearest integer, with ties rounded up. The Annex B.1 listing truncates it. A forecast can land on a composite number.
+The default level 1 forecast in LULZprime 1.1.1 uses a small table for ranks 1 through 25. Above that range it rounds the positive estimate to the nearest integer, with ties rounded up. The Annex B.1 listing truncates it. A forecast can land on a composite number.
 
 For rank 100 the forecast is **513**. There are **97** primes through 513. The three primes that account for the difference are 521, 523 and 541. The missing rank count is 3, while the distance to the answer is 28 integers.
 

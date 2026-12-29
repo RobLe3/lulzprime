@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [1.1.1](https://pypi.org/project/lulzprime/1.1.1/)
+
+### Documentation
+
+- Start with a direct pip install and follow the [illustrated OMPC guide](docs/navigation/how-it-works.md) from the package page. The [release notes](docs/RELEASE_NOTES_1_1_1.md) cover version reporting and rollback. No algorithm, API or dependency changes.
+
 ## [1.1.0](https://pypi.org/project/lulzprime/1.1.0/) - 2026-12-29
 
 ### Added
@@ -143,7 +149,7 @@ This release delivers significant performance improvements, usability enhancemen
 - Tracking files (milestones.md, todo.md, issues.md)
 - Project configuration (pyproject.toml, .gitignore, etc.)
 
-## [0.1.0-dev] - 2025-12-17
+## 0.1.0-dev - 2025-12-17
 
 ### Added
 - Project initialization
@@ -165,7 +171,3 @@ This release delivers significant performance improvements, usability enhancemen
 
 ### Release Checklist
 See `tools/release_checklist.md` for full release procedure.
-
----
-
-[0.1.0-dev]: https://github.com/RobLe3/lulzprime/releases/tag/v0.1.0-dev

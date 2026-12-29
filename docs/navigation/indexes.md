@@ -2,7 +2,7 @@
 
 # Choose an index
 
-For a few requests, start with [classic lookup](guide.md). For repeated requests you can trade disk space and a one-time verification cost for less work per lookup. The 1.1.0 package never fetches a map. Build only the profiles you plan to use.
+For a few requests, start with [classic lookup](guide.md). For repeated requests you can trade disk space and a one-time verification cost for less work per lookup. The 1.1.1 package never fetches a map. Build only the profiles you plan to use.
 
 ## Three ways to store useful information
 
@@ -26,10 +26,10 @@ The reader chooses the closer saved rank, favouring the lower one on a tie. It c
 
 ## Build sparse10
 
-[Install 1.1.0 and verify the source archive](../USAGE_1_1.md#download-the-source-tools). From the folder containing the unpacked `lulzprime-1.1.0` directory, run:
+[Install 1.1.1 and verify the source archive](../USAGE_1_1.md#download-the-source-tools). From the folder containing the unpacked `lulzprime-1.1.1` directory, run:
 
 ```sh
-python -IB lulzprime-1.1.0/tools/build_index.py --profile sparse10 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile sparse10 maps
 ```
 
 The builder checks the result against a separate sieve and needs considerably more memory than the reader. Keep the same working directory for the examples below.
@@ -47,8 +47,8 @@ with PrimeIndex.open(profile="sparse10", path="maps/sparse10-v1.lpx") as index:
 Build these files only if you want to test the other two profiles.
 
 ```bash
-python -IB lulzprime-1.1.0/tools/build_index.py --profile offset8 maps
-python -IB lulzprime-1.1.0/tools/build_index.py --profile wheel32 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile offset8 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile wheel32 maps
 ```
 
 ```python

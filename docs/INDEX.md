@@ -1,4 +1,4 @@
-[Documentation](README.md) · [Build and read a map](navigation/indexes.md) · [Recovery](MIGRATION.md)
+[Documentation](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/README.md) · [Build and read a map](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/indexes.md) · [Recovery](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/MIGRATION.md)
 
 # Optional exact indexes · LPXI 1
 
@@ -56,7 +56,7 @@ Exact length: 9,000,056 bytes. SHA-256 of header and payload:
 `9205e4609387dfc1f2337654774e9ad38e88dba75d34d8a1684d06fc94a8b07c`.
 This identity was derived from the independently checked revision 2 payload
 with the LPXI header, then reproduced by an offline segmented sieve. The
-reader's compiled-in manifest (`_index_format.py` in the 1.1.0 source archive) is the
+reader's compiled-in manifest (`_index_format.py` in the 1.1.1 source archive) is the
 authority, never an adjacent JSON file or the payload CRC. It compares all
 fixed fields before using any offsets, so declared sizes cannot drive allocation
 or overflow length calculations.

@@ -20,7 +20,7 @@ Batch API (efficient multi-resolution):
 - between_many(ranges) -> list[list[int]]: Batch range queries
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 import typing as _typing
 

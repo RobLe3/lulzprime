@@ -2,10 +2,10 @@
 
 # Python and command line
 
-These examples use [lulzprime 1.1.0](https://pypi.org/project/lulzprime/1.1.0/). [Install in a fresh environment](../USAGE_1_1.md), or see the [historical 0.2.0 walkthrough](guide-0.2.0.md).
+These examples use [lulzprime 1.1.1](https://pypi.org/project/lulzprime/1.1.1/). [Install in a fresh environment](../USAGE_1_1.md), or see the [historical 0.2.0 walkthrough](guide-0.2.0.md).
 
 ```sh
-python -m pip install lulzprime==1.1.0
+python -m pip install lulzprime==1.1.1
 python -I -m lulzprime resolve 100
 python -I -m lulzprime pi 100
 ```
@@ -90,14 +90,14 @@ There is no prime below 2. Use nonnegative integers below 2 to the power of 64 f
 | A decimal rank raises `TypeError` | Pass an integer, for example `10`. |
 | A reversed range raises `ValueError` | Place the lower bound first. |
 | Calling `lp.pi(100)` fails | Import the function with `from lulzprime.pi import pi`. |
-| `PrimeIndex` is missing | The 0.2.0 wheel has no optional index reader. Install 1.1.0 and see the [index guide](indexes.md). |
-| A changed counting setting has no effect | Version 0.2.0 reads those settings at import. Version 1.1.0 reads them at dispatch. |
+| `PrimeIndex` is missing | The 0.2.0 wheel has no optional index reader. Install 1.1.1 and see the [index guide](indexes.md). |
+| A changed counting setting has no effect | Version 0.2.0 reads those settings at import. Version 1.1.1 reads them at dispatch. |
 
 ## Counting methods
 
-In 1.1.0, the default counter uses a small sieve below 100,000, a segmented sieve from 100,000 through 249,999, and the Meissel counter from 250,000. These thresholds apply to the **number being counted up to**. They do not refer to a rank passed to `resolve`. The count at 250,000 is 22,044.
+In 1.1.1, the default counter uses a small sieve below 100,000, a segmented sieve from 100,000 through 249,999, and the Meissel counter from 250,000. These thresholds apply to the **number being counted up to**. They do not refer to a rank passed to `resolve`. The count at 250,000 is 22,044.
 
-Changing a configuration value affects the next count in 1.1.0. With Meissel enabled and a threshold of 250,000, `pi(250_000)` uses Meissel. Turning it off or raising the threshold above that bound selects the segmented sieve. All three paths return 22,044.
+Changing a configuration value affects the next count in 1.1.1. With Meissel enabled and a threshold of 250,000, `pi(250_000)` uses Meissel. Turning it off or raising the threshold above that bound selects the segmented sieve. All three paths return 22,044.
 
 ```python
 import lulzprime.config as config

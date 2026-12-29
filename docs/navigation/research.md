@@ -18,7 +18,7 @@ For example, the legacy simulator can produce 8 as its second value. The second 
 
 For the distinction between the model in Section 3 and the indexing convention in Annex B.2, see [the executable replay](how-it-works.md#the-executable-replay).
 
-Install [1.1.0](../USAGE_1_1.md) and use the explicit reference functions. The legacy simulator uses shared random state. Each reference stream uses its own generator.
+Install [1.1.1](../USAGE_1_1.md) and use the explicit reference functions. The legacy simulator uses shared random state. Each reference stream uses its own generator.
 
 ```python
 from lulzprime.ompc import iter_reference, simulate_reference
@@ -45,9 +45,9 @@ The second value in each pair counts **actual primes** up to the simulated endpo
 For the full checks, [download and verify the matching source tools](../USAGE_1_1.md#download-the-source-tools). Run these commands from the parent of the unpacked folder. The extended runs take longer than the example.
 
 ```sh
-python -IB lulzprime-1.1.0/tools/verify_gate_iv.py
-python -IB lulzprime-1.1.0/tools/finite_ompc.py
-python -IB lulzprime-1.1.0/tools/qualify_ompc.py
+python -IB lulzprime-1.1.1/tools/verify_gate_iv.py
+python -IB lulzprime-1.1.1/tools/finite_ompc.py
+python -IB lulzprime-1.1.1/tools/qualify_ompc.py
 ```
 
 ## What Table 6 tests
@@ -63,7 +63,7 @@ Both sets of results show the expected direction. The replay on CPython 3.12.16 
 
 The paper's Gate IV checks the density formula, the feedback direction and numerical stability under two extreme inputs. These checks passed in the replay. Matching the two printed averages is a separate question.
 
-To reproduce the test, see Table 6 on page 34, the sampler on pages 46–47 and the control test on pages 51–52 of [the paper](https://doi.org/10.5281/zenodo.22083856). Page 64 lists the seeds. Calling `simulate` in 1.1.0 runs the library's legacy model. It does not execute this specific test.
+To reproduce the test, see Table 6 on page 34, the sampler on pages 46–47 and the control test on pages 51–52 of [the paper](https://doi.org/10.5281/zenodo.22083856). Page 64 lists the seeds. Calling `simulate` in 1.1.1 runs the library's legacy model. It does not execute this specific test.
 
 ## What happens over longer runs?
 
@@ -71,7 +71,7 @@ The reference replay of Annex B.2 matched all five published Table 7 observation
 
 A successful replay establishes what the specified program did over that interval. With a maximum gap of 114, [the simulated position grows at most linearly](how-it-works.md#what-would-count-against-the-model). This calibration cannot sustain the required density indefinitely. Long-run convergence of an improved model remains an open question. These percentages concern simulated endpoints. They do not measure wrong answers from `resolve`.
 
-The independent audit covers 85 observations, including extensions. The short reversal ended at count-to-step ratios of 1.03098 (normal) and 0.96922 (reversed). The longer pair ended at 0.996605 and 0.59729. The seed and schedule also changed, so duration alone cannot explain the difference. See the [1.1.0 replay instructions](../USAGE_1_1.md).
+The independent audit covers 85 observations, including extensions. The short reversal ended at count-to-step ratios of 1.03098 (normal) and 0.96922 (reversed). The longer pair ended at 0.996605 and 0.59729. The seed and schedule also changed, so duration alone cannot explain the difference. See the [1.1.1 replay instructions](../USAGE_1_1.md).
 
 ## Does feedback make exact lookup faster?
 

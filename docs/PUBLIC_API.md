@@ -1,6 +1,6 @@
-[Documentation](README.md) · [Quickstart](navigation/guide.md) · [Recovery](MIGRATION.md)
+[Documentation](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/README.md) · [Quickstart](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/guide.md) · [Recovery](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/MIGRATION.md)
 
-# Python API · lulzprime 1.1.0
+# Python API · lulzprime 1.1.1
 
 Tested with CPython 3.10–3.14 on macOS ARM64 and Linux x86-64. The experimental functions at the end are opt-in. Their interfaces may change. The same exactness and integrity checks apply.
 

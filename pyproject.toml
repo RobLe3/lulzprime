@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lulzprime"
-version = "1.1.0"
+version = "1.1.1"
 description = "Exact nth-prime lookup, prime counting, range queries and OMPC simulation in pure Python."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -4,7 +4,7 @@ Thank you for considering contributing to lulzprime!
 
 ## Development Setup
 
-The commands below check out the release tag in detached HEAD mode. Create a local branch before editing. For the published 1.1.0 library use the [release files](docs/USAGE_1_1.md) and [documentation index](docs/README.md). When reporting a difference, include the installed version or source revision.
+The commands below check out the release tag in detached HEAD mode. Create a local branch before editing. For the published 1.1.1 library use the [release files](docs/USAGE_1_1.md) and [documentation index](docs/README.md). When reporting a difference, include the installed version or source revision.
 
 ### Prerequisites
 
@@ -16,7 +16,7 @@ The commands below check out the release tag in detached HEAD mode. Create a loc
 
 1. **Clone the repository:**
    ```bash
-   git clone --branch v1.1.0 https://github.com/RobLe3/lulzprime.git
+   git clone --branch v1.1.1 https://github.com/RobLe3/lulzprime.git
    cd lulzprime
    ```
 

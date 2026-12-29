@@ -1,11 +1,11 @@
 # Choosing a lookup method
 
-[Install the core](USAGE_1_1.md) first. The first example needs no data. For the later examples, [build all three maps](navigation/indexes.md) from the matching source and stay in the directory containing `maps/`. Use one Python session for the prompts.
+[Install the core](USAGE_1_1.md) first. The first example needs no data. For the later examples, [build all three maps](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/indexes.md) from the matching source and stay in the directory containing `maps/`. Use one Python session for the prompts.
 
 ```sh
 dist="$PWD/maps"
 export LULZPRIME_EXAMPLE_MAPS="$dist"
-DOCS="$PWD/lulzprime-1.1.0/docs"
+DOCS="$PWD/lulzprime-1.1.1/docs"
 python -I -m lulzprime resolve 10
 ```
 
@@ -159,7 +159,7 @@ with (lp.PrimeIndex.open(profile="wheel32", path=table("wheel32")) as first,
 ## Verify or roll back
 
 Set `DOCS` to the absolute documentation directory in the matching source
-archive. With the 1.1.0 core installed, this command
+archive. With the 1.1.1 core installed, this command
 checks the shared Python prompts using the files directly:
 
 ```sh

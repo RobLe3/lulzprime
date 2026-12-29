@@ -1,6 +1,6 @@
 # lulzprime
 
-[**1.1.0 on PyPI**](https://pypi.org/project/lulzprime/1.1.0/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.0) · [Visual guide](https://github.com/RobLe3/lulzprime/blob/main/.github/README.md) · [Documentation](https://github.com/RobLe3/lulzprime/blob/main/docs/README.md) · [Release notes](https://github.com/RobLe3/lulzprime/blob/main/docs/RELEASE_NOTES_1_1_0.md)
+[**1.1.1 on PyPI**](https://pypi.org/project/lulzprime/1.1.1/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.1) · [Visual guide](https://github.com/RobLe3/lulzprime/blob/v1.1.1/.github/README.md) · [Documentation](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/README.md) · [Release notes](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/RELEASE_NOTES_1_1_1.md)
 
 ## What LULZprime Is
 
@@ -11,18 +11,18 @@ The consecutive primes **521, 523 and 541** leave gaps of 2 and 18. Can a proces
 Use `resolve(100)` to find the **100th prime, 541**. Use `pi(100)` to count the **25 primes at or below 100**. Both work
 offline with the Python standard library. No data download is required.
 
-[How it works, with equations](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md) · [Reproduce the research](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md) · [Compare lookup methods](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/performance.md)
+[How it works, with equations](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/how-it-works.md) · [Reproduce the research](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/research.md) · [Compare lookup methods](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/performance.md)
 
 ## Installation
 
-Use CPython 3.10–3.14 in a fresh environment. The examples here target the published **1.1.0** package. Use the [matching source archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools) for 1.1.0 tools.
+Use CPython 3.10–3.14 in a fresh environment. Version **1.1.1** updates the documentation. The Python examples also work on 1.1.0. Use the [matching source archive](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/USAGE_1_1.md#download-the-source-tools) for 1.1.1 tools.
 
 ```sh
-python -m pip install lulzprime==1.1.0
+python -m pip install lulzprime==1.1.1
 python -I -m lulzprime resolve 10
 ```
 
-Expect `29`. [Install offline](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#install-offline) or [upgrade alongside 0.2.0](https://github.com/RobLe3/lulzprime/blob/main/docs/MIGRATION.md).
+Expect `29`. [Install offline](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/USAGE_1_1.md#install-offline) or [upgrade or roll back](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/MIGRATION.md).
 
 ## Python API Quickstart
 
@@ -59,7 +59,7 @@ The first three commands return 541, 25 and then five simulated values. Four of 
 
 The model compares its position with a density estimate from the Prime Number Theorem. When the simulated positions are too close together, larger gaps become more likely. When they spread too far apart, smaller gaps become more likely. The model tests statistical behaviour. It makes no prediction about individual primes.
 
-The [illustrated explanation](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md#the-executable-replay) distinguishes the paper's notation, the executable reference experiment and the legacy simulator. Use `lulzprime.reference.replay` for published checkpoints.
+The [illustrated explanation](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/how-it-works.md#the-executable-replay) distinguishes the paper's notation, the executable reference experiment and the legacy simulator. Use `lulzprime.reference.replay` for published checkpoints.
 
 ### Finding a prime
 
@@ -95,7 +95,7 @@ The classic resolver forecasts a starting point, uses exact prime counts to refi
 | 100,000 through 249,999 | Segmented sieve |
 | 250,000 and above | Meissel |
 
-In 1.1.0, the counter reads `ENABLE_LEHMER_PI` and `LEHMER_PI_THRESHOLD` on each call. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
+In 1.1.1, the counter reads `ENABLE_LEHMER_PI` and `LEHMER_PI_THRESHOLD` on each call. Version 0.2.0 captured both values at import, so the same code could return the right count through the wrong backend.
 
 ```python
 import lulzprime.config as config
@@ -139,26 +139,26 @@ assert (last.step, last.position, last.prime_count) == (500_000, 7_352_301, 498_
 
 The replay follows executable Annex B.2 of OMPC v1.33.7lulz. At step 500,000, there are 498,942 actual primes through the simulated position 7,352,301. All five Table 7 positions matched. The signed count error was −0.2116% at that final published checkpoint and −5.63362% in the ten-million-step extension. These errors measure simulated density. Exact lookup is independent of them.
 
-For the Table 6 control, the printed means at density signals 0.8 and 1.2 are 8.574 and 5.468. Replay gives 8.582 and 5.622. The direction agrees. The differences remain unexplained. The shorter reversal test produced partial evidence. [Review the experiments and their limits](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md).
+For the Table 6 control, the printed means at density signals 0.8 and 1.2 are 8.574 and 5.468. Replay gives 8.582 and 5.622. The direction agrees. The differences remain unexplained. The shorter reversal test produced partial evidence. [Review the experiments and their limits](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/research.md).
 
 Keep `simulate` for the older random stream. The matching source archive
 contains three checks. Run them with the installed interpreter from the
-parent of the [unpacked archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools), outside any development checkout:
+parent of the [unpacked archive](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/USAGE_1_1.md#download-the-source-tools), outside any development checkout:
 
 ```sh
-python -IB lulzprime-1.1.0/tools/verify_gate_iv.py
-python -IB lulzprime-1.1.0/tools/finite_ompc.py
-python -IB lulzprime-1.1.0/tools/qualify_ompc.py
+python -IB lulzprime-1.1.1/tools/verify_gate_iv.py
+python -IB lulzprime-1.1.1/tools/finite_ompc.py
+python -IB lulzprime-1.1.1/tools/qualify_ompc.py
 ```
 
 ## Optional offline maps
 
-With the core installed, [download and verify the PyPI source archive](https://github.com/RobLe3/lulzprime/blob/main/docs/USAGE_1_1.md#download-the-source-tools). From the folder containing the unpacked `lulzprime-1.1.0` directory, build only the profiles you need. The Python example below uses both `wheel32` and `sparse10`. No data-package download is necessary.
+With the core installed, [download and verify the PyPI source archive](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/USAGE_1_1.md#download-the-source-tools). From the folder containing the unpacked `lulzprime-1.1.1` directory, build only the profiles you need. The Python example below uses both `wheel32` and `sparse10`. No data-package download is necessary.
 
 ```sh
-python -IB lulzprime-1.1.0/tools/build_index.py --profile offset8 maps
-python -IB lulzprime-1.1.0/tools/build_index.py --profile wheel32 maps
-python -IB lulzprime-1.1.0/tools/build_index.py --profile sparse10 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile offset8 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile wheel32 maps
+python -IB lulzprime-1.1.1/tools/build_index.py --profile sparse10 maps
 ```
 
 ```python
@@ -184,7 +184,7 @@ There is no automatic page cache.
 | `wheel32` | Rank lookup and membership for 0–141,650,939 | 8,000,000 | 5,721,754 |
 | `sparse10` | Wider coverage with local sieving | 10,000,000 | 78,192 |
 
-The sparse file holds 9,767 verified rank and prime pairs plus its header. Its 78,192 bytes measure disk storage alone. [See how the reader reconstructs a nearby answer](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/how-it-works.md#reusable-indexes).
+The sparse file holds 9,767 verified rank and prime pairs plus its header. Its 78,192 bytes measure disk storage alone. [See how the reader reconstructs a nearby answer](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/how-it-works.md#reusable-indexes).
 
 ## Safety and Determinism
 
@@ -195,33 +195,33 @@ Response time depends on rank, backend, interpreter and hardware. Neither a fixe
 In the 1.1.0 comparison, guided correction lost to both classic and
 midpoint searches at rank 190,527. Opening and verifying an index can
 also cost more than a single lookup. Neither result predicts the fastest
-method for a new workload. See [matched measurements and regressions](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/performance.md).
+method for a new workload. See [matched measurements and regressions](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/performance.md).
 
 ## Documentation
 
-- [Python and CLI](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/guide.md) · [API and exceptions](https://github.com/RobLe3/lulzprime/blob/main/docs/PUBLIC_API.md) · [Examples](https://github.com/RobLe3/lulzprime/blob/main/docs/EXAMPLES.md)
-- [Choose an index](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/indexes.md) · [File format and checksums](https://github.com/RobLe3/lulzprime/blob/main/docs/INDEX.md)
-- [OMPC reproduction and open findings](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/research.md)
-- [Documentation by version](https://github.com/RobLe3/lulzprime/blob/main/docs/README.md) · [Changelog](https://github.com/RobLe3/lulzprime/blob/main/CHANGELOG.md)
+- [Python and CLI](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/guide.md) · [API and exceptions](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/PUBLIC_API.md) · [Examples](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/EXAMPLES.md)
+- [Choose an index](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/indexes.md) · [File format and checksums](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/INDEX.md)
+- [OMPC reproduction and open findings](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/research.md)
+- [Documentation by version](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/README.md) · [Changelog](https://github.com/RobLe3/lulzprime/blob/v1.1.1/CHANGELOG.md)
 
 ## Maintenance Status
 
-Use [PyPI](https://pypi.org/project/lulzprime/1.1.0/) for the 1.1.0 wheel and source. The wheel needs no checkout. The source archive includes the optional map builder and scientific verification tools. See the [development log](https://github.com/RobLe3/lulzprime/blob/main/docs/navigation/development.md) for historical snapshots.
+Use [PyPI](https://pypi.org/project/lulzprime/1.1.1/) for the 1.1.1 wheel and source. The wheel needs no checkout. The source archive includes the optional map builder and scientific verification tools. See the [development log](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/navigation/development.md) for historical snapshots.
 
 ## Recovery
 
 Keep the previous environment and original verified files. Test an
 upgrade in a new environment. If installation stops or validation
 fails, use the previous environment. Do not repair a damaged map in
-place. See [migration and rollback](https://github.com/RobLe3/lulzprime/blob/main/docs/MIGRATION.md) for the recovery steps.
+place. See [migration and rollback](https://github.com/RobLe3/lulzprime/blob/v1.1.1/docs/MIGRATION.md) for the recovery steps.
 
 ## Project and research
 
-- [Source at v1.1.0](https://github.com/RobLe3/lulzprime/tree/v1.1.0)
+- [Source at v1.1.1](https://github.com/RobLe3/lulzprime/tree/v1.1.1)
 - [Release history](https://pypi.org/project/lulzprime/#history)
 - [Questions and issue reports](https://github.com/RobLe3/lulzprime/issues)
 - [Optimus Markov Prime Conjecture](https://doi.org/10.5281/zenodo.22083856), Roble Mumin, v1.33.7lulz
-- [MIT licence](https://github.com/RobLe3/lulzprime/blob/v1.1.0/LICENSE)
+- [MIT licence](https://github.com/RobLe3/lulzprime/blob/v1.1.1/LICENSE)
 
 ## How to Support
 
@@ -243,7 +243,7 @@ has separate `tests`, `benchmarks` and `experiments` directories.
 
 ### Contributing
 
-See [the contribution terms](https://github.com/RobLe3/lulzprime/blob/v1.1.0/CONTRIBUTING.md).
+See [the contribution terms](https://github.com/RobLe3/lulzprime/blob/v1.1.1/CONTRIBUTING.md).
 Discuss new features and algorithm changes before implementation.
 
 ## What LULZprime Is NOT

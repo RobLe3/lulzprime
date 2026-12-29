@@ -15,9 +15,9 @@ python -m pip install lulzprime==1.1.0
 python -I -m lulzprime resolve 10
 ```
 
-Expect 29. See the [offline guide](USAGE_1_1.md),
-[API reference](PUBLIC_API.md), [examples](EXAMPLES.md), and [index guide](INDEX.md).
-The [official downloads and checksums](USAGE_1_1.md#release-files) identify the two Python distributions. Optional data packages are not part of this PyPI release.
+Expect 29. See the [offline guide](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/USAGE_1_1.md),
+[API reference](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/PUBLIC_API.md), [examples](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/EXAMPLES.md), and [index guide](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/INDEX.md).
+The [official downloads and checksums](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/USAGE_1_1.md#release-files) identify the two Python distributions. Optional data packages are not part of this PyPI release.
 
 The simulator diagnostic now rejects exactly ±15%. Reporting the count difference divided by the step count can change the last digits of drift. This does not change the simulation, prove convergence or alter prime resolution.
 
@@ -66,8 +66,8 @@ feedback direction and extreme-input checks. At feedback 0.8 and 1.2,
 the specified seeded experiment gives means of 8.582 and 5.622 instead
 of the printed 8.574 and 5.468. The historical difference is unexplained. The short reversal experiment is only a partial success.
 The longer extension shows substantial density drift. There is no
-claim of convergence. See [the findings](navigation/research.md) and
-[finite replay guide](navigation/research.md#reproduce-the-paper). The adaptive gap law
+claim of convergence. See [the findings](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/navigation/research.md) and
+[finite replay guide](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/navigation/research.md#reproduce-the-paper). The adaptive gap law
 failed its independent holdout and is not included.
 
 ### Choosing a local index
@@ -84,7 +84,7 @@ cost considerably more work than a direct lookup. Locality matters.
 | sparse10 | 10,000,000 | 78,192 | No |
 
 Build the profile from the matching reviewed source archive using
-[the index guide](navigation/indexes.md). An installed core never downloads a map.
+[the index guide](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/navigation/indexes.md). An installed core never downloads a map.
 Use a context manager and a trusted path. By default an uncovered rank
 raises `CoverageError`. Choose `on_miss="classic"` only if you accept
 the cost of an exact calculation. Neither a missing file nor a failed
@@ -99,8 +99,8 @@ answers and any chosen map. The 0.2.0 core has no map API. If a reader
 fails verification, close the handle, use classic resolution deliberately
 or switch back to the previous verified installation. Restore the exact
 prior data before reopening a map. Do not edit the manifest to accept
-a failed file. See [migration](MIGRATION.md), [installed contracts](PUBLIC_API.md)
-and [examples](EXAMPLES.md).
+a failed file. See [migration](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/MIGRATION.md), [installed contracts](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/PUBLIC_API.md)
+and [examples](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/EXAMPLES.md).
 
 ## Supported workloads and limits
 
@@ -112,5 +112,5 @@ index construction, larger batches or mathematical fallback.
 
 Guided correction can be slower than classic resolution, including at
 rank 190,527. Opening and verifying a map can cost more than a single
-lookup. Neither the [timing studies](navigation/performance.md) nor the simulations establish a
+lookup. Neither the [timing studies](https://github.com/RobLe3/lulzprime/blob/v1.1.0/docs/navigation/performance.md) nor the simulations establish a
 general speed advantage. No automatic cache is enabled.

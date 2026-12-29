@@ -1,6 +1,6 @@
 ![lulzprime · Prime navigation for Python. The orange point marks 541, the 100th prime.](../docs/navigation/art/lulzprime.svg)
 
-[**1.1.0 on PyPI**](https://pypi.org/project/lulzprime/1.1.0/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.0) · [Python and CLI](../docs/navigation/guide.md) · [Local indexes](../docs/navigation/indexes.md) · [OMPC](../docs/navigation/research.md) · [All docs](../docs/README.md)
+[**1.1.1 on PyPI**](https://pypi.org/project/lulzprime/1.1.1/) · [GitHub release](https://github.com/RobLe3/lulzprime/releases/tag/v1.1.1) · [Python and CLI](../docs/navigation/guide.md) · [Local indexes](../docs/navigation/indexes.md) · [OMPC](../docs/navigation/research.md) · [All docs](../docs/README.md)
 
 # From prime gaps to exact lookup
 
@@ -16,10 +16,10 @@ The **100th prime is 541**. There are **25 primes at or below 100**. LULZprime a
 
 ## Try it
 
-Use a fresh environment with CPython 3.10–3.14. These instructions target the [published package](https://pypi.org/project/lulzprime/1.1.0/). The core needs no third-party runtime packages. For map builders and scientific replay tools, [download and verify the source archive](../docs/USAGE_1_1.md#download-the-source-tools).
+Use a fresh environment with CPython 3.10–3.14. These instructions target the [published package](https://pypi.org/project/lulzprime/1.1.1/). The core needs no third-party runtime packages. For map builders and scientific replay tools, [download and verify the source archive](../docs/USAGE_1_1.md#download-the-source-tools).
 
 ```sh
-python -m pip install lulzprime==1.1.0
+python -m pip install lulzprime==1.1.1
 python -m lulzprime resolve 100
 ```
 
@@ -35,7 +35,7 @@ print(lp.between(11, 19))            # [11, 13, 17, 19]
 
 A batch keeps your order and duplicates. A range includes both endpoints.
 
-[Release notes](../docs/RELEASE_NOTES_1_1_0.md) · [Upgrading from 0.2.0](../docs/MIGRATION.md) · [API reference](../docs/PUBLIC_API.md) · [MIT licence](../LICENSE)
+[Release notes](../docs/RELEASE_NOTES_1_1_1.md) · [Upgrade and rollback](../docs/MIGRATION.md) · [API reference](../docs/PUBLIC_API.md) · [MIT licence](../LICENSE)
 
 ## What does the simulator predict?
 
